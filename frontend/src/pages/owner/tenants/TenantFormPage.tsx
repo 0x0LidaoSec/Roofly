@@ -3,25 +3,27 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { ArrowLeft } from 'lucide-react'
 import { useTenant, useCreateTenant, useUpdateTenant } from '../../../hooks/useTenants'
 
 const schema = z.object({
-  firstName: z.string().min(2, 'Prénom requis'),
+  firstName: z.string().min(2, 'Prenom requis'),
   lastName: z.string().min(2, 'Nom requis'),
-  phone: z.string().min(8, 'Téléphone invalide'),
+  phone: z.string().min(8, 'Telephone invalide'),
   email: z.string().email('Email invalide').optional().or(z.literal('')),
   idType: z.string().optional(),
   idNumber: z.string().optional(),
   notes: z.string().optional(),
 })
-
 type FormData = z.infer<typeof schema>
+
+const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300'
+const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-2'
 
 export default function TenantFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const isEdit = !!id
-
   const { data: existing } = useTenant(id ?? '')
   const create = useCreateTenant()
   const update = useUpdateTenant()
@@ -32,82 +34,77 @@ export default function TenantFormPage() {
 
   useEffect(() => {
     if (existing) reset({
-      firstName: existing.firstName,
-      lastName: existing.lastName,
-      phone: existing.phone,
-      email: existing.email ?? '',
-      idType: existing.idType ?? '',
-      idNumber: existing.idNumber ?? '',
+      firstName: existing.firstName, lastName: existing.lastName, phone: existing.phone,
+      email: existing.email ?? '', idType: existing.idType ?? '', idNumber: existing.idNumber ?? '',
       notes: existing.notes ?? '',
     })
   }, [existing, reset])
 
   const onSubmit = async (data: FormData) => {
     try {
-      if (isEdit) {
-        await update.mutateAsync({ id: id!, data })
-        navigate(`/tenants/${id}`)
-      } else {
-        const created = await create.mutateAsync(data)
-        navigate(`/tenants/${created.id}`)
-      }
-    } catch {
-      alert('Une erreur est survenue')
-    }
+      if (isEdit) { await update.mutateAsync({ id: id!, data }); navigate(`/tenants/${id}`) }
+      else { const c = await create.mutateAsync(data); navigate(`/tenants/${c.id}`) }
+    } catch { alert('Une erreur est survenue') }
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-xl mx-auto space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-gray-600">←</button>
+        <button onClick={() => navigate(-1)} className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+        </button>
         <h1 className="text-2xl font-bold text-gray-900">{isEdit ? 'Modifier le locataire' : 'Ajouter un locataire'}</h1>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow-sm p-6 space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
-            <input {...register('firstName')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.firstName && <p className="text-xs text-red-500 mt-1">{errors.firstName.message}</p>}
+            <label className={labelClass}>Prenom *</label>
+            <input {...register('firstName')} placeholder="Jean" className={inputClass} />
+            {errors.firstName && <p className="text-xs text-red-500 mt-1.5">{errors.firstName.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
-            <input {...register('lastName')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.lastName && <p className="text-xs text-red-500 mt-1">{errors.lastName.message}</p>}
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone *</label>
-          <input {...register('phone')} placeholder="+229 97000000" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-          {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone.message}</p>}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input {...register('email')} type="email" placeholder="locataire@email.com" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Type de pièce d'identité</label>
-            <input {...register('idType')} placeholder="CNI, Passeport..." className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Numéro</label>
-            <input {...register('idNumber')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+            <label className={labelClass}>Nom *</label>
+            <input {...register('lastName')} placeholder="Dupont" className={inputClass} />
+            {errors.lastName && <p className="text-xs text-red-500 mt-1.5">{errors.lastName.message}</p>}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-          <textarea {...register('notes')} rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] resize-none" />
+          <label className={labelClass}>Telephone *</label>
+          <input {...register('phone')} placeholder="+229 97000000" className={inputClass} />
+          {errors.phone && <p className="text-xs text-red-500 mt-1.5">{errors.phone.message}</p>}
+        </div>
+
+        <div>
+          <label className={labelClass}>Email</label>
+          <input {...register('email')} type="email" placeholder="locataire@email.com" className={inputClass} />
+        </div>
+
+        <div className="h-px bg-gray-100" />
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>Type de piece d'identite</label>
+            <input {...register('idType')} placeholder="CNI, Passeport..." className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Numero</label>
+            <input {...register('idNumber')} placeholder="AB1234567" className={inputClass} />
+          </div>
+        </div>
+
+        <div>
+          <label className={labelClass}>Notes</label>
+          <textarea {...register('notes')} rows={3} placeholder="Notes privees..." className={`${inputClass} resize-none`} />
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button type="button" onClick={() => navigate(-1)} className="flex-1 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50">Annuler</button>
-          <button type="submit" disabled={isSubmitting} className="flex-1 py-2 bg-[#1E3A5F] text-white rounded-lg text-sm font-medium hover:bg-[#162d4a] disabled:opacity-60">
-            {isSubmitting ? 'Enregistrement...' : isEdit ? 'Mettre à jour' : 'Ajouter'}
+          <button type="button" onClick={() => navigate(-1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+            Annuler
+          </button>
+          <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-[#1E3A5F] text-white rounded-xl text-sm font-semibold hover:bg-[#162d4a] disabled:opacity-60 transition-all shadow-sm">
+            {isSubmitting ? 'Enregistrement...' : isEdit ? 'Mettre a jour' : 'Ajouter'}
           </button>
         </div>
       </form>

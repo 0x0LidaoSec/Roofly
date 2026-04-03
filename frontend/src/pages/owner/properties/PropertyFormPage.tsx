@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { ArrowLeft } from 'lucide-react'
 import { useProperty, useCreateProperty, useUpdateProperty } from '../../../hooks/useProperties'
 
 const schema = z.object({
@@ -18,19 +19,17 @@ const schema = z.object({
   bathrooms: z.coerce.number().int().positive().optional(),
   description: z.string().optional(),
 })
-
 type FormData = z.infer<typeof schema>
 
 const TYPES = [
-  { value: 'HOUSE', label: 'Maison' },
-  { value: 'APARTMENT', label: 'Appartement' },
-  { value: 'STUDIO', label: 'Studio' },
-  { value: 'VILLA', label: 'Villa' },
-  { value: 'COMMERCIAL', label: 'Commerce' },
-  { value: 'LAND', label: 'Terrain' },
+  { value: 'HOUSE', label: 'Maison' }, { value: 'APARTMENT', label: 'Appartement' },
+  { value: 'STUDIO', label: 'Studio' }, { value: 'VILLA', label: 'Villa' },
+  { value: 'COMMERCIAL', label: 'Commerce' }, { value: 'LAND', label: 'Terrain' },
 ]
-
 const CURRENCIES = ['XOF', 'XAF', 'NGN', 'GHS', 'KES', 'USD', 'EUR']
+
+const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300'
+const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-2'
 
 export default function PropertyFormPage() {
   const { id } = useParams()
@@ -48,16 +47,10 @@ export default function PropertyFormPage() {
 
   useEffect(() => {
     if (existing) reset({
-      name: existing.name,
-      type: existing.type,
-      address: existing.address,
-      city: existing.city,
-      country: existing.country,
-      currency: existing.currency,
-      rentAmount: existing.rentAmount,
-      surface: existing.surface ?? undefined,
-      rooms: existing.rooms ?? undefined,
-      bathrooms: existing.bathrooms ?? undefined,
+      name: existing.name, type: existing.type, address: existing.address,
+      city: existing.city, country: existing.country, currency: existing.currency,
+      rentAmount: existing.rentAmount, surface: existing.surface ?? undefined,
+      rooms: existing.rooms ?? undefined, bathrooms: existing.bathrooms ?? undefined,
       description: existing.description ?? undefined,
     })
   }, [existing, reset])
@@ -72,106 +65,99 @@ export default function PropertyFormPage() {
         navigate(`/properties/${created.id}`)
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erreur'
-      alert(msg)
+      alert(err instanceof Error ? err.message : 'Erreur')
     }
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-gray-600">←</button>
+        <button onClick={() => navigate(-1)} className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+        </button>
         <h1 className="text-2xl font-bold text-gray-900">{isEdit ? 'Modifier le bien' : 'Ajouter un bien'}</h1>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-xl shadow-sm p-6 space-y-4">
-        {/* Nom */}
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Nom du bien *</label>
-          <input {...register('name')} placeholder="Ex: Villa Cocody" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-          {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
+          <label className={labelClass}>Nom du bien *</label>
+          <input {...register('name')} placeholder="Ex: Villa Cocody" className={inputClass} />
+          {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name.message}</p>}
         </div>
 
-        {/* Type */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Type *</label>
-          <select {...register('type')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]">
+          <label className={labelClass}>Type *</label>
+          <select {...register('type')} className={inputClass}>
             {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </div>
 
-        {/* Adresse */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Adresse *</label>
-          <input {...register('address')} placeholder="Rue, quartier..." className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-          {errors.address && <p className="text-xs text-red-500 mt-1">{errors.address.message}</p>}
+          <label className={labelClass}>Adresse *</label>
+          <input {...register('address')} placeholder="Rue, quartier..." className={inputClass} />
+          {errors.address && <p className="text-xs text-red-500 mt-1.5">{errors.address.message}</p>}
         </div>
 
-        {/* Ville + Pays */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Ville *</label>
-            <input {...register('city')} placeholder="Abidjan" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.city && <p className="text-xs text-red-500 mt-1">{errors.city.message}</p>}
+            <label className={labelClass}>Ville *</label>
+            <input {...register('city')} placeholder="Abidjan" className={inputClass} />
+            {errors.city && <p className="text-xs text-red-500 mt-1.5">{errors.city.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Pays *</label>
-            <input {...register('country')} placeholder="Côte d'Ivoire" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.country && <p className="text-xs text-red-500 mt-1">{errors.country.message}</p>}
+            <label className={labelClass}>Pays *</label>
+            <input {...register('country')} placeholder="Cote d'Ivoire" className={inputClass} />
+            {errors.country && <p className="text-xs text-red-500 mt-1.5">{errors.country.message}</p>}
           </div>
         </div>
 
-        {/* Loyer + Devise */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="h-px bg-gray-100" />
+
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Loyer mensuel *</label>
-            <input {...register('rentAmount')} type="number" placeholder="150000" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.rentAmount && <p className="text-xs text-red-500 mt-1">{errors.rentAmount.message}</p>}
+            <label className={labelClass}>Loyer mensuel *</label>
+            <input {...register('rentAmount')} type="number" placeholder="150000" className={inputClass} />
+            {errors.rentAmount && <p className="text-xs text-red-500 mt-1.5">{errors.rentAmount.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Devise</label>
-            <select {...register('currency')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]">
+            <label className={labelClass}>Devise</label>
+            <select {...register('currency')} className={inputClass}>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
         </div>
 
-        {/* Surface + Pièces + SDB */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Surface (m²)</label>
-            <input {...register('surface')} type="number" placeholder="80" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+            <label className={labelClass}>Surface (m2)</label>
+            <input {...register('surface')} type="number" placeholder="80" className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Pièces</label>
-            <input {...register('rooms')} type="number" placeholder="3" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+            <label className={labelClass}>Pieces</label>
+            <input {...register('rooms')} type="number" placeholder="3" className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Salle(s) de bain</label>
-            <input {...register('bathrooms')} type="number" placeholder="1" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+            <label className={labelClass}>SDB</label>
+            <input {...register('bathrooms')} type="number" placeholder="1" className={inputClass} />
           </div>
         </div>
 
-        {/* Description */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-          <textarea {...register('description')} rows={3} placeholder="Description du bien..." className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] resize-none" />
+          <label className={labelClass}>Description</label>
+          <textarea {...register('description')} rows={4} placeholder="Description du bien..." className={`${inputClass} resize-none`} />
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex-1 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors"
-          >
+          <button type="button" onClick={() => navigate(-1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
             Annuler
           </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex-1 py-2 bg-[#1E3A5F] text-white rounded-lg text-sm font-medium hover:bg-[#162d4a] disabled:opacity-60 transition-colors"
-          >
-            {isSubmitting ? 'Enregistrement...' : isEdit ? 'Mettre à jour' : 'Créer le bien'}
+          <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-[#1E3A5F] text-white rounded-xl text-sm font-semibold hover:bg-[#162d4a] disabled:opacity-60 transition-all shadow-sm hover:shadow-md">
+            {isSubmitting ? (
+              <span className="flex items-center justify-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Enregistrement...
+              </span>
+            ) : isEdit ? 'Mettre a jour' : 'Creer le bien'}
           </button>
         </div>
       </form>

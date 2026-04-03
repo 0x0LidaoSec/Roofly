@@ -1,10 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Search, Eye, Users } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 
-const PLAN_COLORS: Record<string, string> = { FREE: 'bg-gray-100 text-gray-600', STARTER: 'bg-blue-100 text-blue-700', PRO: 'bg-orange-100 text-[#F97316]', BUSINESS: 'bg-[#1E3A5F] text-white' }
-const ROLE_LABELS: Record<string, string> = { OWNER: 'Propriétaire', TENANT: 'Locataire', ADMIN: 'Admin' }
+const PLAN_CFG: Record<string, { cls: string }> = {
+  FREE: { cls: 'bg-gray-100 text-gray-600 border-gray-200' },
+  STARTER: { cls: 'bg-blue-50 text-blue-700 border-blue-100' },
+  PRO: { cls: 'bg-[#F97316]/10 text-[#F97316] border-[#F97316]/20' },
+  BUSINESS: { cls: 'bg-[#1E3A5F] text-white border-[#1E3A5F]' },
+}
+const ROLE_LABELS: Record<string, string> = { OWNER: 'Proprietaire', TENANT: 'Locataire', ADMIN: 'Admin' }
+
+const inputClass = 'bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F2937]/15 focus:border-[#1F2937] transition-all placeholder-gray-300'
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient()
@@ -25,24 +33,25 @@ export default function AdminUsersPage() {
   const users = data?.users ?? data ?? []
 
   return (
-    <div className="p-4 md:p-6 space-y-5">
-      <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
+        <p className="text-sm text-gray-500 mt-0.5">{users.length} utilisateur{users.length > 1 ? 's' : ''}</p>
+      </div>
 
       {/* Filtres */}
-      <div className="flex flex-wrap gap-2">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher nom, email..."
-          className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F2937] flex-1 min-w-48"
-        />
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none">
-          <option value="">Tous rôles</option>
-          <option value="OWNER">Propriétaire</option>
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher nom, email..." className={`${inputClass} w-full pl-10`} />
+        </div>
+        <select value={role} onChange={(e) => setRole(e.target.value)} className={inputClass}>
+          <option value="">Tous roles</option>
+          <option value="OWNER">Proprietaire</option>
           <option value="TENANT">Locataire</option>
           <option value="ADMIN">Admin</option>
         </select>
-        <select value={plan} onChange={(e) => setPlan(e.target.value)} className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none">
+        <select value={plan} onChange={(e) => setPlan(e.target.value)} className={inputClass}>
           <option value="">Tous plans</option>
           <option value="FREE">Free</option>
           <option value="STARTER">Starter</option>
@@ -52,49 +61,66 @@ export default function AdminUsersPage() {
       </div>
 
       {isLoading ? (
-        <div className="space-y-2 animate-pulse">{[...Array(5)].map((_, i) => <div key={i} className="h-14 bg-gray-100 rounded-xl" />)}</div>
+        <div className="space-y-3 animate-pulse">{[...Array(5)].map((_, i) => <div key={i} className="h-14 bg-gray-100 rounded-2xl" />)}</div>
+      ) : users.length === 0 ? (
+        <div className="text-center py-20">
+          <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-5">
+            <Users className="w-8 h-8 text-gray-300" />
+          </div>
+          <p className="text-gray-500 text-lg font-medium">Aucun utilisateur trouve</p>
+        </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Utilisateur</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500 hidden md:table-cell">Rôle</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500 hidden md:table-cell">Plan</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Statut</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Actions</th>
+            <thead>
+              <tr className="border-b border-gray-100">
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Utilisateur</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">Role</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">Plan</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Statut</th>
+                <th className="px-5 py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {users.map((u: { id: string; firstName: string; lastName: string; email: string; role: string; plan: string; isActive: boolean }) => (
-                <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-gray-900">{u.firstName} {u.lastName}</p>
-                    <p className="text-xs text-gray-400">{u.email}</p>
-                  </td>
-                  <td className="px-4 py-3 hidden md:table-cell text-gray-600">{ROLE_LABELS[u.role] ?? u.role}</td>
-                  <td className="px-4 py-3 hidden md:table-cell">
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${PLAN_COLORS[u.plan] ?? 'bg-gray-100'}`}>{u.plan}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-1 rounded-full ${u.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {u.isActive ? 'Actif' : 'Suspendu'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 flex items-center gap-2">
-                    <Link to={`/admin/users/${u.id}`} className="text-xs text-[#1E3A5F] hover:underline">Voir</Link>
-                    <button
-                      onClick={() => toggleMutation.mutate(u.id)}
-                      className="text-xs text-gray-400 hover:text-red-500 transition-colors"
-                    >
-                      {u.isActive ? 'Suspendre' : 'Activer'}
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {users.map((u: { id: string; firstName: string; lastName: string; email: string; role: string; plan: string; isActive: boolean }) => {
+                const planCfg = PLAN_CFG[u.plan]
+                return (
+                  <tr key={u.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-[#1F2937]/8 text-[#1F2937] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                          {u.firstName?.[0]}{u.lastName?.[0]}
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">{u.firstName} {u.lastName}</p>
+                          <p className="text-xs text-gray-400">{u.email}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-600 text-xs">{ROLE_LABELS[u.role] ?? u.role}</td>
+                    <td className="px-5 py-3.5 hidden md:table-cell">
+                      <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${planCfg?.cls ?? 'bg-gray-100'}`}>{u.plan}</span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100'}`}>
+                        {u.isActive ? 'Actif' : 'Suspendu'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link to={`/admin/users/${u.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors">
+                          <Eye className="w-4 h-4" />
+                        </Link>
+                        <button onClick={() => toggleMutation.mutate(u.id)} className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border border-gray-200 text-gray-500 hover:bg-gray-50">
+                          {u.isActive ? 'Suspendre' : 'Activer'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
-          {users.length === 0 && <p className="text-center text-gray-400 py-8 text-sm">Aucun utilisateur trouvé</p>}
         </div>
       )}
     </div>

@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Plus, Check, Eye, Banknote, X } from 'lucide-react'
 import { usePayments, useUpdatePaymentStatus, useCreatePayment } from '../../../hooks/usePayments'
 import { useLeases } from '../../../hooks/useLeases'
 import { useCurrencyStore } from '../../../store/currencyStore'
 import { currencyService } from '../../../services/currency.service'
 
-const STATUS_LABELS: Record<string, string> = { PAID: 'Payé', PENDING: 'En attente', LATE: 'En retard', FAILED: 'Échoué' }
-const STATUS_COLORS: Record<string, string> = {
-  PAID: 'bg-green-100 text-green-700',
-  PENDING: 'bg-yellow-100 text-yellow-700',
-  LATE: 'bg-red-100 text-red-700',
-  FAILED: 'bg-gray-100 text-gray-600',
+const STATUS_CFG: Record<string, { label: string; cls: string }> = {
+  PAID: { label: 'Paye', cls: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
+  PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border-amber-100' },
+  LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border-red-100' },
+  FAILED: { label: 'Echoue', cls: 'bg-gray-100 text-gray-600 border-gray-200' },
 }
+
+const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300'
 
 export default function PaymentsPage() {
   const [searchParams] = useSearchParams()
@@ -33,10 +35,8 @@ export default function PaymentsPage() {
     if (!lease) return
     try {
       await createPayment.mutateAsync({
-        leaseId: form.leaseId,
-        tenantId: lease.tenantId,
-        amount: Number(form.amount),
-        month: form.month,
+        leaseId: form.leaseId, tenantId: lease.tenantId,
+        amount: Number(form.amount), month: form.month,
         dueDate: new Date(form.dueDate).toISOString(),
         method: form.method as 'CASH',
       })
@@ -46,96 +46,121 @@ export default function PaymentsPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-5">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Paiements</h1>
-          <p className="text-sm text-gray-500">{payments.length} entrée{payments.length > 1 ? 's' : ''}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{payments.length} entree{payments.length > 1 ? 's' : ''}</p>
         </div>
-        <button onClick={() => setShowAddForm(!showAddForm)} className="px-4 py-2 bg-[#1E3A5F] text-white text-sm rounded-lg hover:bg-[#162d4a] transition-colors">
-          + Enregistrer un paiement
+        <button onClick={() => setShowAddForm(!showAddForm)} className="flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#162d4a] transition-all shadow-sm hover:shadow-md">
+          {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {showAddForm ? 'Fermer' : 'Enregistrer un paiement'}
         </button>
       </div>
 
+      {/* Add form */}
       {showAddForm && (
-        <div className="bg-white rounded-xl shadow-sm p-5 space-y-3 border border-blue-100">
+        <div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 space-y-4">
           <h3 className="font-semibold text-gray-900">Nouveau paiement</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Contrat *</label>
-              <select value={form.leaseId} onChange={(e) => { const l = leases.find((x) => x.id === e.target.value); setForm((f) => ({ ...f, leaseId: e.target.value, amount: l ? String(l.rentAmount) : '' })) }} className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]">
-                <option value="">Sélectionner</option>
+              <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1.5">Contrat *</label>
+              <select value={form.leaseId} onChange={(e) => { const l = leases.find((x) => x.id === e.target.value); setForm((f) => ({ ...f, leaseId: e.target.value, amount: l ? String(l.rentAmount) : '' })) }} className={inputClass}>
+                <option value="">Selectionner</option>
                 {activeLeases.map((l) => <option key={l.id} value={l.id}>{l.property?.name} — {l.tenant?.firstName} {l.tenant?.lastName}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Mois *</label>
-              <input type="month" value={form.month} onChange={(e) => setForm((f) => ({ ...f, month: e.target.value }))} className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]" />
+              <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1.5">Mois *</label>
+              <input type="month" value={form.month} onChange={(e) => setForm((f) => ({ ...f, month: e.target.value }))} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Montant *</label>
-              <input type="number" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]" />
+              <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1.5">Montant *</label>
+              <input type="number" value={form.amount} onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Échéance *</label>
-              <input type="date" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]" />
+              <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1.5">Echeance *</label>
+              <input type="date" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Mode</label>
-              <select value={form.method} onChange={(e) => setForm((f) => ({ ...f, method: e.target.value }))} className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]">
+              <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1.5">Mode</label>
+              <select value={form.method} onChange={(e) => setForm((f) => ({ ...f, method: e.target.value }))} className={inputClass}>
                 {['CASH', 'MOBILE_MONEY', 'BANK_TRANSFER'].map((m) => <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>)}
               </select>
             </div>
           </div>
-          <div className="flex gap-2">
-            <button onClick={() => setShowAddForm(false)} className="px-3 py-1.5 text-sm border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">Annuler</button>
-            <button onClick={handleAdd} disabled={!form.leaseId || !form.month || !form.amount || !form.dueDate || createPayment.isPending} className="px-3 py-1.5 text-sm bg-[#1E3A5F] text-white rounded-lg hover:bg-[#162d4a] disabled:opacity-60">
+          <div className="flex gap-2 pt-1">
+            <button onClick={() => setShowAddForm(false)} className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">Annuler</button>
+            <button onClick={handleAdd} disabled={!form.leaseId || !form.month || !form.amount || !form.dueDate || createPayment.isPending} className="px-4 py-2.5 bg-[#1E3A5F] text-white rounded-xl text-sm font-semibold hover:bg-[#162d4a] disabled:opacity-60 transition-all">
               {createPayment.isPending ? 'Enregistrement...' : 'Enregistrer'}
             </button>
           </div>
         </div>
       )}
 
+      {/* Filters */}
       <div className="flex gap-2 flex-wrap">
-        {([['', 'Tous'], ['PENDING', 'En attente'], ['PAID', 'Payés'], ['LATE', 'En retard']] as [string, string][]).map(([val, label]) => (
-          <button key={val} onClick={() => setStatusFilter(val)} className={`px-3 py-1.5 text-xs rounded-full border transition-colors ${statusFilter === val ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+        {([['', 'Tous'], ['PENDING', 'En attente'], ['PAID', 'Payes'], ['LATE', 'En retard']] as [string, string][]).map(([val, label]) => (
+          <button key={val} onClick={() => setStatusFilter(val)} className={`px-4 py-2.5 text-xs rounded-xl font-medium transition-all ${statusFilter === val ? 'bg-[#1E3A5F] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+            {label}
+          </button>
         ))}
       </div>
 
+      {/* Table */}
       {isLoading ? (
-        <div className="space-y-3 animate-pulse">{[...Array(4)].map((_, i) => <div key={i} className="h-14 bg-gray-100 rounded-xl" />)}</div>
+        <div className="space-y-3 animate-pulse">{[...Array(5)].map((_, i) => <div key={i} className="h-14 bg-gray-100 rounded-2xl" />)}</div>
       ) : payments.length === 0 ? (
-        <div className="text-center py-16"><p className="text-4xl mb-3">💰</p><p className="text-gray-500">Aucun paiement</p></div>
+        <div className="text-center py-20">
+          <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-5">
+            <Banknote className="w-8 h-8 text-gray-300" />
+          </div>
+          <p className="text-gray-500 text-lg font-medium">Aucun paiement</p>
+        </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Locataire</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500 hidden md:table-cell">Bien</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Mois</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Montant</th>
-                <th className="px-4 py-3 text-left font-medium text-gray-500">Statut</th>
-                <th className="px-4 py-3 text-right font-medium text-gray-500">Action</th>
+            <thead>
+              <tr className="border-b border-gray-100">
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Locataire</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">Bien</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Mois</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Montant</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Statut</th>
+                <th className="px-5 py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {payments.map((p) => (
-                <tr key={p.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3 font-medium text-gray-900">{p.tenant?.firstName} {p.tenant?.lastName}</td>
-                  <td className="px-4 py-3 hidden md:table-cell text-xs text-gray-500">{p.lease?.property?.name}</td>
-                  <td className="px-4 py-3 text-gray-600">{p.month}</td>
-                  <td className="px-4 py-3 font-semibold">{fmt(p.amount)}</td>
-                  <td className="px-4 py-3"><span className={`text-xs px-2 py-1 rounded-full ${STATUS_COLORS[p.status]}`}>{STATUS_LABELS[p.status]}</span></td>
-                  <td className="px-4 py-3 text-right">
-                    {p.status !== 'PAID' ? (
-                      <button onClick={() => updateStatus.mutate({ id: p.id, data: { status: 'PAID' } })} className="text-xs px-2 py-1 rounded bg-green-600 text-white hover:bg-green-700">✓ Payé</button>
-                    ) : (
-                      <Link to={`/payments/${p.id}`} className="text-xs text-gray-400 hover:underline">Détail</Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {payments.map((p) => {
+                const cfg = STATUS_CFG[p.status]
+                return (
+                  <tr key={p.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-[#1E3A5F]/8 text-[#1E3A5F] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                          {p.tenant?.firstName?.[0]}{p.tenant?.lastName?.[0]}
+                        </div>
+                        <span className="font-medium text-gray-900">{p.tenant?.firstName} {p.tenant?.lastName}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-500 text-xs">{p.lease?.property?.name}</td>
+                    <td className="px-5 py-3.5 text-gray-600">{p.month}</td>
+                    <td className="px-5 py-3.5 font-semibold">{fmt(p.amount)}</td>
+                    <td className="px-5 py-3.5"><span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${cfg?.cls}`}>{cfg?.label}</span></td>
+                    <td className="px-5 py-3.5 text-right">
+                      {p.status !== 'PAID' ? (
+                        <button onClick={() => updateStatus.mutate({ id: p.id, data: { status: 'PAID' } })} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium transition-colors">
+                          <Check className="w-3 h-3" /> Paye
+                        </button>
+                      ) : (
+                        <Link to={`/payments/${p.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors inline-block">
+                          <Eye className="w-4 h-4" />
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

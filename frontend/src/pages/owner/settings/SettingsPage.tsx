@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation } from '@tanstack/react-query'
+import { Check, AlertCircle, User, Shield, Calendar } from 'lucide-react'
 import { useAuthStore } from '../../../store/authStore'
 import api from '../../../services/api'
 
@@ -13,6 +14,9 @@ const schema = z.object({
 })
 type FormData = z.infer<typeof schema>
 
+const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300'
+const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-2'
+
 export default function SettingsPage() {
   const user = useAuthStore((s) => s.user)
   const setUser = useAuthStore((s) => s.setUser)
@@ -20,10 +24,8 @@ export default function SettingsPage() {
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      firstName: user?.firstName ?? '',
-      lastName: user?.lastName ?? '',
-      phone: user?.phone ?? '',
-      country: user?.country ?? '',
+      firstName: user?.firstName ?? '', lastName: user?.lastName ?? '',
+      phone: user?.phone ?? '', country: user?.country ?? '',
     },
   })
 
@@ -33,61 +35,82 @@ export default function SettingsPage() {
   })
 
   return (
-    <div className="p-4 md:p-6 max-w-xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Paramètres du compte</h1>
+    <div className="p-4 md:p-6 lg:p-8 max-w-xl mx-auto space-y-6">
+      <h1 className="text-2xl font-bold text-gray-900">Parametres du compte</h1>
 
-      <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="bg-white rounded-xl shadow-sm p-5 space-y-4">
-        <h2 className="font-semibold text-gray-900">Mon profil</h2>
+      <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-10 h-10 rounded-xl bg-[#1E3A5F]/8 flex items-center justify-center">
+            <User className="w-5 h-5 text-[#1E3A5F]" />
+          </div>
+          <h2 className="font-semibold text-gray-900">Mon profil</h2>
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
-            <input {...register('firstName')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName.message}</p>}
+            <label className={labelClass}>Prenom</label>
+            <input {...register('firstName')} className={inputClass} />
+            {errors.firstName && <p className="text-red-500 text-xs mt-1.5">{errors.firstName.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nom</label>
-            <input {...register('lastName')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
-            {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName.message}</p>}
+            <label className={labelClass}>Nom</label>
+            <input {...register('lastName')} className={inputClass} />
+            {errors.lastName && <p className="text-red-500 text-xs mt-1.5">{errors.lastName.message}</p>}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input value={user?.email ?? ''} disabled className="w-full border border-gray-100 rounded-xl px-3 py-2.5 text-sm bg-gray-50 text-gray-400 cursor-not-allowed" />
-          <p className="text-xs text-gray-400 mt-1">L'email ne peut pas être modifié</p>
+          <label className={labelClass}>Email</label>
+          <input value={user?.email ?? ''} disabled className="w-full border border-gray-100 rounded-xl px-4 py-3 text-sm bg-gray-50 text-gray-400 cursor-not-allowed" />
+          <p className="text-xs text-gray-400 mt-1.5">L'email ne peut pas etre modifie</p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-          <input {...register('phone')} placeholder="+225 07 00 00 00 00" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+          <label className={labelClass}>Telephone</label>
+          <input {...register('phone')} placeholder="+225 07 00 00 00 00" className={inputClass} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Pays</label>
-          <input {...register('country')} placeholder="ex. Côte d'Ivoire" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]" />
+          <label className={labelClass}>Pays</label>
+          <input {...register('country')} placeholder="Cote d'Ivoire" className={inputClass} />
         </div>
 
-        {mutation.isSuccess && <p className="text-green-600 text-sm">Profil mis à jour avec succès ✓</p>}
-        {mutation.isError && <p className="text-red-500 text-sm">Une erreur est survenue.</p>}
+        {mutation.isSuccess && (
+          <div className="flex items-center gap-2 text-emerald-600 text-sm bg-emerald-50 rounded-xl px-4 py-3 border border-emerald-100">
+            <Check className="w-4 h-4 flex-shrink-0" /> Profil mis a jour avec succes
+          </div>
+        )}
+        {mutation.isError && (
+          <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 rounded-xl px-4 py-3 border border-red-100">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" /> Une erreur est survenue
+          </div>
+        )}
 
-        <button type="submit" disabled={mutation.isPending} className="w-full py-2.5 bg-[#1E3A5F] text-white rounded-xl font-semibold text-sm hover:bg-blue-900 transition-colors disabled:opacity-50">
-          {mutation.isPending ? 'Enregistrement...' : 'Enregistrer les modifications'}
+        <button type="submit" disabled={mutation.isPending} className="w-full py-3 bg-[#1E3A5F] text-white rounded-xl font-semibold text-sm hover:bg-[#162d4a] transition-all shadow-sm hover:shadow-md disabled:opacity-50">
+          {mutation.isPending ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Enregistrement...
+            </span>
+          ) : 'Enregistrer les modifications'}
         </button>
       </form>
 
-      {/* Infos compte */}
-      <div className="bg-white rounded-xl shadow-sm p-5 space-y-3 text-sm">
+      {/* Account info */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
         <h2 className="font-semibold text-gray-900">Informations compte</h2>
-        <div className="flex justify-between text-gray-600">
-          <span>Rôle</span><span className="font-medium">{user?.role}</span>
-        </div>
-        <div className="flex justify-between text-gray-600">
-          <span>Plan</span><span className="font-medium">{user?.plan}</span>
-        </div>
-        <div className="flex justify-between text-gray-600">
-          <span>Membre depuis</span>
-          <span className="font-medium">{user?.createdAt ? new Date(user.createdAt).toLocaleDateString('fr-FR') : '—'}</span>
+        <div className="space-y-3 text-sm">
+          <div className="flex items-center justify-between py-2 border-b border-gray-50">
+            <span className="flex items-center gap-2 text-gray-500"><Shield className="w-4 h-4" /> Role</span>
+            <span className="font-semibold text-gray-900">{user?.role}</span>
+          </div>
+          <div className="flex items-center justify-between py-2 border-b border-gray-50">
+            <span className="flex items-center gap-2 text-gray-500"><User className="w-4 h-4" /> Plan</span>
+            <span className="font-semibold text-[#1E3A5F]">{user?.plan}</span>
+          </div>
+          <div className="flex items-center justify-between py-2">
+            <span className="flex items-center gap-2 text-gray-500"><Calendar className="w-4 h-4" /> Membre depuis</span>
+            <span className="font-medium text-gray-700">{user?.createdAt ? new Date(user.createdAt).toLocaleDateString('fr-FR') : '—'}</span>
+          </div>
         </div>
       </div>
     </div>
