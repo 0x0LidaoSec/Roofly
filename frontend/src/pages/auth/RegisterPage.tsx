@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Building2, Key, Check, Mail } from 'lucide-react'
+import axios from 'axios'
 import { authService } from '../../services/auth.service'
 import { maskEmail } from '../../lib/utils'
 
@@ -87,7 +88,12 @@ export default function RegisterPage() {
       setEmail(data.email)
       setStep(3)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur d\'inscription')
+      if (axios.isAxiosError(err)) {
+        const msg = err.response?.data?.message || err.response?.data?.error || err.message
+        setError(msg)
+      } else {
+        setError(err instanceof Error ? err.message : 'Erreur d\'inscription')
+      }
     }
   }
 
@@ -308,7 +314,9 @@ export default function RegisterPage() {
                 <h2 className="font-display text-4xl text-[#1E3A5F] font-light">Vos informations</h2>
               </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={handleSubmit(onSubmit, () => {
+                setError('Veuillez remplir tous les champs correctement.')
+              })} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <FieldInput label={t('auth.firstName')} error={errors.firstName?.message}>
                     <input {...register('firstName')} className={inputClass} placeholder="Jean" />

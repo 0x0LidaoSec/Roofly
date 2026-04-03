@@ -62,8 +62,9 @@ export async function register(req: Request, res: Response): Promise<void> {
       message: 'Compte créé. Vérifiez votre email pour activer votre compte.',
     })
   } catch (error) {
-    if (process.env.NODE_ENV !== 'production') console.error(error)
-    res.status(500).json({ error: 'Erreur lors de la création du compte' })
+    console.error('[Register Error]', error)
+    const message = error instanceof Error ? error.message : 'Erreur lors de la création du compte'
+    res.status(500).json({ error: message })
   }
 }
 

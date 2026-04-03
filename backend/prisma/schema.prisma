@@ -11,12 +11,13 @@ datasource db {
 model User {
   id                       String                    @id @default(cuid())
   email                    String                    @unique
-  firstName                String
-  lastName                 String
-  phone                    String
-  country                  String
+  name                     String?
+  firstName                String                    @default("")
+  lastName                 String                    @default("")
+  phone                    String                    @default("")
+  country                  String                    @default("")
   avatarUrl                String?
-  role                     Role
+  role                     Role                      @default(OWNER)
   plan                     Plan                      @default(FREE)
   planSource               PlanSource                @default(SELF_PAID)
   trialPlan                Plan?
@@ -38,8 +39,49 @@ model User {
   targetReports            Report[]                  @relation("TargetReports")
   planHistory              PlanHistory[]
   auditLogs                AuditLog[]                @relation("ActorLogs")
+  sessions                 Session[]
+  accounts                 Account[]
   createdAt                DateTime                  @default(now())
   updatedAt                DateTime                  @updatedAt
+}
+
+// ── better-auth required models ──────────────────────────
+model Session {
+  id                       String                    @id
+  expiresAt                DateTime
+  token                    String                    @unique
+  ipAddress                String?
+  userAgent                String?
+  userId                   String
+  user                     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+}
+
+model Account {
+  id                       String                    @id
+  accountId                String
+  providerId               String
+  userId                   String
+  user                     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken              String?
+  refreshToken             String?
+  idToken                  String?
+  accessTokenExpiresAt     DateTime?
+  refreshTokenExpiresAt    DateTime?
+  scope                    String?
+  password                 String?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+}
+
+model Verification {
+  id                       String                    @id
+  identifier               String
+  value                    String
+  expiresAt                DateTime
+  createdAt                DateTime?                 @default(now())
+  updatedAt                DateTime?                 @updatedAt
 }
 
 model PlanHistory {

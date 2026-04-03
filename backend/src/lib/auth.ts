@@ -27,18 +27,24 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
-      const { resend, FROM_EMAIL } = await import('./resend')
-      const { VerifyEmailEmail } = await import('../emails/VerifyEmailEmail')
-      const { createElement } = await import('react')
-      await resend.emails.send({
-        from: FROM_EMAIL,
-        to: user.email,
-        subject: 'Vérifiez votre adresse email — Roofly',
-        react: createElement(VerifyEmailEmail, {
-          firstName: (user as { firstName?: string }).firstName ?? user.name,
-          verificationUrl: url,
-        }),
-      })
+      try {
+        console.log('[Email] Envoi vérification à', user.email, '| URL:', url)
+        const { resend, FROM_EMAIL } = await import('./resend')
+        const { VerifyEmailEmail } = await import('../emails/VerifyEmailEmail')
+        const { createElement } = await import('react')
+        const result = await resend.emails.send({
+          from: FROM_EMAIL,
+          to: user.email,
+          subject: 'Vérifiez votre adresse email — Roofly',
+          react: createElement(VerifyEmailEmail, {
+            firstName: (user as { firstName?: string }).firstName ?? user.name,
+            verificationUrl: url,
+          }),
+        })
+        console.log('[Email] Résultat envoi:', JSON.stringify(result))
+      } catch (err) {
+        console.error('[Email] ERREUR envoi vérification:', err)
+      }
     },
     autoSignInAfterVerification: true,
   },

@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 
-export const FROM_EMAIL = 'Roofly <noreply@roofly.com>'
+// En dev, utiliser le domaine test Resend tant que roofly.com n'est pas vérifié
+export const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? 'Roofly <onboarding@resend.dev>'
 
 // Initialisation paresseuse — évite une exception au démarrage sans clé API
 let _resend: Resend | null = null
