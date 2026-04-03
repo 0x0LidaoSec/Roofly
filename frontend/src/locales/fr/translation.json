@@ -1,0 +1,206 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "success": "Opération réussie",
+    "confirm": "Confirmer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "close": "Fermer",
+    "view": "Voir",
+    "download": "Télécharger",
+    "upload": "Téléverser",
+    "yes": "Oui",
+    "no": "Non",
+    "total": "Total",
+    "status": "Statut",
+    "date": "Date",
+    "amount": "Montant",
+    "actions": "Actions",
+    "filter": "Filtrer",
+    "export": "Exporter",
+    "required": "Requis"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "Inscription",
+    "logout": "Déconnexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "country": "Pays",
+    "loginTitle": "Bon retour sur Roofly",
+    "loginSubtitle": "Connectez-vous à votre compte",
+    "registerTitle": "Créer un compte",
+    "emailNotVerified": "Veuillez vérifier votre email avant de vous connecter.",
+    "checkEmail": "Vérifiez vos emails",
+    "resendLink": "Renvoyer le lien",
+    "verifyEmailSent": "Un lien de vérification a été envoyé à",
+    "welcome": "Bienvenue, {{name}} !",
+    "ownerProfile": "Propriétaire",
+    "tenantProfile": "Locataire",
+    "individual": "Particulier",
+    "agency": "Agence immobilière",
+    "chooseProfile": "Choisissez votre profil",
+    "acceptTerms": "J'accepte les conditions d'utilisation",
+    "termsRequired": "Vous devez accepter les conditions d'utilisation"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "properties": "Biens",
+    "tenants": "Locataires",
+    "leases": "Contrats",
+    "payments": "Paiements",
+    "expenses": "Charges",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "billing": "Facturation",
+    "marketplace": "Marketplace",
+    "messages": "Messagerie",
+    "pricing": "Tarifs",
+    "admin": "Administration"
+  },
+  "property": {
+    "title": "Mes biens",
+    "add": "Ajouter un bien",
+    "types": {
+      "HOUSE": "Maison",
+      "APARTMENT": "Appartement",
+      "COMMERCIAL": "Local commercial",
+      "LAND": "Terrain",
+      "STUDIO": "Studio",
+      "VILLA": "Villa"
+    },
+    "statuses": {
+      "AVAILABLE": "Disponible",
+      "RENTED": "Loué",
+      "MAINTENANCE": "En entretien"
+    },
+    "rentAmount": "Loyer mensuel",
+    "surface": "Surface (m²)",
+    "rooms": "Pièces",
+    "bathrooms": "Salles de bain",
+    "address": "Adresse",
+    "city": "Ville",
+    "photos": "Photos",
+    "amenities": "Équipements",
+    "description": "Description",
+    "publish": "Publier sur la marketplace",
+    "unpublish": "Retirer de la marketplace",
+    "limitReached": "Limite de biens atteinte. Passez au plan {{plan}} pour en ajouter plus."
+  },
+  "tenant": {
+    "title": "Mes locataires",
+    "add": "Ajouter un locataire",
+    "rating": {
+      "UNRATED": "Non évalué",
+      "GOOD": "Bon",
+      "AVERAGE": "Moyen",
+      "BAD": "Mauvais"
+    }
+  },
+  "lease": {
+    "title": "Mes contrats",
+    "add": "Créer un contrat",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "deposit": "Caution",
+    "paymentDay": "Jour de paiement",
+    "statuses": {
+      "ACTIVE": "Actif",
+      "EXPIRED": "Expiré",
+      "TERMINATED": "Résilié"
+    }
+  },
+  "payment": {
+    "title": "Paiements",
+    "record": "Enregistrer un paiement",
+    "month": "Mois",
+    "dueDate": "Date d'échéance",
+    "paidAt": "Date de paiement",
+    "method": "Mode de paiement",
+    "statuses": {
+      "PENDING": "En attente",
+      "PAID": "Payé",
+      "LATE": "En retard",
+      "FAILED": "Échoué"
+    },
+    "methods": {
+      "CASH": "Espèces",
+      "MOBILE_MONEY": "Mobile Money",
+      "BANK_TRANSFER": "Virement bancaire",
+      "CINETPAY": "CinetPay",
+      "FEDAPAY": "FedaPay",
+      "KKIAPAY": "KKiaPay",
+      "HUB2": "Hub2",
+      "FLUTTERWAVE": "Flutterwave"
+    }
+  },
+  "plan": {
+    "FREE": "Gratuit",
+    "STARTER": "Starter",
+    "PRO": "Pro",
+    "BUSINESS": "Business",
+    "trial": "Trial {{plan}} · {{days}} jours restants",
+    "trialExpired": "Votre trial a expiré",
+    "upgrade": "Passer au plan {{plan}}"
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "search": "Rechercher un bien",
+    "filters": "Filtres",
+    "contact": "Contacter le propriétaire",
+    "noResults": "Aucun bien ne correspond à votre recherche"
+  },
+  "messaging": {
+    "title": "Messagerie",
+    "newMessage": "Nouveau message",
+    "send": "Envoyer",
+    "typingPlaceholder": "Écrivez un message...",
+    "noConversations": "Aucune conversation",
+    "online": "En ligne"
+  },
+  "report": {
+    "title": "Signalement",
+    "submit": "Soumettre le signalement",
+    "types": {
+      "SCAM": "Arnaque",
+      "FAKE_LISTING": "Annonce frauduleuse",
+      "HARASSMENT": "Harcèlement",
+      "PAYMENT_DISPUTE": "Litige de paiement",
+      "OTHER": "Autre"
+    }
+  },
+  "pricing": {
+    "title": "Nos tarifs",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "saveMonths": "Économisez 2 mois",
+    "mostPopular": "Le plus populaire",
+    "startFree": "Démarrer gratuitement",
+    "freeTrial": "Essai gratuit 7 jours",
+    "contactTeam": "Contacter l'équipe",
+    "perMonth": "/ mois"
+  },
+  "errors": {
+    "required": "Ce champ est requis",
+    "invalidEmail": "Email invalide",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
+    "passwordsNotMatch": "Les mots de passe ne correspondent pas",
+    "serverError": "Erreur serveur. Réessayez plus tard.",
+    "unauthorized": "Non autorisé",
+    "notFound": "Introuvable"
+  }
+}

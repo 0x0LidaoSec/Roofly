@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(du -sh \"C:\\\\Users\\\\lidao\\\\OneDrive\\\\Desktop\\\\Roofly\"/*)",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(node -e \"const { auth } = require\\('./src/lib/auth'\\); console.log\\(Object.keys\\(auth.api\\)\\)\")",
+      "Bash(node -e \"import\\('./node_modules/better-auth/dist/index.js'\\).then\\(m => console.log\\(Object.keys\\(m\\)\\)\\)\")",
+      "Bash(timeout 8 npm run dev)",
+      "Bash(DATABASE_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" npx prisma generate)",
+      "Bash(DATABASE_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" DIRECT_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" npx prisma generate)",
+      "Bash(timeout 6 npm run dev)",
+      "Bash(timeout 10 npm run dev)",
+      "Bash(curl -s http://localhost:3001/api/health)",
+      "Bash(wait)",
+      "Bash(timeout 12 npm run dev)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(claude mcp:*)",
+      "Bash(npx prisma:*)",
+      "Bash(node:*)",
+      "Bash(npm run:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
+}

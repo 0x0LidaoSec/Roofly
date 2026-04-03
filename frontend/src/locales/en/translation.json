@@ -1,0 +1,206 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Operation successful",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "view": "View",
+    "download": "Download",
+    "upload": "Upload",
+    "yes": "Yes",
+    "no": "No",
+    "total": "Total",
+    "status": "Status",
+    "date": "Date",
+    "amount": "Amount",
+    "actions": "Actions",
+    "filter": "Filter",
+    "export": "Export",
+    "required": "Required"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "forgotPassword": "Forgot password?",
+    "resetPassword": "Reset password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "country": "Country",
+    "loginTitle": "Welcome back to Roofly",
+    "loginSubtitle": "Sign in to your account",
+    "registerTitle": "Create an account",
+    "emailNotVerified": "Please verify your email before logging in.",
+    "checkEmail": "Check your emails",
+    "resendLink": "Resend link",
+    "verifyEmailSent": "A verification link was sent to",
+    "welcome": "Welcome, {{name}}!",
+    "ownerProfile": "Owner",
+    "tenantProfile": "Tenant",
+    "individual": "Individual",
+    "agency": "Real estate agency",
+    "chooseProfile": "Choose your profile",
+    "acceptTerms": "I accept the terms of service",
+    "termsRequired": "You must accept the terms of service"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "properties": "Properties",
+    "tenants": "Tenants",
+    "leases": "Leases",
+    "payments": "Payments",
+    "expenses": "Expenses",
+    "reports": "Reports",
+    "settings": "Settings",
+    "billing": "Billing",
+    "marketplace": "Marketplace",
+    "messages": "Messaging",
+    "pricing": "Pricing",
+    "admin": "Administration"
+  },
+  "property": {
+    "title": "My properties",
+    "add": "Add a property",
+    "types": {
+      "HOUSE": "House",
+      "APARTMENT": "Apartment",
+      "COMMERCIAL": "Commercial space",
+      "LAND": "Land",
+      "STUDIO": "Studio",
+      "VILLA": "Villa"
+    },
+    "statuses": {
+      "AVAILABLE": "Available",
+      "RENTED": "Rented",
+      "MAINTENANCE": "Under maintenance"
+    },
+    "rentAmount": "Monthly rent",
+    "surface": "Surface (m²)",
+    "rooms": "Rooms",
+    "bathrooms": "Bathrooms",
+    "address": "Address",
+    "city": "City",
+    "photos": "Photos",
+    "amenities": "Amenities",
+    "description": "Description",
+    "publish": "Publish on marketplace",
+    "unpublish": "Remove from marketplace",
+    "limitReached": "Property limit reached. Upgrade to {{plan}} to add more."
+  },
+  "tenant": {
+    "title": "My tenants",
+    "add": "Add a tenant",
+    "rating": {
+      "UNRATED": "Unrated",
+      "GOOD": "Good",
+      "AVERAGE": "Average",
+      "BAD": "Bad"
+    }
+  },
+  "lease": {
+    "title": "My leases",
+    "add": "Create a lease",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "deposit": "Deposit",
+    "paymentDay": "Payment day",
+    "statuses": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "TERMINATED": "Terminated"
+    }
+  },
+  "payment": {
+    "title": "Payments",
+    "record": "Record a payment",
+    "month": "Month",
+    "dueDate": "Due date",
+    "paidAt": "Payment date",
+    "method": "Payment method",
+    "statuses": {
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "LATE": "Late",
+      "FAILED": "Failed"
+    },
+    "methods": {
+      "CASH": "Cash",
+      "MOBILE_MONEY": "Mobile Money",
+      "BANK_TRANSFER": "Bank transfer",
+      "CINETPAY": "CinetPay",
+      "FEDAPAY": "FedaPay",
+      "KKIAPAY": "KKiaPay",
+      "HUB2": "Hub2",
+      "FLUTTERWAVE": "Flutterwave"
+    }
+  },
+  "plan": {
+    "FREE": "Free",
+    "STARTER": "Starter",
+    "PRO": "Pro",
+    "BUSINESS": "Business",
+    "trial": "Trial {{plan}} · {{days}} days left",
+    "trialExpired": "Your trial has expired",
+    "upgrade": "Upgrade to {{plan}}"
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "search": "Search a property",
+    "filters": "Filters",
+    "contact": "Contact the owner",
+    "noResults": "No properties match your search"
+  },
+  "messaging": {
+    "title": "Messaging",
+    "newMessage": "New message",
+    "send": "Send",
+    "typingPlaceholder": "Write a message...",
+    "noConversations": "No conversations",
+    "online": "Online"
+  },
+  "report": {
+    "title": "Report",
+    "submit": "Submit report",
+    "types": {
+      "SCAM": "Scam",
+      "FAKE_LISTING": "Fake listing",
+      "HARASSMENT": "Harassment",
+      "PAYMENT_DISPUTE": "Payment dispute",
+      "OTHER": "Other"
+    }
+  },
+  "pricing": {
+    "title": "Our pricing",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "saveMonths": "Save 2 months",
+    "mostPopular": "Most popular",
+    "startFree": "Start for free",
+    "freeTrial": "7-day free trial",
+    "contactTeam": "Contact us",
+    "perMonth": "/ month"
+  },
+  "errors": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "passwordsNotMatch": "Passwords do not match",
+    "serverError": "Server error. Please try again later.",
+    "unauthorized": "Unauthorized",
+    "notFound": "Not found"
+  }
+}
