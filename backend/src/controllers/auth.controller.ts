@@ -102,10 +102,11 @@ export async function login(req: Request, res: Response): Promise<void> {
       return
     }
 
-    if (!user.emailVerified) {
-      res.status(403).json({ error: 'Veuillez vérifier votre email avant de vous connecter.' })
-      return
-    }
+    // Vérification email désactivée pour le moment
+    // if (!user.emailVerified) {
+    //   res.status(403).json({ error: 'Veuillez vérifier votre email avant de vous connecter.' })
+    //   return
+    // }
 
     if (!user.isActive) {
       res.status(403).json({ error: 'Compte suspendu. Contactez le support.' })

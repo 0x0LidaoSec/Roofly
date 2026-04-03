@@ -8,7 +8,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     sendResetPassword: async ({ user, url }) => {
       // Import dynamique pour éviter les dépendances circulaires
       const { resend, FROM_EMAIL } = await import('./resend')

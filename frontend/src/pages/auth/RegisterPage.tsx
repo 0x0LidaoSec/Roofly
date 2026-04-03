@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -65,6 +65,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
 
+  const navigate = useNavigate()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
   })
@@ -85,8 +86,8 @@ export default function RegisterPage() {
         role: selectedRole,
         ownerType: selectedRole === 'OWNER' ? data.ownerType : undefined,
       })
-      setEmail(data.email)
-      setStep(3)
+      // Inscription réussie — redirection vers login
+      navigate('/login?registered=1')
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const msg = err.response?.data?.message || err.response?.data?.error || err.message
