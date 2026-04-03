@@ -1,11 +1,20 @@
-/* ─── Reset ──────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; }
+@import "tailwindcss";
 
-html { font-size: 16px; scroll-behavior: smooth; }
+/* ─── Custom theme ───────────────────────────────────── */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --color-navy: #1E3A5F;
+  --color-navy-dark: #162d4a;
+  --color-gold: #D4AF37;
+  --color-cream: #FAFAF8;
+}
+
+/* ─── Base styles ────────────────────────────────────── */
+html { scroll-behavior: smooth; }
 
 body {
-  margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #1C1C1E;
