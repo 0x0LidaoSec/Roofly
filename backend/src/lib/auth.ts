@@ -1,9 +1,11 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
+import { dash } from '@better-auth/infra'
 import { prisma } from './prisma'
 
 export const auth = betterAuth({
   basePath: '/api/auth/better-auth',
+  plugins: [dash()],
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3001',
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
