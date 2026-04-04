@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { toNodeHandler } from 'better-auth/node'
 import { auth } from '../lib/auth'
 import { validate } from '../middlewares/validate.middleware'
 import { loginRateLimiter } from '../middlewares/rateLimiter.middleware'
@@ -35,8 +36,6 @@ router.post('/resend-verification', resendVerification)
 router.get('/me', requireAuth, me)
 
 // Délégation des routes better-auth (Google OAuth, sessions)
-router.all('/better-auth/*', (req, _res) => {
-  void auth.handler(req as unknown as globalThis.Request)
-})
+router.all('/better-auth/*', toNodeHandler(auth))
 
 export default router
