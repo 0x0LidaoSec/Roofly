@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "engines": {
-    "node": "20.x"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -37,7 +37,8 @@
     "react-dom": "^18.3.1",
     "resend": "^4.0.1",
     "socket.io": "^4.8.1",
-    "zod": "^3.23.8"
+    "@better-auth/infra": "^0.1.13",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
