@@ -19,6 +19,9 @@ await build({
   external: [
     '@prisma/client',
     '.prisma/client',
+    '@better-auth/*',
+    'better-auth',
+    'better-auth/*',
   ],
   nodePaths: [path.join(__dirname, 'node_modules')],
   banner: {
