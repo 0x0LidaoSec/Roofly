@@ -1,32 +1,38 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
-import { authService } from '../../services/auth.service'
+import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
+import { authService } from '../../services/auth.service'
 
 export default function VerifyEmailPage() {
-  const { token } = useParams<{ token: string }>()
   const navigate = useNavigate()
   const setUser = useAuthStore((s) => s.setUser)
+  const setAccessToken = useAuthStore((s) => s.setAccessToken)
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
 
   useEffect(() => {
-    if (!token) { setStatus('error'); return }
-
-    authService.verifyEmail(token)
-      .then(({ data }) => {
-        if (data.user) {
-          setUser(data.user)
-          setStatus('success')
-          const dest = data.user.role === 'TENANT' ? '/tenant/dashboard' : '/dashboard'
-          setTimeout(() => navigate(dest, { replace: true }), 2000)
-        } else {
-          setStatus('success')
-          setTimeout(() => navigate('/login', { replace: true }), 2000)
-        }
-      })
-      .catch(() => setStatus('error'))
-  }, [token, navigate, setUser])
+    // Supabase gère la vérification via le hash dans l'URL
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (session) {
+        setAccessToken(session.access_token)
+        try {
+          const { data } = await authService.me()
+          if (data.user) {
+            setUser(data.user)
+            setStatus('success')
+            const dest = data.user.role === 'TENANT' ? '/tenant/dashboard' : '/dashboard'
+            setTimeout(() => navigate(dest, { replace: true }), 2000)
+            return
+          }
+        } catch { /* profil pas encore créé */ }
+        setStatus('success')
+        setTimeout(() => navigate('/login', { replace: true }), 2000)
+      } else {
+        setStatus('error')
+      }
+    })
+  }, [navigate, setUser, setAccessToken])
 
   return (
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 bg-gray-50/50">

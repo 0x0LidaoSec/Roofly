@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import { auth } from '../lib/auth'
+import { validateToken } from '../lib/auth'
 import { prisma } from '../lib/prisma'
 
 // Extension du type Request pour y attacher l'utilisateur
@@ -29,16 +29,24 @@ export async function requireAuth(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const session = await auth.api.getSession({ headers: req.headers as unknown as Headers })
-
-    if (!session?.user) {
+    // Extraire le token du header Authorization: Bearer <token>
+    const authHeader = req.headers.authorization
+    if (!authHeader?.startsWith('Bearer ')) {
       res.status(401).json({ error: 'Non authentifié' })
+      return
+    }
+
+    const token = authHeader.slice(7)
+    const authUser = await validateToken(token)
+
+    if (!authUser) {
+      res.status(401).json({ error: 'Token invalide ou expiré' })
       return
     }
 
     // Récupérer les données complètes de l'utilisateur depuis la base
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: authUser.id },
       select: {
         id: true,
         email: true,

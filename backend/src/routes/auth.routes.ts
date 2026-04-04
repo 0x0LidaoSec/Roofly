@@ -1,41 +1,24 @@
 import { Router } from 'express'
-import { toNodeHandler } from 'better-auth/node'
-import { auth } from '../lib/auth'
 import { validate } from '../middlewares/validate.middleware'
-import { loginRateLimiter } from '../middlewares/rateLimiter.middleware'
 import { requireAuth } from '../middlewares/auth.middleware'
-import {
-  register,
-  login,
-  logout,
-  forgotPassword,
-  resetPassword,
-  verifyEmail,
-  me,
-  resendVerification,
-} from '../controllers/auth.controller'
-import {
-  registerSchema,
-  loginSchema,
-  forgotPasswordSchema,
-  resetPasswordSchema,
-} from '../schemas/auth.schema'
+import { register, me, deleteAccount, syncProfile } from '../controllers/auth.controller'
+import { registerSchema } from '../schemas/auth.schema'
+import { loginRateLimiter } from '../middlewares/rateLimiter.middleware'
 
 const router = Router()
 
-// Routes publiques
-router.post('/register', validate(registerSchema), register)
-router.post('/login', loginRateLimiter, validate(loginSchema), login)
-router.post('/logout', logout)
-router.post('/forgot-password', validate(forgotPasswordSchema), forgotPassword)
-router.post('/reset-password', validate(resetPasswordSchema), resetPassword)
-router.get('/verify-email/:token', verifyEmail)
-router.post('/resend-verification', resendVerification)
+// Inscription — crée le compte dans Supabase Auth + Prisma
+router.post('/register', loginRateLimiter, validate(registerSchema), register)
 
-// Route protégée
+// Sync profil — crée l'entrée Prisma si elle n'existe pas (après OAuth Google)
+router.post('/sync-profile', syncProfile)
+
+// Routes protégées
 router.get('/me', requireAuth, me)
+router.delete('/account', requireAuth, deleteAccount)
 
-// Délégation des routes better-auth (Google OAuth, sessions)
-router.all('/better-auth/*', toNodeHandler(auth))
+// Note : login, logout, forgot-password, reset-password, verify-email
+// sont désormais gérés directement par le client Supabase côté frontend.
+// Google OAuth est aussi géré par Supabase côté frontend.
 
 export default router

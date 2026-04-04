@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Lock, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Lock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { authService } from '../../services/auth.service'
+import { supabase } from '../../lib/supabase'
 
 const schema = z.object({
   password: z.string().min(8).regex(/[A-Z]/).regex(/[0-9]/),
@@ -17,26 +18,44 @@ const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 
 const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-2'
 
 export default function ResetPasswordPage() {
-  const [searchParams] = useSearchParams()
-  const token = searchParams.get('token') ?? ''
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema) })
+
+  // Supabase échange automatiquement le token depuis le hash de l'URL
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setReady(true)
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  // Vérifier s'il y a déjà une session (cas où l'événement est déjà passé)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) setReady(true)
+    })
+  }, [])
 
   const onSubmit = async (data: Form) => {
     try {
-      await authService.resetPassword(token, data.password)
+      await authService.resetPassword(data.password)
       setDone(true)
-    } catch { setError('Token invalide ou expire') }
+    } catch {
+      setError('Erreur lors de la mise a jour du mot de passe')
+    }
   }
 
-  if (!token) return (
+  if (!ready) return (
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center max-w-sm w-full">
-        <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-5">
-          <AlertCircle className="w-8 h-8 text-red-500" />
+        <div className="w-16 h-16 rounded-2xl bg-[#1E3A5F]/8 flex items-center justify-center mx-auto mb-5">
+          <Loader2 className="w-8 h-8 text-[#1E3A5F] animate-spin" />
         </div>
-        <p className="text-gray-900 font-semibold">Token manquant</p>
+        <p className="text-gray-600 font-medium">Verification du lien...</p>
       </div>
     </div>
   )

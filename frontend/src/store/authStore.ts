@@ -4,8 +4,10 @@ import type { User } from '../types'
 
 interface AuthState {
   user: User | null
+  accessToken: string | null
   isAuthenticated: boolean
   setUser: (user: User | null) => void
+  setAccessToken: (token: string | null) => void
   logout: () => void
 }
 
@@ -13,15 +15,22 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      accessToken: null,
       isAuthenticated: false,
 
       setUser: (user) => set({ user, isAuthenticated: !!user }),
 
-      logout: () => set({ user: null, isAuthenticated: false }),
+      setAccessToken: (accessToken) => set({ accessToken }),
+
+      logout: () => set({ user: null, accessToken: null, isAuthenticated: false }),
     }),
     {
       name: 'roofly-auth',
-      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+      partialize: (state) => ({
+        user: state.user,
+        accessToken: state.accessToken,
+        isAuthenticated: state.isAuthenticated,
+      }),
     },
   ),
 )

@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase'
 import api from './api'
 import type { User } from '../types'
 
@@ -13,25 +14,93 @@ export interface RegisterData {
 }
 
 export const authService = {
-  register: (data: RegisterData) =>
-    api.post<{ message: string }>('/api/auth/register', data),
+  /**
+   * Inscription — crée le compte via le backend (Supabase Auth + Prisma),
+   * puis connecte automatiquement l'utilisateur côté Supabase
+   */
+  register: async (data: RegisterData) => {
+    // Créer le compte côté backend
+    const response = await api.post<{ message: string; userId: string }>('/api/auth/register', data)
 
-  login: (email: string, password: string) =>
-    api.post<{ user: User }>('/api/auth/login', { email, password }),
+    // Connecter automatiquement après inscription
+    await supabase.auth.signInWithPassword({
+      email: data.email,
+      password: data.password,
+    })
 
-  logout: () => api.post('/api/auth/logout'),
+    return response
+  },
 
-  forgotPassword: (email: string) =>
-    api.post('/api/auth/forgot-password', { email }),
+  /**
+   * Connexion via Supabase Auth — retourne le profil Prisma
+   */
+  login: async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) throw new Error(error.message)
 
-  resetPassword: (token: string, password: string) =>
-    api.post('/api/auth/reset-password', { token, password }),
+    // Récupérer le profil complet depuis le backend
+    const { data } = await api.get<{ user: User }>('/api/auth/me')
+    return { data }
+  },
 
-  verifyEmail: (token: string) =>
-    api.get<{ user: User }>(`/api/auth/verify-email/${token}`),
+  /**
+   * Déconnexion Supabase
+   */
+  logout: async () => {
+    await supabase.auth.signOut()
+  },
 
+  /**
+   * Mot de passe oublié — Supabase envoie l'email de reset
+   */
+  forgotPassword: async (email: string) => {
+    const redirectTo = `${window.location.origin}/reset-password`
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+    if (error) throw new Error(error.message)
+  },
+
+  /**
+   * Réinitialisation du mot de passe (après clic sur le lien email)
+   */
+  resetPassword: async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw new Error(error.message)
+  },
+
+  /**
+   * Connexion Google OAuth via Supabase
+   */
+  loginWithGoogle: async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    })
+    if (error) throw new Error(error.message)
+  },
+
+  /**
+   * Sync profil — crée l'entrée Prisma si elle n'existe pas (après OAuth)
+   */
+  syncProfile: async () => {
+    const { data } = await api.post<{ user: User }>('/api/auth/sync-profile')
+    return data
+  },
+
+  /**
+   * Profil utilisateur depuis le backend
+   */
   me: () => api.get<{ user: User }>('/api/auth/me'),
 
-  resendVerification: (email: string) =>
-    api.post('/api/auth/resend-verification', { email }),
+  /**
+   * Session Supabase courante
+   */
+  getSession: () => supabase.auth.getSession(),
+
+  /**
+   * Écouter les changements d'état auth
+   */
+  onAuthStateChange: (callback: (event: string, session: unknown) => void) =>
+    supabase.auth.onAuthStateChange(callback),
 }
