@@ -1,6 +1,7 @@
 {
   "name": "roofly",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "20.x"
   },
