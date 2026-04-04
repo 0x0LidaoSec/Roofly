@@ -59,7 +59,7 @@ export default function RegisterPage() {
   const { t } = useTranslation()
   const [step, setStep] = useState<Step>(1)
   const [selectedRole, setSelectedRole] = useState<Role | null>(null)
-  const [email, setEmail] = useState('')
+  const [email] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resendCooldown, setResendCooldown] = useState(0)
   const [showPassword, setShowPassword] = useState(false)
