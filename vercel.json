@@ -1,5 +1,4 @@
 {
-  "nodeVersion": "24.x",
   "installCommand": "npm install --legacy-peer-deps && cd frontend && npm install --legacy-peer-deps && cd ../backend && npm install --legacy-peer-deps",
   "buildCommand": "npx prisma generate --schema=backend/prisma/schema.prisma && cp -r backend/node_modules/.prisma node_modules/ && cd backend && node build.mjs && cd ../frontend && npm run build",
   "outputDirectory": "frontend/dist",
