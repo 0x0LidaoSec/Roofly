@@ -99,6 +99,14 @@ export const authService = {
   getSession: () => supabase.auth.getSession(),
 
   /**
+   * Renvoyer l'email de vérification via Supabase OTP
+   */
+  resendVerification: async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email })
+    if (error) throw new Error(error.message)
+  },
+
+  /**
    * Écouter les changements d'état auth
    */
   onAuthStateChange: (callback: (event: string, session: unknown) => void) =>
