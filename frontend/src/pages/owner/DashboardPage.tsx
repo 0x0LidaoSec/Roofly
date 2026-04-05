@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { TrendingUp, TrendingDown, Building2, Users, Banknote, AlertCircle, Plus, UserPlus, FileText, CreditCard } from 'lucide-react'
+import {
+  TrendingUp, TrendingDown, Building2, Users, Banknote, AlertCircle,
+  Plus, UserPlus, FileText, CreditCard, ArrowRight, CalendarDays,
+  ChevronRight, Percent,
+} from 'lucide-react'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
 import { useCurrencyStore } from '../../store/currencyStore'
@@ -20,51 +24,108 @@ interface DashboardStats {
   revenueChart: Array<{ month: string; amount: number }>
 }
 
-const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
-  PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
-  PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border border-amber-100' },
-  LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border border-red-100' },
-  FAILED: { label: 'Échoué', cls: 'bg-gray-100 text-gray-600' },
+const STATUS_CONFIG: Record<string, { label: string; cls: string; dot: string }> = {
+  PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60', dot: 'bg-emerald-500' },
+  PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border border-amber-200/60', dot: 'bg-amber-500' },
+  LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border border-red-200/60', dot: 'bg-red-500' },
+  FAILED: { label: 'Échoué', cls: 'bg-gray-100 text-gray-600 border border-gray-200/60', dot: 'bg-gray-400' },
 }
 
-function KpiCard({ label, value, sub, trend, icon: Icon, iconBg }: {
-  label: string; value: string | number; sub?: string; trend?: number; icon: React.ElementType; iconBg: string
+const MONTH_LABELS: Record<string, string> = {
+  '01': 'Jan', '02': 'Fév', '03': 'Mar', '04': 'Avr',
+  '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Aoû',
+  '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Déc',
+}
+
+// ─── Occupancy ring SVG ──────────────────────────────────
+
+function OccupancyRing({ rate }: { rate: number }) {
+  const r = 40
+  const circ = 2 * Math.PI * r
+  const offset = circ - (circ * Math.min(rate, 100)) / 100
+
+  return (
+    <div className="relative w-28 h-28 flex-shrink-0">
+      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#f1f5f9" strokeWidth="8" />
+        <circle
+          cx="50" cy="50" r={r} fill="none"
+          stroke={rate >= 70 ? '#10b981' : rate >= 40 ? '#f59e0b' : '#ef4444'}
+          strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={circ} strokeDashoffset={offset}
+          className="transition-all duration-1000 ease-out"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-xl font-bold text-gray-900">{rate}%</span>
+        <span className="text-[10px] text-gray-400 uppercase tracking-wider">Occupé</span>
+      </div>
+    </div>
+  )
+}
+
+// ─── KPI card ────────────────────────────────────────────
+
+function KpiCard({ label, value, sub, trend, icon: Icon, iconBg, accent }: {
+  label: string; value: string | number; sub?: string; trend?: number
+  icon: React.ElementType; iconBg: string; accent?: string
 }) {
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between mb-4">
-        <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', iconBg)}>
+    <div className="group relative bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
+      {/* Subtle accent glow on hover */}
+      {accent && (
+        <div
+          className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-0 group-hover:opacity-[0.06] transition-opacity duration-500 blur-2xl"
+          style={{ backgroundColor: accent }}
+        />
+      )}
+
+      <div className="relative flex items-start justify-between mb-4">
+        <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center', iconBg)}>
           <Icon className="w-5 h-5" />
         </div>
         {trend !== undefined && (
-          <div className={cn('flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full',
-            trend >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600')}>
+          <div className={cn(
+            'flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full',
+            trend >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600',
+          )}>
             {trend >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {Math.abs(trend)}%
           </div>
         )}
       </div>
-      <p className="text-2xl font-bold text-gray-900 tracking-tight">{value}</p>
-      <p className="text-sm text-gray-500 mt-0.5">{label}</p>
-      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
+      <p className="relative text-2xl font-bold text-gray-900 tracking-tight">{value}</p>
+      <p className="relative text-sm text-gray-500 mt-0.5">{label}</p>
+      {sub && <p className="relative text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
   )
 }
 
+// ─── Skeleton ────────────────────────────────────────────
+
 function SkeletonDashboard() {
   return (
-    <div className="p-4 md:p-6 space-y-6 animate-pulse">
-      <div className="h-8 bg-gray-100 rounded-xl w-56" />
+    <div className="p-4 md:p-8 space-y-8 animate-pulse max-w-7xl mx-auto">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="h-8 bg-gray-100 rounded-xl w-56 mb-2" />
+          <div className="h-4 bg-gray-100 rounded-lg w-72" />
+        </div>
+        <div className="h-10 bg-gray-100 rounded-xl w-40" />
+      </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="h-32 bg-gray-100 rounded-2xl" />)}
+        {[...Array(4)].map((_, i) => <div key={i} className="h-36 bg-gray-100 rounded-2xl" />)}
       </div>
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="h-48 bg-gray-100 rounded-2xl" />
-        <div className="h-48 bg-gray-100 rounded-2xl" />
+      <div className="grid md:grid-cols-3 gap-6">
+        <div className="md:col-span-2 h-72 bg-gray-100 rounded-2xl" />
+        <div className="h-72 bg-gray-100 rounded-2xl" />
       </div>
+      <div className="h-56 bg-gray-100 rounded-2xl" />
     </div>
   )
 }
+
+// ─── Main dashboard ──────────────────────────────────────
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
@@ -80,41 +141,49 @@ export default function DashboardPage() {
   if (isLoading) return <SkeletonDashboard />
   if (!data) return null
 
-  const maxChart = Math.max(...(data.revenueChart.map((x) => x.amount)), 1)
+  const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
+  const today = new Date()
+  const dateStr = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
+    <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
+
+      {/* ═══ Header ═══ */}
+      <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Bonjour, {user?.firstName} 👋
+          <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light leading-tight">
+            Bonjour, <span className="font-normal">{user?.firstName}</span>
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">Vue d'ensemble de votre portefeuille</p>
+          <div className="flex items-center gap-2 mt-2 text-gray-400 text-sm">
+            <CalendarDays className="w-4 h-4" />
+            <span className="capitalize">{dateStr}</span>
+          </div>
         </div>
         <Link
           to="/properties/new"
-          className="flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[#152d4a] transition-colors shadow-sm"
+          className="flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-3 rounded-xl hover:bg-[#162d4a] transition-all shadow-sm hover:shadow-lg hover:shadow-[#1E3A5F]/20"
         >
           <Plus className="w-4 h-4" />
           Ajouter un bien
         </Link>
       </div>
 
-      {/* KPIs */}
+      {/* ═══ KPIs ═══ */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard
           label="Biens immobiliers"
           value={data.properties.total}
-          sub={`${data.properties.rented} loués · ${data.properties.occupancyRate}% occupé`}
+          sub={`${data.properties.rented} loués`}
           icon={Building2}
           iconBg="bg-blue-50 text-blue-600"
+          accent="#3b82f6"
         />
         <KpiCard
           label="Locataires actifs"
           value={data.tenants.total}
           icon={Users}
           iconBg="bg-violet-50 text-violet-600"
+          accent="#8b5cf6"
         />
         <KpiCard
           label="Revenus du mois"
@@ -123,6 +192,7 @@ export default function DashboardPage() {
           sub="vs. mois précédent"
           icon={Banknote}
           iconBg="bg-emerald-50 text-emerald-600"
+          accent="#10b981"
         />
         <KpiCard
           label="Paiements en retard"
@@ -130,40 +200,56 @@ export default function DashboardPage() {
           sub={`${data.payments.pending} en attente`}
           icon={AlertCircle}
           iconBg={data.payments.late > 0 ? 'bg-red-50 text-red-600' : 'bg-gray-50 text-gray-400'}
+          accent={data.payments.late > 0 ? '#ef4444' : undefined}
         />
       </div>
 
-      {/* Charts + Recent */}
-      <div className="grid md:grid-cols-2 gap-5">
+      {/* ═══ Revenue chart + Occupancy ring ═══ */}
+      <div className="grid md:grid-cols-3 gap-5">
         {/* Revenue chart */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <div className="flex items-center justify-between mb-5">
+        <div className="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="font-semibold text-gray-900">Revenus</h2>
+              <h2 className="font-semibold text-gray-900 text-lg">Revenus</h2>
               <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
             </div>
-            <span className="text-sm font-bold text-gray-900">{fmt(data.revenue.current)}</span>
+            <div className="text-right">
+              <p className="font-display text-2xl font-medium text-gray-900">{fmt(data.revenue.current)}</p>
+              {data.revenue.growth !== 0 && (
+                <p className={cn('text-xs font-medium mt-0.5', data.revenue.growth >= 0 ? 'text-emerald-600' : 'text-red-500')}>
+                  {data.revenue.growth >= 0 ? '+' : ''}{data.revenue.growth}% vs mois dernier
+                </p>
+              )}
+            </div>
           </div>
           {data.revenueChart.length === 0 ? (
-            <div className="h-32 flex items-center justify-center">
+            <div className="h-40 flex items-center justify-center">
               <p className="text-gray-400 text-sm">Aucune donnée disponible</p>
             </div>
           ) : (
-            <div className="flex items-end gap-2 h-36">
-              {data.revenueChart.map((r) => {
+            <div className="flex items-end gap-3 h-44">
+              {data.revenueChart.map((r, i) => {
                 const pct = Math.max(Math.round((r.amount / maxChart) * 100), 4)
+                const isLast = i === data.revenueChart.length - 1
+                const monthNum = r.month.split('-')[1] ?? r.month.slice(5)
+                const label = MONTH_LABELS[monthNum] ?? monthNum
                 return (
                   <div key={r.month} className="flex-1 flex flex-col items-center gap-2">
                     <div className="w-full relative group">
                       <div
-                        className="w-full bg-[#1E3A5F] rounded-lg opacity-80 hover:opacity-100 transition-all cursor-pointer"
-                        style={{ height: `${(pct / 100) * 128}px` }}
+                        className={cn(
+                          'w-full rounded-xl transition-all cursor-pointer',
+                          isLast ? 'bg-[#1E3A5F]' : 'bg-[#1E3A5F]/15 hover:bg-[#1E3A5F]/30',
+                        )}
+                        style={{ height: `${(pct / 100) * 160}px` }}
                       />
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                      <div className="absolute -top-9 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-2.5 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
                         {fmt(r.amount)}
                       </div>
                     </div>
-                    <span className="text-[10px] text-gray-400 font-medium">{r.month.slice(5)}</span>
+                    <span className={cn('text-[11px] font-medium', isLast ? 'text-[#1E3A5F]' : 'text-gray-400')}>
+                      {label}
+                    </span>
                   </div>
                 )
               })}
@@ -171,68 +257,147 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Recent payments */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="font-semibold text-gray-900">Paiements récents</h2>
-              <p className="text-xs text-gray-400 mt-0.5">{data.recentPayments.length} opérations</p>
+        {/* Occupancy panel */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center">
+          <OccupancyRing rate={data.properties.occupancyRate} />
+          <h3 className="font-semibold text-gray-900 mt-4">Taux d'occupation</h3>
+          <p className="text-xs text-gray-400 mt-1">
+            {data.properties.rented} / {data.properties.total} biens loués
+          </p>
+
+          <div className="w-full mt-6 pt-5 border-t border-gray-100 space-y-3">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <Percent className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="text-gray-500">Loués</span>
+              </div>
+              <span className="font-semibold text-gray-900">{data.properties.rented}</span>
             </div>
-            <Link to="/payments" className="text-xs font-semibold text-[#F97316] hover:underline">
-              Voir tout →
-            </Link>
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                <span className="text-gray-500">Vacants</span>
+              </div>
+              <span className="font-semibold text-gray-900">{data.properties.total - data.properties.rented}</span>
+            </div>
           </div>
-          {data.recentPayments.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center py-8">
-              <p className="text-gray-400 text-sm">Aucun paiement enregistré</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {data.recentPayments.map((p) => (
-                <div key={p.id} className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#1E3A5F]/10 text-[#1E3A5F] flex items-center justify-center text-xs font-bold flex-shrink-0">
-                    {p.tenant.firstName[0]}{p.tenant.lastName[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">
-                      {p.tenant.firstName} {p.tenant.lastName}
-                    </p>
-                    <p className="text-xs text-gray-400 truncate">{p.lease.property.name} · {p.month}</p>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="text-sm font-bold text-gray-900">{fmt(p.amount)}</p>
-                    <span className={cn('text-[10px] px-2 py-0.5 rounded-full font-medium', STATUS_CONFIG[p.status]?.cls)}>
-                      {STATUS_CONFIG[p.status]?.label ?? p.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Quick actions */}
+      {/* ═══ Recent payments ═══ */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="flex items-center justify-between p-6 pb-0">
+          <div>
+            <h2 className="font-semibold text-gray-900 text-lg">Paiements récents</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{data.recentPayments.length} opérations</p>
+          </div>
+          <Link
+            to="/payments"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#F97316] transition-colors"
+          >
+            Voir tout <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {data.recentPayments.length === 0 ? (
+          <div className="flex items-center justify-center py-16 px-6">
+            <div className="text-center">
+              <CreditCard className="w-10 h-10 text-gray-200 mx-auto mb-3" />
+              <p className="text-gray-400 text-sm">Aucun paiement enregistré</p>
+              <p className="text-gray-300 text-xs mt-1">Les paiements apparaîtront ici</p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4">
+            {/* Table header */}
+            <div className="hidden md:grid grid-cols-12 gap-3 px-6 py-2 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-50">
+              <div className="col-span-4">Locataire</div>
+              <div className="col-span-3">Bien</div>
+              <div className="col-span-2">Période</div>
+              <div className="col-span-1 text-right">Montant</div>
+              <div className="col-span-2 text-right">Statut</div>
+            </div>
+
+            {data.recentPayments.map((p, i) => (
+              <Link
+                key={p.id}
+                to={`/payments/${p.id}`}
+                className={cn(
+                  'grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 items-center px-6 py-4 hover:bg-gray-50/80 transition-colors group',
+                  i < data.recentPayments.length - 1 && 'border-b border-gray-50',
+                )}
+              >
+                {/* Tenant */}
+                <div className="col-span-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#1E3A5F]/8 text-[#1E3A5F] flex items-center justify-center text-xs font-bold flex-shrink-0">
+                    {p.tenant.firstName[0]}{p.tenant.lastName[0]}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#1E3A5F] transition-colors">
+                      {p.tenant.firstName} {p.tenant.lastName}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Property */}
+                <div className="col-span-3 hidden md:block">
+                  <p className="text-sm text-gray-500 truncate">{p.lease.property.name}</p>
+                </div>
+
+                {/* Period */}
+                <div className="col-span-2 hidden md:block">
+                  <p className="text-sm text-gray-400">{p.month}</p>
+                </div>
+
+                {/* Amount */}
+                <div className="col-span-1 text-right">
+                  <p className="text-sm font-bold text-gray-900">{fmt(p.amount)}</p>
+                </div>
+
+                {/* Status */}
+                <div className="col-span-2 flex items-center justify-end gap-2">
+                  <span className={cn(
+                    'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-medium',
+                    STATUS_CONFIG[p.status]?.cls,
+                  )}>
+                    <span className={cn('w-1.5 h-1.5 rounded-full', STATUS_CONFIG[p.status]?.dot)} />
+                    {STATUS_CONFIG[p.status]?.label ?? p.status}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ═══ Quick actions ═══ */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Actions rapides</h2>
+        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Actions rapides</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { to: '/properties/new', label: 'Ajouter un bien', icon: Building2, color: 'text-blue-600 bg-blue-50' },
-            { to: '/tenants/new', label: 'Nouveau locataire', icon: UserPlus, color: 'text-violet-600 bg-violet-50' },
-            { to: '/leases/new', label: 'Créer un bail', icon: FileText, color: 'text-amber-600 bg-amber-50' },
-            { to: '/payments', label: 'Gérer les paiements', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50' },
+            { to: '/properties/new', label: 'Ajouter un bien', icon: Building2, color: 'text-blue-600 bg-blue-50', hover: 'hover:border-blue-200' },
+            { to: '/tenants/new', label: 'Nouveau locataire', icon: UserPlus, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200' },
+            { to: '/leases/new', label: 'Créer un bail', icon: FileText, color: 'text-amber-600 bg-amber-50', hover: 'hover:border-amber-200' },
+            { to: '/payments', label: 'Gérer les paiements', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200' },
           ].map((item) => {
             const Icon = item.icon
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 flex items-center gap-3 transition-all group"
+                className={cn(
+                  'bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 flex items-center gap-3 transition-all duration-300 group',
+                  item.hover,
+                )}
               >
-                <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110', item.color)}>
-                  <Icon className="w-4.5 h-4.5" style={{ width: 18, height: 18 }} />
+                <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110', item.color)}>
+                  <Icon className="w-[18px] h-[18px]" />
                 </div>
-                <span className="text-sm font-medium text-gray-700">{item.label}</span>
+                <div>
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 mt-0.5 transition-all group-hover:translate-x-0.5" />
+                </div>
               </Link>
             )
           })}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Zap } from 'lucide-react'
+import { Check, Zap, ArrowRight } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 
 const PLANS = [
@@ -213,10 +213,3 @@ export default function PricingPage() {
   )
 }
 
-function ArrowRight({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12h14M12 5l7 7-7 7" />
-    </svg>
-  )
-}

@@ -44,8 +44,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Panel administrateur</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Vue globale de la plateforme Roofly</p>
+        <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light">Panel administrateur</h1>
+        <p className="text-sm text-gray-400 mt-2">Vue globale de la plateforme Roofly</p>
       </div>
 
       {isLoading ? (
