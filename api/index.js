@@ -1,4 +1,3 @@
-import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -342887,24 +342886,79 @@ var updateReportStatusSchema = external_exports.object({
 });
 
 // src/controllers/admin.controller.ts
+var CACHE_TTL2 = 300;
 async function getAdminStats(_req, res) {
   try {
-    const [totalUsers, totalProperties, totalPayments, totalRevenue, reportsByStatus] = await Promise.all([
+    const cached2 = await redis.get("roofly:admin:stats");
+    if (cached2) {
+      res.json(cached2);
+      return;
+    }
+    const [totalUsers, totalOwners, totalTenants, totalProperties, totalRevenue, activeSubscriptions, pendingReports, newUsersThisMonth] = await Promise.all([
       prisma.user.count(),
+      prisma.user.count({ where: { role: "OWNER" } }),
+      prisma.user.count({ where: { role: "TENANT" } }),
       prisma.property.count(),
-      prisma.payment.count({ where: { status: "PAID" } }),
       prisma.payment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
-      prisma.report.groupBy({ by: ["status"], _count: true })
+      prisma.user.count({ where: { plan: { not: "FREE" } } }),
+      prisma.report.count({ where: { status: "PENDING" } }),
+      prisma.user.count({ where: { createdAt: { gte: new Date((/* @__PURE__ */ new Date()).getFullYear(), (/* @__PURE__ */ new Date()).getMonth(), 1) } } })
     ]);
-    res.json({
+    const result = {
       totalUsers,
+      totalOwners,
+      totalTenants,
       totalProperties,
-      totalPayments,
       totalRevenue: totalRevenue._sum.amount ?? 0,
-      reportsByStatus
-    });
+      activeSubscriptions,
+      pendingReports,
+      newUsersThisMonth
+    };
+    await redis.set("roofly:admin:stats", JSON.stringify(result), { ex: CACHE_TTL2 });
+    res.json(result);
   } catch (_error) {
     res.status(500).json({ error: "Erreur lors de la r\xE9cup\xE9ration des statistiques" });
+  }
+}
+async function getAnalytics(_req, res) {
+  try {
+    const cached2 = await redis.get("roofly:admin:analytics");
+    if (cached2) {
+      res.json(cached2);
+      return;
+    }
+    const now = /* @__PURE__ */ new Date();
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const payments = await prisma.payment.findMany({
+      where: { status: "PAID", paidAt: { gte: sixMonthsAgo } },
+      select: { amount: true, paidAt: true }
+    });
+    const monthLabels = ["Jan", "F\xE9v", "Mar", "Avr", "Mai", "Juin", "Juil", "Ao\xFB", "Sep", "Oct", "Nov", "D\xE9c"];
+    const revenueByMonth = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const label = monthLabels[d.getMonth()];
+      const total = payments.filter((p) => p.paidAt && p.paidAt.getMonth() === d.getMonth() && p.paidAt.getFullYear() === d.getFullYear()).reduce((s2, p) => s2 + p.amount, 0);
+      revenueByMonth.push({ month: label, amount: total });
+    }
+    const users = await prisma.user.findMany({
+      where: { createdAt: { gte: sixMonthsAgo } },
+      select: { createdAt: true }
+    });
+    const usersByMonth = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const label = monthLabels[d.getMonth()];
+      const count = users.filter((u) => u.createdAt.getMonth() === d.getMonth() && u.createdAt.getFullYear() === d.getFullYear()).length;
+      usersByMonth.push({ month: label, count });
+    }
+    const planCounts = await prisma.user.groupBy({ by: ["plan"], _count: true });
+    const planDistribution = planCounts.map((p) => ({ plan: p.plan, count: p._count }));
+    const result = { revenueByMonth, usersByMonth, planDistribution };
+    await redis.set("roofly:admin:analytics", JSON.stringify(result), { ex: CACHE_TTL2 });
+    res.json(result);
+  } catch (_error) {
+    res.status(500).json({ error: "Erreur lors de la r\xE9cup\xE9ration des analytics" });
   }
 }
 async function getUsers(req, res) {
@@ -343251,6 +343305,7 @@ var router13 = (0, import_express15.Router)();
 router13.use(requireAuth);
 router13.use(requireRole("ADMIN"));
 router13.get("/stats", getAdminStats);
+router13.get("/analytics", getAnalytics);
 router13.get("/users", getUsers);
 router13.get("/users/:id", getUserById);
 router13.patch("/users/:id/role", validate(updateUserRoleSchema), updateUserRole);

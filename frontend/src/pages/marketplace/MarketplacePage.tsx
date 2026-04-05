@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { marketplaceService, type ListingFilters } from '../../services/marketplace.service'
 import { currencyService } from '../../services/currency.service'
+import { SEO } from '../../components/shared/SEO'
 import type { Property } from '../../types'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -208,6 +209,23 @@ export default function MarketplacePage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEO
+        title="Marketplace — Immobilier en Afrique"
+        description="Trouvez votre bien immobilier en Afrique. Villas, appartements, commerces dans 15 pays africains. Paiements sécurisés via Mobile Money."
+        canonical="/marketplace"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'Roofly',
+          url: 'https://roofly.app',
+          description: 'Plateforme de gestion immobilière n°1 en Afrique',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: 'https://roofly.app/marketplace?q={search_term_string}',
+            'query-input': 'required name=search_term_string',
+          },
+        }}
+      />
 
       {/* ══════════════════════════════════════════════════════════════
           HERO — Full-screen immersive

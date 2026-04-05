@@ -80,7 +80,7 @@ export default function SearchPage() {
             {listings.map((p) => (
               <Link key={p.id} to={`/marketplace/${p.id}`} className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all overflow-hidden border border-gray-100 block group">
                 <div className="h-44 bg-gray-100 overflow-hidden">
-                  <img src={p.photos?.[0] || FALLBACK_IMG} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <img src={p.photos?.[0] || FALLBACK_IMG} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                 </div>
                 <div className="p-4">
                   <p className="font-semibold text-gray-900 truncate">{p.name}</p>

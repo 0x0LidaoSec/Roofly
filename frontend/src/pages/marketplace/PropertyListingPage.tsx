@@ -131,7 +131,7 @@ export default function PropertyListingPage() {
           {photos.map((p, i) => (
             <button key={i} onClick={() => setPhotoIndex(i)}
               className={`flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all ${i === photoIndex ? 'border-[#1E3A5F]' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-              <img src={p} alt="" className="w-full h-full object-cover" />
+              <img src={p} alt="" className="w-full h-full object-cover" loading="lazy" />
             </button>
           ))}
         </div>

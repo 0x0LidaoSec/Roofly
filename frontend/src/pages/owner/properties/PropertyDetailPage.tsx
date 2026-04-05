@@ -78,7 +78,7 @@ export default function PropertyDetailPage() {
         <div className="lg:col-span-2 space-y-5">
           {/* Photo */}
           <div className="h-64 md:h-80 bg-gray-100 rounded-2xl overflow-hidden">
-            <img src={property.photos[0] || FALLBACK_IMG} alt={property.name} className="w-full h-full object-cover" />
+            <img src={property.photos[0] || FALLBACK_IMG} alt={property.name} className="w-full h-full object-cover" loading="lazy" />
           </div>
 
           {/* Key metrics */}

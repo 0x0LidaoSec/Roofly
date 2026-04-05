@@ -2,6 +2,7 @@ import api from './api'
 
 export const adminService = {
   getStats: () => api.get('/admin/stats').then((r) => r.data),
+  getAnalytics: () => api.get('/admin/analytics').then((r) => r.data),
   getUsers: (params?: { role?: string; plan?: string; search?: string; page?: number; limit?: number }) =>
     api.get('/admin/users', { params }).then((r) => r.data),
   getUserById: (id: string) => api.get(`/admin/users/${id}`).then((r) => r.data),

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Zap, ArrowRight } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
+import { SEO } from '../../components/shared/SEO'
 
 const PLANS = [
   {
@@ -69,6 +70,11 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEO
+        title="Tarifs"
+        description="Des formules adaptées à chaque étape de votre développement immobilier en Afrique. Gratuit, Starter, Pro et Business."
+        canonical="/pricing"
+      />
       {/* ── HERO ── */}
       <section className="relative bg-[#0D1B2E] overflow-hidden pt-32 pb-24 px-6 text-center">
         {/* Background texture */}

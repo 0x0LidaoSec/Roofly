@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
+import { redis } from '../lib/redis'
 import { sendTelegramNotification } from '../lib/telegram'
 import type { Role, Plan, PaymentStatus } from '@prisma/client'
 import type {
@@ -9,26 +10,91 @@ import type {
   UpdateReportStatusInput,
 } from '../schemas/admin.schema'
 
+const CACHE_TTL = 300 // 5 minutes
+
 // GET /api/admin/stats
 export async function getAdminStats(_req: Request, res: Response): Promise<void> {
   try {
-    const [totalUsers, totalProperties, totalPayments, totalRevenue, reportsByStatus] = await Promise.all([
+    const cached = await redis.get('roofly:admin:stats')
+    if (cached) { res.json(cached); return }
+
+    const [totalUsers, totalOwners, totalTenants, totalProperties, totalRevenue, activeSubscriptions, pendingReports, newUsersThisMonth] = await Promise.all([
       prisma.user.count(),
+      prisma.user.count({ where: { role: 'OWNER' } }),
+      prisma.user.count({ where: { role: 'TENANT' } }),
       prisma.property.count(),
-      prisma.payment.count({ where: { status: 'PAID' } }),
       prisma.payment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
-      prisma.report.groupBy({ by: ['status'], _count: true }),
+      prisma.user.count({ where: { plan: { not: 'FREE' } } }),
+      prisma.report.count({ where: { status: 'PENDING' } }),
+      prisma.user.count({ where: { createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) } } }),
     ])
 
-    res.json({
+    const result = {
       totalUsers,
+      totalOwners,
+      totalTenants,
       totalProperties,
-      totalPayments,
       totalRevenue: totalRevenue._sum.amount ?? 0,
-      reportsByStatus,
-    })
+      activeSubscriptions,
+      pendingReports,
+      newUsersThisMonth,
+    }
+    await redis.set('roofly:admin:stats', JSON.stringify(result), { ex: CACHE_TTL })
+    res.json(result)
   } catch (_error) {
     res.status(500).json({ error: 'Erreur lors de la récupération des statistiques' })
+  }
+}
+
+// GET /api/admin/analytics
+export async function getAnalytics(_req: Request, res: Response): Promise<void> {
+  try {
+    const cached = await redis.get('roofly:admin:analytics')
+    if (cached) { res.json(cached); return }
+
+    const now = new Date()
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1)
+
+    // Revenus mensuels (6 derniers mois)
+    const payments = await prisma.payment.findMany({
+      where: { status: 'PAID', paidAt: { gte: sixMonthsAgo } },
+      select: { amount: true, paidAt: true },
+    })
+
+    const monthLabels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc']
+    const revenueByMonth: Array<{ month: string; amount: number }> = []
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const label = monthLabels[d.getMonth()]
+      const total = payments
+        .filter((p) => p.paidAt && p.paidAt.getMonth() === d.getMonth() && p.paidAt.getFullYear() === d.getFullYear())
+        .reduce((s, p) => s + p.amount, 0)
+      revenueByMonth.push({ month: label, amount: total })
+    }
+
+    // Inscriptions mensuelles (6 derniers mois)
+    const users = await prisma.user.findMany({
+      where: { createdAt: { gte: sixMonthsAgo } },
+      select: { createdAt: true },
+    })
+
+    const usersByMonth: Array<{ month: string; count: number }> = []
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const label = monthLabels[d.getMonth()]
+      const count = users.filter((u) => u.createdAt.getMonth() === d.getMonth() && u.createdAt.getFullYear() === d.getFullYear()).length
+      usersByMonth.push({ month: label, count })
+    }
+
+    // Répartition des plans
+    const planCounts = await prisma.user.groupBy({ by: ['plan'], _count: true })
+    const planDistribution = planCounts.map((p) => ({ plan: p.plan, count: p._count }))
+
+    const result = { revenueByMonth, usersByMonth, planDistribution }
+    await redis.set('roofly:admin:analytics', JSON.stringify(result), { ex: CACHE_TTL })
+    res.json(result)
+  } catch (_error) {
+    res.status(500).json({ error: 'Erreur lors de la récupération des analytics' })
   }
 }
 

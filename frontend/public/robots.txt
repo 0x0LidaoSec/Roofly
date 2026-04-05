@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /tenant/
+Disallow: /admin/
+Disallow: /settings
+Disallow: /auth/callback
+
+Sitemap: https://roofly.app/sitemap.xml

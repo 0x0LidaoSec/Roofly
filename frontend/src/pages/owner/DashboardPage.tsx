@@ -134,6 +134,7 @@ export default function DashboardPage() {
   const { data, isLoading } = useQuery<DashboardStats>({
     queryKey: ['dashboard'],
     queryFn: () => api.get('/dashboard').then((r) => r.data),
+    staleTime: 2 * 60 * 1000, // 2 minutes
   })
 
   const fmt = (n: number) => currencyService.format(n, currency)

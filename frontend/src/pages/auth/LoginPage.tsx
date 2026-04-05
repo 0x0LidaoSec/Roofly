@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { SEO } from '../../components/shared/SEO'
 
 const loginSchema = z.object({
   email: z.string().email('Email invalide'),
@@ -38,6 +39,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex">
+      <SEO title="Connexion" description="Connectez-vous à votre espace Roofly." canonical="/login" noIndex />
       {/* ── LEFT — Brand panel ── */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden">
         {/* Hero image */}

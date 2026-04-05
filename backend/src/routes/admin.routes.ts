@@ -10,6 +10,7 @@ import {
 } from '../schemas/admin.schema'
 import {
   getAdminStats,
+  getAnalytics,
   getUsers,
   getUserById,
   updateUserRole,
@@ -30,6 +31,7 @@ router.use(requireAuth)
 router.use(requireRole('ADMIN'))
 
 router.get('/stats', getAdminStats)
+router.get('/analytics', getAnalytics)
 router.get('/users', getUsers)
 router.get('/users/:id', getUserById)
 router.patch('/users/:id/role', validate(updateUserRoleSchema), updateUserRole)
