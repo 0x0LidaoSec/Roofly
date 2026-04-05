@@ -43,6 +43,9 @@ import reportsRoutes from './routes/reports.routes'
 import adminRoutes from './routes/admin.routes'
 import cronRoutes from './routes/cron.routes'
 import uploadRoutes from './routes/upload.routes'
+import gatewayRoutes from './routes/gateway.routes'
+import notificationRoutes from './routes/notification.routes'
+import pdfRoutes from './routes/pdf.routes'
 
 app.use('/api/auth', authRoutes)
 app.use('/api/properties', propertiesRoutes)
@@ -59,6 +62,9 @@ app.use('/api/reports', reportsRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/cron', cronRoutes)
 app.use('/api/upload', uploadRoutes)
+app.use('/api/gateway', gatewayRoutes)
+app.use('/api/notifications', notificationRoutes)
+app.use('/api/pdf', pdfRoutes)
 
 // Sentry error handler — après toutes les routes
 app.use(Sentry.expressErrorHandler())

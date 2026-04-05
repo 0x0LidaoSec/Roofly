@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard, Building2, Users, FileText, Banknote,
   Receipt, TrendingUp, MessageSquare, Store, Settings,
-  CreditCard, LogOut, ChevronLeft, ChevronRight, Bell,
+  CreditCard, LogOut, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { useUIStore } from '../../store/uiStore'
 import { useAuth } from '../../hooks/useAuth'
 import { PlanBadge } from '../shared/PlanBadge'
 import { TrialBadge } from '../shared/TrialBadge'
+import { NotificationBell } from '../shared/NotificationBell'
 import { useNotificationStore } from '../../store/notificationStore'
 import { LanguageSwitcher } from '../shared/LanguageSwitcher'
 import { PwaInstallBanner } from '../shared/PwaInstallBanner'
@@ -185,17 +186,7 @@ export default function OwnerLayout() {
 
           <div className="flex items-center gap-2 ml-auto">
             <LanguageSwitcher />
-
-            {/* Notification bell */}
-            <button
-              onClick={() => navigate('/messages')}
-              className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-            >
-              <Bell className="w-5 h-5" />
-              {unreadMessages > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-orange-500 rounded-full" />
-              )}
-            </button>
+            <NotificationBell />
 
             {/* User */}
             <button
