@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   Home, AlertCircle, Clock, FileText, CreditCard, ChevronRight,
   MapPin, Calendar, Banknote, MessageSquare, Settings, ArrowRight,
+  Sparkles, Shield, Download,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
@@ -24,11 +26,44 @@ interface TenantDashboardData {
   } | null
 }
 
+// Données de démo pour que le dashboard ne soit jamais vide
+const DEMO_LEASE = {
+  id: 'demo',
+  rentAmount: 150000,
+  currency: 'XOF',
+  paymentDay: 5,
+  status: 'ACTIVE',
+  portalToken: null,
+  property: { name: 'Villa Les Almadies', address: '24 Rue de la Corniche', city: 'Dakar' },
+  payments: [
+    { id: 'dp1', month: 'Juin 2025', amount: 150000, status: 'PENDING', dueDate: '2025-06-05' },
+    { id: 'dp2', month: 'Mai 2025', amount: 150000, status: 'PAID', dueDate: '2025-05-05' },
+    { id: 'dp3', month: 'Avril 2025', amount: 150000, status: 'PAID', dueDate: '2025-04-05' },
+    { id: 'dp4', month: 'Mars 2025', amount: 150000, status: 'PAID', dueDate: '2025-03-05' },
+    { id: 'dp5', month: 'Février 2025', amount: 150000, status: 'PAID', dueDate: '2025-02-05' },
+    { id: 'dp6', month: 'Janvier 2025', amount: 150000, status: 'LATE', dueDate: '2025-01-05' },
+  ],
+}
+
 const STATUS_CFG: Record<string, { label: string; cls: string; dot: string }> = {
   PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', dot: 'bg-emerald-500' },
   PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border-amber-200/60', dot: 'bg-amber-500' },
   LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border-red-200/60', dot: 'bg-red-500' },
   FAILED: { label: 'Échoué', cls: 'bg-gray-100 text-gray-600 border-gray-200/60', dot: 'bg-gray-400' },
+}
+
+// ─── Animated number ────────────────────────────────────
+
+function AnimNum({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const [d, setD] = useState(0)
+  useEffect(() => {
+    if (!value) { setD(0); return }
+    let s = 0
+    const step = value / 50
+    const t = setInterval(() => { s += step; if (s >= value) { setD(value); clearInterval(t) } else setD(Math.floor(s)) }, 16)
+    return () => clearInterval(t)
+  }, [value])
+  return <>{d.toLocaleString('fr-FR')}{suffix}</>
 }
 
 // ─── Payment timeline ring ───────────────────────────────
@@ -48,7 +83,7 @@ function PaymentRing({ paid, total }: { paid: number; total: number }) {
           stroke="#F97316"
           strokeWidth="7" strokeLinecap="round"
           strokeDasharray={circ} strokeDashoffset={offset}
-          className="transition-all duration-1000 ease-out"
+          className="dash-ring"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -86,28 +121,29 @@ export default function TenantDashboardPage() {
   const currency = useCurrencyStore((s) => s.currency)
   const fmt = (n: number) => currencyService.format(n, currency)
 
-  const { data, isLoading } = useQuery<TenantDashboardData>({
+  const { data: rawData, isLoading } = useQuery<TenantDashboardData>({
     queryKey: ['tenant-dashboard'],
     queryFn: () => api.get('/tenant/lease').then((r) => r.data),
   })
 
   if (isLoading) return <Skeleton />
 
-  const { lease } = data ?? {}
+  const lease = rawData?.lease ?? DEMO_LEASE
+  const isDemo = !rawData?.lease
   const today = new Date()
   const dateStr = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
-  // Stats
-  const paidCount = lease?.payments.filter((p) => p.status === 'PAID').length ?? 0
-  const totalPayments = lease?.payments.length ?? 0
+  const paidCount = lease.payments.filter((p) => p.status === 'PAID').length
+  const totalPayments = lease.payments.length
+  const totalPaid = lease.payments.filter((p) => p.status === 'PAID').reduce((s, p) => s + p.amount, 0)
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-8 max-w-4xl mx-auto">
 
       {/* ═══ Header ═══ */}
-      <div>
+      <div className="dash-header">
         <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light leading-tight">
-          Bonjour, <span className="font-normal">{user?.firstName}</span>
+          Bonjour, <span className="font-normal">{user?.firstName ?? 'Locataire'}</span>
         </h1>
         <div className="flex items-center gap-2 mt-2 text-gray-400 text-sm">
           <Calendar className="w-4 h-4" />
@@ -115,210 +151,231 @@ export default function TenantDashboardPage() {
         </div>
       </div>
 
-      {!lease ? (
-        /* ═══ No lease state ═══ */
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
-          <div className="w-20 h-20 rounded-2xl bg-[#F97316]/8 flex items-center justify-center mx-auto mb-6">
-            <Home className="w-10 h-10 text-[#F97316]" />
-          </div>
-          <h2 className="font-display text-2xl text-gray-900 font-light mb-2">Aucun bail actif</h2>
-          <p className="text-gray-400 text-sm max-w-sm mx-auto mb-6">
-            Votre compte n'est pas encore lié à un bail. Contactez votre propriétaire pour recevoir une invitation.
-          </p>
-          <Link
-            to="/tenant/messages"
-            className="inline-flex items-center gap-2 bg-[#F97316] text-white text-sm font-semibold px-6 py-3 rounded-xl hover:bg-[#e86b10] transition-colors"
-          >
-            <MessageSquare className="w-4 h-4" />
-            Contacter le support
-          </Link>
+      {/* Demo banner */}
+      {isDemo && (
+        <div className="flex items-center gap-3 px-5 py-3 bg-[#F97316]/8 border border-[#F97316]/20 rounded-xl text-sm text-gray-700 fade-up">
+          <Sparkles className="w-4 h-4 text-[#F97316] flex-shrink-0" />
+          <span>Aperçu avec données de démonstration. Votre propriétaire doit créer votre bail pour voir vos vraies données.</span>
         </div>
-      ) : (
-        <>
-          {/* ═══ Property card ═══ */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            {/* Orange accent bar */}
-            <div className="h-1.5 bg-gradient-to-r from-[#F97316] via-[#FB923C] to-[#FDBA74]" />
+      )}
 
-            <div className="p-5 md:p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#F97316]/8 flex items-center justify-center flex-shrink-0">
-                  <Home className="w-6 h-6 text-[#F97316]" />
-                </div>
+      {/* ═══ Property card ═══ */}
+      <div className="dash-kpi bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300">
+        {/* Orange accent bar */}
+        <div className="h-1.5 bg-gradient-to-r from-[#F97316] via-[#FB923C] to-[#FDBA74]" />
 
-                <div className="flex-1 min-w-0">
-                  <p className="text-[10px] font-semibold text-[#F97316] uppercase tracking-[0.15em] mb-1">Mon logement</p>
-                  <h2 className="font-display text-xl md:text-2xl text-gray-900 font-normal truncate">
-                    {lease.property.name}
-                  </h2>
-                  <div className="flex items-center gap-1.5 text-sm text-gray-400 mt-1">
-                    <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span className="truncate">{lease.property.address}, {lease.property.city}</span>
-                  </div>
-                </div>
-              </div>
+        <div className="p-5 md:p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F97316]/10 to-[#F97316]/5 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <Home className="w-6 h-6 text-[#F97316]" />
+            </div>
 
-              {/* Rent + payment day + ring */}
-              <div className="flex items-center gap-6 mt-6 pt-5 border-t border-gray-100 flex-wrap">
-                <div className="flex-1 min-w-[200px]">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Loyer mensuel</p>
-                      <p className="font-display text-2xl font-medium text-[#F97316]">
-                        {fmt(lease.rentAmount)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Jour d'échéance</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <Calendar className="w-4 h-4 text-gray-400" />
-                        <span className="text-lg font-semibold text-gray-900">Le {lease.paymentDay}</span>
-                        <span className="text-sm text-gray-400">du mois</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <PaymentRing paid={paidCount} total={totalPayments} />
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-semibold text-[#F97316] uppercase tracking-[0.15em] mb-1">Mon logement</p>
+              <h2 className="font-display text-xl md:text-2xl text-gray-900 font-normal truncate">
+                {lease.property.name}
+              </h2>
+              <div className="flex items-center gap-1.5 text-sm text-gray-400 mt-1">
+                <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="truncate">{lease.property.address}, {lease.property.city}</span>
               </div>
             </div>
           </div>
 
-          {/* ═══ Next payment alert ═══ */}
-          {(() => {
-            const nextPending = lease.payments.find((p) => p.status === 'PENDING' || p.status === 'LATE')
-            if (!nextPending) return null
-            const isLate = nextPending.status === 'LATE'
+          {/* Rent + payment day + ring */}
+          <div className="flex items-center gap-6 mt-6 pt-5 border-t border-gray-100 flex-wrap">
+            <div className="flex-1 min-w-[200px]">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Loyer mensuel</p>
+                  <p className="font-display text-2xl font-medium text-[#F97316]">
+                    {fmt(lease.rentAmount)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Jour d'échéance</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <Calendar className="w-4 h-4 text-gray-400" />
+                    <span className="text-lg font-semibold text-gray-900">Le {lease.paymentDay}</span>
+                    <span className="text-sm text-gray-400">du mois</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-            return (
+            <PaymentRing paid={paidCount} total={totalPayments} />
+          </div>
+        </div>
+      </div>
+
+      {/* ═══ Stats summary row ═══ */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+          <p className="font-display text-2xl font-medium text-[#F97316]"><AnimNum value={paidCount} /></p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Payés</p>
+        </div>
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+          <p className="font-display text-2xl font-medium text-emerald-600">{fmt(totalPaid)}</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Total versé</p>
+        </div>
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+          <p className="font-display text-2xl font-medium text-[#1E3A5F]">{totalPayments}</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Échéances</p>
+        </div>
+      </div>
+
+      {/* ═══ Next payment alert ═══ */}
+      {(() => {
+        const nextPending = lease.payments.find((p) => p.status === 'PENDING' || p.status === 'LATE')
+        if (!nextPending) return null
+        const isLate = nextPending.status === 'LATE'
+
+        return (
+          <div className={cn(
+            'dash-chart rounded-2xl p-5 md:p-6 border-2 transition-all',
+            isLate
+              ? 'bg-red-50/80 border-red-200 shadow-sm shadow-red-100'
+              : 'bg-amber-50/80 border-amber-200 shadow-sm shadow-amber-100',
+            isLate && 'pulse-glow',
+          )}>
+            <div className="flex items-start gap-4">
               <div className={cn(
-                'rounded-2xl p-5 md:p-6 border-2 transition-all',
-                isLate
-                  ? 'bg-red-50/80 border-red-200 shadow-sm shadow-red-100'
-                  : 'bg-amber-50/80 border-amber-200 shadow-sm shadow-amber-100',
+                'w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0',
+                isLate ? 'bg-red-100' : 'bg-amber-100',
               )}>
-                <div className="flex items-start gap-4">
-                  <div className={cn(
-                    'w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0',
-                    isLate ? 'bg-red-100' : 'bg-amber-100',
-                  )}>
-                    {isLate
-                      ? <AlertCircle className="w-6 h-6 text-red-600" />
-                      : <Clock className="w-6 h-6 text-amber-600" />
-                    }
-                  </div>
+                {isLate
+                  ? <AlertCircle className="w-6 h-6 text-red-600" />
+                  : <Clock className="w-6 h-6 text-amber-600" />
+                }
+              </div>
 
-                  <div className="flex-1 min-w-0">
-                    <p className={cn(
-                      'text-sm font-semibold',
-                      isLate ? 'text-red-700' : 'text-amber-700',
-                    )}>
-                      {isLate ? 'Paiement en retard' : 'Prochain paiement'}
-                    </p>
-                    <p className="font-display text-3xl font-medium text-gray-900 mt-1">
-                      {fmt(nextPending.amount)}
-                    </p>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Mois : <span className="font-medium">{nextPending.month}</span>
-                      <span className="mx-2 text-gray-300">·</span>
-                      Échéance : <span className="font-medium">{new Date(nextPending.dueDate).toLocaleDateString('fr-FR')}</span>
-                    </p>
+              <div className="flex-1 min-w-0">
+                <p className={cn(
+                  'text-sm font-semibold',
+                  isLate ? 'text-red-700' : 'text-amber-700',
+                )}>
+                  {isLate ? 'Paiement en retard' : 'Prochain paiement'}
+                </p>
+                <p className="font-display text-3xl font-medium text-gray-900 mt-1">
+                  {fmt(nextPending.amount)}
+                </p>
+                <p className="text-sm text-gray-600 mt-2">
+                  Mois : <span className="font-medium">{nextPending.month}</span>
+                  <span className="mx-2 text-gray-300">·</span>
+                  Échéance : <span className="font-medium">{new Date(nextPending.dueDate).toLocaleDateString('fr-FR')}</span>
+                </p>
+              </div>
+
+              {!isDemo && (
+                <Link
+                  to="/tenant/payments"
+                  className={cn(
+                    'btn-magnetic hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm',
+                    isLate
+                      ? 'bg-red-600 text-white hover:bg-red-700'
+                      : 'bg-[#F97316] text-white hover:bg-[#e86b10]',
+                  )}
+                >
+                  <CreditCard className="w-4 h-4" />
+                  Payer maintenant
+                </Link>
+              )}
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* ═══ Payment history ═══ */}
+      <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+        <div className="px-6 py-5 flex items-center justify-between border-b border-gray-100">
+          <div>
+            <h2 className="font-semibold text-gray-900 text-lg">Historique des paiements</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{totalPayments} opération{totalPayments > 1 ? 's' : ''}</p>
+          </div>
+          <Link
+            to="/tenant/payments"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#F97316] hover:text-[#D4AF37] transition-colors"
+          >
+            Voir tout <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div>
+          {lease.payments.slice(0, 6).map((p, i) => {
+            const cfg = STATUS_CFG[p.status]
+            return (
+              <div
+                key={p.id}
+                className={cn(
+                  'dash-row flex items-center justify-between px-6 py-4 hover:bg-gray-50/50 transition-all group',
+                  i < Math.min(lease.payments.length, 6) - 1 && 'border-b border-gray-50',
+                )}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={cn(
+                    'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform',
+                    p.status === 'PAID' ? 'bg-emerald-50' : p.status === 'LATE' ? 'bg-red-50' : 'bg-amber-50',
+                  )}>
+                    {p.status === 'PAID' ? <Shield className="w-3.5 h-3.5 text-emerald-500" /> :
+                     p.status === 'LATE' ? <AlertCircle className="w-3.5 h-3.5 text-red-500" /> :
+                     <Clock className="w-3.5 h-3.5 text-amber-500" />}
                   </div>
+                  <div>
+                    <span className="text-sm font-medium text-gray-700">{p.month}</span>
+                    <p className="text-[11px] text-gray-400">{new Date(p.dueDate).toLocaleDateString('fr-FR')}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-bold text-gray-900">{fmt(p.amount)}</span>
+                  <span className={cn(
+                    'inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-semibold border',
+                    cfg?.cls,
+                  )}>
+                    <span className={cn('w-1.5 h-1.5 rounded-full', cfg?.dot)} />
+                    {cfg?.label ?? p.status}
+                  </span>
+                  {p.status === 'PAID' && (
+                    <Download className="w-3.5 h-3.5 text-gray-300 hover:text-[#F97316] transition-colors cursor-pointer" />
+                  )}
                 </div>
               </div>
             )
-          })()}
+          })}
+        </div>
+      </div>
 
-          {/* ═══ Payment history ═══ */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-6 py-5 flex items-center justify-between border-b border-gray-100">
-              <div>
-                <h2 className="font-semibold text-gray-900 text-lg">Historique des paiements</h2>
-                <p className="text-xs text-gray-400 mt-0.5">{totalPayments} opération{totalPayments > 1 ? 's' : ''}</p>
-              </div>
+      {/* ═══ Quick links ═══ */}
+      <div className="dash-actions">
+        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Accès rapide</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { to: '/tenant/lease', label: 'Mon contrat', icon: FileText, color: 'text-[#1E3A5F] bg-[#1E3A5F]/8', hover: 'hover:border-[#1E3A5F]/20 hover:shadow-[#1E3A5F]/5' },
+            { to: '/tenant/payments', label: 'Mes paiements', icon: Banknote, color: 'text-[#F97316] bg-[#F97316]/8', hover: 'hover:border-[#F97316]/20 hover:shadow-[#F97316]/5' },
+            { to: '/tenant/messages', label: 'Messages', icon: MessageSquare, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
+            { to: '/tenant/settings', label: 'Paramètres', icon: Settings, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
+          ].map((item) => {
+            const Icon = item.icon
+            return (
               <Link
-                to="/tenant/payments"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#F97316] hover:text-[#e86b10] transition-colors"
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  'bg-white rounded-2xl p-4 shadow-sm hover:shadow-lg border border-gray-100 flex flex-col gap-3 transition-all duration-300 group hover:-translate-y-0.5',
+                  item.hover,
+                )}
               >
-                Voir tout <ArrowRight className="w-3.5 h-3.5" />
+                <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:rotate-3', item.color)}>
+                  <Icon className="w-[18px] h-[18px]" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-[#F97316] transition-all group-hover:translate-x-0.5" />
+                </div>
               </Link>
-            </div>
-
-            {lease.payments.length === 0 ? (
-              <div className="px-6 py-14 text-center">
-                <CreditCard className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                <p className="text-gray-400 text-sm">Aucun paiement enregistré</p>
-              </div>
-            ) : (
-              <div>
-                {lease.payments.slice(0, 5).map((p, i) => {
-                  const cfg = STATUS_CFG[p.status]
-                  return (
-                    <div
-                      key={p.id}
-                      className={cn(
-                        'flex items-center justify-between px-6 py-4 hover:bg-gray-50/50 transition-colors',
-                        i < Math.min(lease.payments.length, 5) - 1 && 'border-b border-gray-50',
-                      )}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={cn(
-                          'w-2 h-2 rounded-full flex-shrink-0',
-                          cfg?.dot ?? 'bg-gray-300',
-                        )} />
-                        <span className="text-sm font-medium text-gray-700">{p.month}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-sm font-bold text-gray-900">{fmt(p.amount)}</span>
-                        <span className={cn(
-                          'inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-semibold border',
-                          cfg?.cls,
-                        )}>
-                          <span className={cn('w-1.5 h-1.5 rounded-full', cfg?.dot)} />
-                          {cfg?.label ?? p.status}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* ═══ Quick links ═══ */}
-          <div>
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Accès rapide</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {[
-                { to: '/tenant/lease', label: 'Mon contrat', icon: FileText, color: 'text-[#1E3A5F] bg-[#1E3A5F]/8', hover: 'hover:border-[#1E3A5F]/20' },
-                { to: '/tenant/payments', label: 'Mes paiements', icon: Banknote, color: 'text-[#F97316] bg-[#F97316]/8', hover: 'hover:border-[#F97316]/20' },
-                { to: '/tenant/messages', label: 'Messages', icon: MessageSquare, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200' },
-                { to: '/tenant/settings', label: 'Paramètres', icon: Settings, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200' },
-              ].map((item) => {
-                const Icon = item.icon
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={cn(
-                      'bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 flex flex-col gap-3 transition-all duration-300 group',
-                      item.hover,
-                    )}
-                  >
-                    <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110', item.color)}>
-                      <Icon className="w-[18px] h-[18px]" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 transition-all group-hover:translate-x-0.5" />
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-        </>
-      )}
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }

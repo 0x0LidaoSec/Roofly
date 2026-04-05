@@ -161,6 +161,58 @@ body {
   z-index: 1;
 }
 
+/* ─── Dashboard stagger animations ───────────────────── */
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes growBar {
+  from { height: 0; }
+}
+@keyframes drawRing {
+  from { stroke-dashoffset: 251.3; }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.2); }
+  50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
+}
+@keyframes slideRow {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.dash-header   { animation: slideInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dash-kpi      { animation: scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dash-kpi:nth-child(1) { animation-delay: 0.05s; }
+.dash-kpi:nth-child(2) { animation-delay: 0.1s; }
+.dash-kpi:nth-child(3) { animation-delay: 0.15s; }
+.dash-kpi:nth-child(4) { animation-delay: 0.2s; }
+.dash-kpi:nth-child(5) { animation-delay: 0.25s; }
+.dash-kpi:nth-child(6) { animation-delay: 0.3s; }
+.dash-kpi:nth-child(7) { animation-delay: 0.35s; }
+.dash-kpi:nth-child(8) { animation-delay: 0.4s; }
+.dash-chart    { animation: slideInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+.dash-panel    { animation: scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+.dash-table    { animation: slideInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
+.dash-actions  { animation: slideInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
+.dash-bar      { animation: growBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
+.dash-ring     { animation: drawRing 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both; }
+.dash-row      { animation: slideRow 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dash-row:nth-child(1) { animation-delay: 0.4s; }
+.dash-row:nth-child(2) { animation-delay: 0.45s; }
+.dash-row:nth-child(3) { animation-delay: 0.5s; }
+.dash-row:nth-child(4) { animation-delay: 0.55s; }
+.dash-row:nth-child(5) { animation-delay: 0.6s; }
+.pulse-glow    { animation: pulseGlow 2s ease-in-out infinite; }
+
 /* ─── Animated counter ───────────────────────────────── */
 @keyframes countPulse {
   0%, 100% { transform: scale(1); }

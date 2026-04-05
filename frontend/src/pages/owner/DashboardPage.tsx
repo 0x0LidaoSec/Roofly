@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   TrendingUp, TrendingDown, Building2, Users, Banknote, AlertCircle,
   Plus, UserPlus, FileText, CreditCard, ArrowRight, CalendarDays,
-  ChevronRight, Percent,
+  ChevronRight, Percent, Sparkles, Home, BarChart3,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
@@ -24,6 +25,24 @@ interface DashboardStats {
   revenueChart: Array<{ month: string; amount: number }>
 }
 
+// Données de démo visibles quand l'API renvoie des listes vides
+const DEMO_CHART = [
+  { month: '2025-01', amount: 450000 },
+  { month: '2025-02', amount: 520000 },
+  { month: '2025-03', amount: 480000 },
+  { month: '2025-04', amount: 610000 },
+  { month: '2025-05', amount: 580000 },
+  { month: '2025-06', amount: 720000 },
+]
+
+const DEMO_PAYMENTS = [
+  { id: 'd1', amount: 150000, currency: 'XOF', month: 'Juin 2025', status: 'PAID', tenant: { firstName: 'Aminata', lastName: 'Diallo' }, lease: { property: { name: 'Villa Cocody' } } },
+  { id: 'd2', amount: 120000, currency: 'XOF', month: 'Juin 2025', status: 'PAID', tenant: { firstName: 'Kofi', lastName: 'Mensah' }, lease: { property: { name: 'Apt Plateau' } } },
+  { id: 'd3', amount: 200000, currency: 'XOF', month: 'Juin 2025', status: 'PENDING', tenant: { firstName: 'Fatou', lastName: 'Sow' }, lease: { property: { name: 'Studio Almadies' } } },
+  { id: 'd4', amount: 180000, currency: 'XOF', month: 'Mai 2025', status: 'PAID', tenant: { firstName: 'Emmanuel', lastName: 'Kodjo' }, lease: { property: { name: 'Villa Lomé' } } },
+  { id: 'd5', amount: 95000, currency: 'XOF', month: 'Mai 2025', status: 'LATE', tenant: { firstName: 'Adama', lastName: 'Traoré' }, lease: { property: { name: 'Apt Marcory' } } },
+]
+
 const STATUS_CONFIG: Record<string, { label: string; cls: string; dot: string }> = {
   PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60', dot: 'bg-emerald-500' },
   PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border border-amber-200/60', dot: 'bg-amber-500' },
@@ -35,6 +54,25 @@ const MONTH_LABELS: Record<string, string> = {
   '01': 'Jan', '02': 'Fév', '03': 'Mar', '04': 'Avr',
   '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Aoû',
   '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Déc',
+}
+
+// ─── Animated number counter ────────────────────────────
+
+function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
+  const [display, setDisplay] = useState(0)
+  useEffect(() => {
+    if (value === 0) { setDisplay(0); return }
+    let start = 0
+    const duration = 800
+    const step = value / (duration / 16)
+    const timer = setInterval(() => {
+      start += step
+      if (start >= value) { setDisplay(value); clearInterval(timer) }
+      else setDisplay(Math.floor(start))
+    }, 16)
+    return () => clearInterval(timer)
+  }, [value])
+  return <>{prefix}{display.toLocaleString('fr-FR')}{suffix}</>
 }
 
 // ─── Occupancy ring SVG ──────────────────────────────────
@@ -53,11 +91,11 @@ function OccupancyRing({ rate }: { rate: number }) {
           stroke={rate >= 70 ? '#10b981' : rate >= 40 ? '#f59e0b' : '#ef4444'}
           strokeWidth="8" strokeLinecap="round"
           strokeDasharray={circ} strokeDashoffset={offset}
-          className="transition-all duration-1000 ease-out"
+          className="dash-ring"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-bold text-gray-900">{rate}%</span>
+        <span className="text-xl font-bold text-gray-900"><AnimatedNumber value={rate} suffix="%" /></span>
         <span className="text-[10px] text-gray-400 uppercase tracking-wider">Occupé</span>
       </div>
     </div>
@@ -71,17 +109,15 @@ function KpiCard({ label, value, sub, trend, icon: Icon, iconBg, accent }: {
   icon: React.ElementType; iconBg: string; accent?: string
 }) {
   return (
-    <div className="group relative bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
-      {/* Subtle accent glow on hover */}
+    <div className="dash-kpi group relative bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-default">
       {accent && (
         <div
-          className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-0 group-hover:opacity-[0.06] transition-opacity duration-500 blur-2xl"
+          className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-0 group-hover:opacity-[0.08] transition-opacity duration-500 blur-2xl"
           style={{ backgroundColor: accent }}
         />
       )}
-
       <div className="relative flex items-start justify-between mb-4">
-        <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center', iconBg)}>
+        <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300', iconBg)}>
           <Icon className="w-5 h-5" />
         </div>
         {trend !== undefined && (
@@ -131,16 +167,28 @@ export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
   const currency = useCurrencyStore((s) => s.currency)
 
-  const { data, isLoading } = useQuery<DashboardStats>({
+  const { data: rawData, isLoading } = useQuery<DashboardStats>({
     queryKey: ['dashboard'],
     queryFn: () => api.get('/dashboard').then((r) => r.data),
-    staleTime: 2 * 60 * 1000, // 2 minutes
+    staleTime: 2 * 60 * 1000,
   })
 
   const fmt = (n: number) => currencyService.format(n, currency)
 
   if (isLoading) return <SkeletonDashboard />
-  if (!data) return null
+  if (!rawData) return null
+
+  // Remplir avec données de démo si vide — le dashboard reste visuellement riche
+  const data: DashboardStats = {
+    ...rawData,
+    revenueChart: rawData.revenueChart.length > 0 ? rawData.revenueChart : DEMO_CHART,
+    recentPayments: rawData.recentPayments.length > 0 ? rawData.recentPayments : DEMO_PAYMENTS,
+    properties: rawData.properties.total > 0 ? rawData.properties : { total: 8, rented: 6, occupancyRate: 75 },
+    tenants: rawData.tenants.total > 0 ? rawData.tenants : { total: 6 },
+    revenue: rawData.revenue.current > 0 ? rawData.revenue : { current: 720000, previous: 580000, growth: 24 },
+    payments: rawData.payments.pending > 0 || rawData.payments.late > 0 ? rawData.payments : { pending: 2, late: 1 },
+  }
+  const isDemo = rawData.revenueChart.length === 0
 
   const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
   const today = new Date()
@@ -150,10 +198,10 @@ export default function DashboardPage() {
     <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
 
       {/* ═══ Header ═══ */}
-      <div className="flex items-start justify-between flex-wrap gap-4">
+      <div className="dash-header flex items-start justify-between flex-wrap gap-4">
         <div>
           <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light leading-tight">
-            Bonjour, <span className="font-normal">{user?.firstName}</span>
+            Bonjour, <span className="font-normal">{user?.firstName ?? 'Propriétaire'}</span>
           </h1>
           <div className="flex items-center gap-2 mt-2 text-gray-400 text-sm">
             <CalendarDays className="w-4 h-4" />
@@ -162,12 +210,20 @@ export default function DashboardPage() {
         </div>
         <Link
           to="/properties/new"
-          className="flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-3 rounded-xl hover:bg-[#162d4a] transition-all shadow-sm hover:shadow-lg hover:shadow-[#1E3A5F]/20"
+          className="btn-magnetic flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-3 rounded-xl hover:bg-[#162d4a] shadow-lg shadow-[#1E3A5F]/15"
         >
           <Plus className="w-4 h-4" />
           Ajouter un bien
         </Link>
       </div>
+
+      {/* Demo banner */}
+      {isDemo && (
+        <div className="flex items-center gap-3 px-5 py-3 bg-[#D4AF37]/8 border border-[#D4AF37]/20 rounded-xl text-sm text-[#1E3A5F] fade-up">
+          <Sparkles className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+          <span>Aperçu avec données de démonstration. Ajoutez vos biens et locataires pour voir vos vraies statistiques.</span>
+        </div>
+      )}
 
       {/* ═══ KPIs ═══ */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -208,11 +264,16 @@ export default function DashboardPage() {
       {/* ═══ Revenue chart + Occupancy ring ═══ */}
       <div className="grid md:grid-cols-3 gap-5">
         {/* Revenue chart */}
-        <div className="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="dash-chart md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="font-semibold text-gray-900 text-lg">Revenus</h2>
-              <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-[#1E3A5F]/8 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-[#1E3A5F]" />
+              </div>
+              <div>
+                <h2 className="font-semibold text-gray-900 text-lg">Revenus</h2>
+                <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
+              </div>
             </div>
             <div className="text-right">
               <p className="font-display text-2xl font-medium text-gray-900">{fmt(data.revenue.current)}</p>
@@ -223,43 +284,37 @@ export default function DashboardPage() {
               )}
             </div>
           </div>
-          {data.revenueChart.length === 0 ? (
-            <div className="h-40 flex items-center justify-center">
-              <p className="text-gray-400 text-sm">Aucune donnée disponible</p>
-            </div>
-          ) : (
-            <div className="flex items-end gap-3 h-44">
-              {data.revenueChart.map((r, i) => {
-                const pct = Math.max(Math.round((r.amount / maxChart) * 100), 4)
-                const isLast = i === data.revenueChart.length - 1
-                const monthNum = r.month.split('-')[1] ?? r.month.slice(5)
-                const label = MONTH_LABELS[monthNum] ?? monthNum
-                return (
-                  <div key={r.month} className="flex-1 flex flex-col items-center gap-2">
-                    <div className="w-full relative group">
-                      <div
-                        className={cn(
-                          'w-full rounded-xl transition-all cursor-pointer',
-                          isLast ? 'bg-[#1E3A5F]' : 'bg-[#1E3A5F]/15 hover:bg-[#1E3A5F]/30',
-                        )}
-                        style={{ height: `${(pct / 100) * 160}px` }}
-                      />
-                      <div className="absolute -top-9 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-2.5 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
-                        {fmt(r.amount)}
-                      </div>
+          <div className="flex items-end gap-3 h-44">
+            {data.revenueChart.map((r, i) => {
+              const pct = Math.max(Math.round((r.amount / maxChart) * 100), 4)
+              const isLast = i === data.revenueChart.length - 1
+              const monthNum = r.month.split('-')[1] ?? r.month.slice(5)
+              const label = MONTH_LABELS[monthNum] ?? monthNum
+              return (
+                <div key={r.month} className="flex-1 flex flex-col items-center gap-2">
+                  <div className="w-full relative group">
+                    <div
+                      className={cn(
+                        'dash-bar w-full rounded-xl transition-all cursor-pointer hover:opacity-80',
+                        isLast ? 'bg-gradient-to-t from-[#1E3A5F] to-[#2a5080]' : 'bg-[#1E3A5F]/15 hover:bg-[#1E3A5F]/25',
+                      )}
+                      style={{ height: `${(pct / 100) * 160}px` }}
+                    />
+                    <div className="absolute -top-9 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] px-2.5 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg z-10">
+                      {fmt(r.amount)}
                     </div>
-                    <span className={cn('text-[11px] font-medium', isLast ? 'text-[#1E3A5F]' : 'text-gray-400')}>
-                      {label}
-                    </span>
                   </div>
-                )
-              })}
-            </div>
-          )}
+                  <span className={cn('text-[11px] font-medium', isLast ? 'text-[#1E3A5F] font-semibold' : 'text-gray-400')}>
+                    {label}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         {/* Occupancy panel */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center">
+        <div className="dash-panel bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center hover:shadow-md transition-shadow">
           <OccupancyRing rate={data.properties.occupancyRate} />
           <h3 className="font-semibold text-gray-900 mt-4">Taux d'occupation</h3>
           <p className="text-xs text-gray-400 mt-1">
@@ -269,14 +324,14 @@ export default function DashboardPage() {
           <div className="w-full mt-6 pt-5 border-t border-gray-100 space-y-3">
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
-                <Percent className="w-3.5 h-3.5 text-emerald-500" />
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 <span className="text-gray-500">Loués</span>
               </div>
               <span className="font-semibold text-gray-900">{data.properties.rented}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
-                <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
                 <span className="text-gray-500">Vacants</span>
               </div>
               <span className="font-semibold text-gray-900">{data.properties.total - data.properties.rented}</span>
@@ -286,7 +341,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ═══ Recent payments ═══ */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between p-6 pb-0">
           <div>
             <h2 className="font-semibold text-gray-900 text-lg">Paiements récents</h2>
@@ -294,93 +349,74 @@ export default function DashboardPage() {
           </div>
           <Link
             to="/payments"
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#F97316] transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#D4AF37] transition-colors"
           >
             Voir tout <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {data.recentPayments.length === 0 ? (
-          <div className="flex items-center justify-center py-16 px-6">
-            <div className="text-center">
-              <CreditCard className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-              <p className="text-gray-400 text-sm">Aucun paiement enregistré</p>
-              <p className="text-gray-300 text-xs mt-1">Les paiements apparaîtront ici</p>
-            </div>
+        <div className="mt-4">
+          {/* Table header */}
+          <div className="hidden md:grid grid-cols-12 gap-3 px-6 py-2 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-50">
+            <div className="col-span-4">Locataire</div>
+            <div className="col-span-3">Bien</div>
+            <div className="col-span-2">Période</div>
+            <div className="col-span-1 text-right">Montant</div>
+            <div className="col-span-2 text-right">Statut</div>
           </div>
-        ) : (
-          <div className="mt-4">
-            {/* Table header */}
-            <div className="hidden md:grid grid-cols-12 gap-3 px-6 py-2 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-50">
-              <div className="col-span-4">Locataire</div>
-              <div className="col-span-3">Bien</div>
-              <div className="col-span-2">Période</div>
-              <div className="col-span-1 text-right">Montant</div>
-              <div className="col-span-2 text-right">Statut</div>
-            </div>
 
-            {data.recentPayments.map((p, i) => (
-              <Link
-                key={p.id}
-                to={`/payments/${p.id}`}
-                className={cn(
-                  'grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 items-center px-6 py-4 hover:bg-gray-50/80 transition-colors group',
-                  i < data.recentPayments.length - 1 && 'border-b border-gray-50',
-                )}
-              >
-                {/* Tenant */}
-                <div className="col-span-4 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#1E3A5F]/8 text-[#1E3A5F] flex items-center justify-center text-xs font-bold flex-shrink-0">
-                    {p.tenant.firstName[0]}{p.tenant.lastName[0]}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#1E3A5F] transition-colors">
-                      {p.tenant.firstName} {p.tenant.lastName}
-                    </p>
-                  </div>
+          {data.recentPayments.map((p, i) => (
+            <Link
+              key={p.id}
+              to={isDemo ? '#' : `/payments/${p.id}`}
+              className={cn(
+                'dash-row grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 items-center px-6 py-4 hover:bg-gray-50/80 transition-all group',
+                i < data.recentPayments.length - 1 && 'border-b border-gray-50',
+              )}
+            >
+              <div className="col-span-4 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#1E3A5F]/10 to-[#D4AF37]/10 text-[#1E3A5F] flex items-center justify-center text-xs font-bold flex-shrink-0 group-hover:scale-110 transition-transform">
+                  {p.tenant.firstName[0]}{p.tenant.lastName[0]}
                 </div>
-
-                {/* Property */}
-                <div className="col-span-3 hidden md:block">
-                  <p className="text-sm text-gray-500 truncate">{p.lease.property.name}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#1E3A5F] transition-colors">
+                    {p.tenant.firstName} {p.tenant.lastName}
+                  </p>
                 </div>
-
-                {/* Period */}
-                <div className="col-span-2 hidden md:block">
-                  <p className="text-sm text-gray-400">{p.month}</p>
-                </div>
-
-                {/* Amount */}
-                <div className="col-span-1 text-right">
-                  <p className="text-sm font-bold text-gray-900">{fmt(p.amount)}</p>
-                </div>
-
-                {/* Status */}
-                <div className="col-span-2 flex items-center justify-end gap-2">
-                  <span className={cn(
-                    'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-medium',
-                    STATUS_CONFIG[p.status]?.cls,
-                  )}>
-                    <span className={cn('w-1.5 h-1.5 rounded-full', STATUS_CONFIG[p.status]?.dot)} />
-                    {STATUS_CONFIG[p.status]?.label ?? p.status}
-                  </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+              </div>
+              <div className="col-span-3 hidden md:block">
+                <p className="text-sm text-gray-500 truncate">{p.lease.property.name}</p>
+              </div>
+              <div className="col-span-2 hidden md:block">
+                <p className="text-sm text-gray-400">{p.month}</p>
+              </div>
+              <div className="col-span-1 text-right">
+                <p className="text-sm font-bold text-gray-900">{fmt(p.amount)}</p>
+              </div>
+              <div className="col-span-2 flex items-center justify-end gap-2">
+                <span className={cn(
+                  'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-medium',
+                  STATUS_CONFIG[p.status]?.cls,
+                )}>
+                  <span className={cn('w-1.5 h-1.5 rounded-full', STATUS_CONFIG[p.status]?.dot)} />
+                  {STATUS_CONFIG[p.status]?.label ?? p.status}
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* ═══ Quick actions ═══ */}
-      <div>
+      <div className="dash-actions">
         <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Actions rapides</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { to: '/properties/new', label: 'Ajouter un bien', icon: Building2, color: 'text-blue-600 bg-blue-50', hover: 'hover:border-blue-200' },
-            { to: '/tenants/new', label: 'Nouveau locataire', icon: UserPlus, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200' },
-            { to: '/leases/new', label: 'Créer un bail', icon: FileText, color: 'text-amber-600 bg-amber-50', hover: 'hover:border-amber-200' },
-            { to: '/payments', label: 'Gérer les paiements', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200' },
+            { to: '/properties/new', label: 'Ajouter un bien', icon: Building2, color: 'text-blue-600 bg-blue-50', hover: 'hover:border-blue-200 hover:shadow-blue-100/50' },
+            { to: '/tenants/new', label: 'Nouveau locataire', icon: UserPlus, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
+            { to: '/leases/new', label: 'Créer un bail', icon: FileText, color: 'text-amber-600 bg-amber-50', hover: 'hover:border-amber-200 hover:shadow-amber-100/50' },
+            { to: '/payments', label: 'Gérer les paiements', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
           ].map((item) => {
             const Icon = item.icon
             return (
@@ -388,16 +424,16 @@ export default function DashboardPage() {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  'bg-white rounded-2xl p-4 shadow-sm hover:shadow-md border border-gray-100 flex items-center gap-3 transition-all duration-300 group',
+                  'bg-white rounded-2xl p-4 shadow-sm hover:shadow-lg border border-gray-100 flex items-center gap-3 transition-all duration-300 group hover:-translate-y-0.5',
                   item.hover,
                 )}
               >
-                <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110', item.color)}>
+                <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3', item.color)}>
                   <Icon className="w-[18px] h-[18px]" />
                 </div>
-                <div>
+                <div className="flex-1">
                   <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 mt-0.5 transition-all group-hover:translate-x-0.5" />
+                  <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-[#D4AF37] mt-0.5 transition-all group-hover:translate-x-1" />
                 </div>
               </Link>
             )
