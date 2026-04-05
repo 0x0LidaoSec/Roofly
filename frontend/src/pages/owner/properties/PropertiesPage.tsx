@@ -97,7 +97,7 @@ export default function PropertiesPage() {
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="dash-header flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Mes biens</h1>
           <p className="text-sm text-gray-500 mt-0.5">{properties.length} bien{properties.length > 1 ? 's' : ''} immobilier{properties.length > 1 ? 's' : ''}</p>
@@ -108,7 +108,7 @@ export default function PropertiesPage() {
       </div>
 
       {/* Search + Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="dash-actions flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
           <input
@@ -163,13 +163,14 @@ export default function PropertiesPage() {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((p) => (
+          {filtered.map((p, i) => (
+            <div key={p.id} className="dash-kpi" style={{ animationDelay: `${0.05 + i * 0.06}s` }}>
             <PropertyCard
-              key={p.id}
               property={p}
               onDelete={(id) => deleteProperty.mutate(id)}
               onTogglePublish={(id) => togglePublish.mutate(id)}
             />
+            </div>
           ))}
         </div>
       )}

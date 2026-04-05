@@ -18,7 +18,7 @@ export default function LeasesPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="dash-header flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Contrats</h1>
           <p className="text-sm text-gray-500 mt-0.5">{leases.length} contrat{leases.length > 1 ? 's' : ''}</p>
@@ -42,7 +42,7 @@ export default function LeasesPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">

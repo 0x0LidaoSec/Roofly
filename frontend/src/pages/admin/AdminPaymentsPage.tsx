@@ -23,7 +23,7 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="dash-header flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Paiements</h1>
           <p className="text-sm text-gray-500 mt-0.5">{payments.length} paiement{payments.length > 1 ? 's' : ''}</p>
@@ -31,7 +31,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="dash-actions flex gap-2 flex-wrap">
         {([['', 'Tous'], ['PENDING', 'En attente'], ['PAID', 'Payes'], ['LATE', 'En retard'], ['FAILED', 'Echoues']] as [string, string][]).map(([val, label]) => (
           <button key={val} onClick={() => setStatus(val)} className={`px-4 py-2.5 text-xs rounded-xl font-medium transition-all ${status === val ? 'bg-[#1F2937] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
             {label}
@@ -49,7 +49,7 @@ export default function AdminPaymentsPage() {
           <p className="text-gray-500 text-lg font-medium">Aucun paiement</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[600px]">
               <thead>

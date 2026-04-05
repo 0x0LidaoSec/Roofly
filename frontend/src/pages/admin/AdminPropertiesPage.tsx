@@ -19,7 +19,7 @@ export default function AdminPropertiesPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+      <div className="dash-header flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Biens immobiliers</h1>
           <p className="text-sm text-gray-500 mt-0.5">{properties.length} bien{properties.length > 1 ? 's' : ''}</p>
@@ -36,7 +36,7 @@ export default function AdminPropertiesPage() {
           <p className="text-gray-500 text-lg font-medium">Aucun bien</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[600px]">
               <thead>

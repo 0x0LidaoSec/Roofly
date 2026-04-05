@@ -47,7 +47,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="dash-header flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Paiements</h1>
           <p className="text-sm text-gray-500 mt-0.5">{payments.length} entree{payments.length > 1 ? 's' : ''}</p>
@@ -99,7 +99,7 @@ export default function PaymentsPage() {
       )}
 
       {/* Filters */}
-      <div className="flex gap-2 flex-wrap">
+      <div className="dash-actions flex gap-2 flex-wrap">
         {([['', 'Tous'], ['PENDING', 'En attente'], ['PAID', 'Payes'], ['LATE', 'En retard']] as [string, string][]).map(([val, label]) => (
           <button key={val} onClick={() => setStatusFilter(val)} className={`px-4 py-2.5 text-xs rounded-xl font-medium transition-all ${statusFilter === val ? 'bg-[#1E3A5F] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
             {label}
@@ -118,7 +118,7 @@ export default function PaymentsPage() {
           <p className="text-gray-500 text-lg font-medium">Aucun paiement</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">

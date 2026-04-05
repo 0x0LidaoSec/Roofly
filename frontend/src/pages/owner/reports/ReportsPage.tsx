@@ -34,35 +34,35 @@ export default function ReportsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div>
+      <div className="dash-header">
         <h1 className="text-2xl font-bold text-gray-900">Rapports & Analyses</h1>
         <p className="text-sm text-gray-500 mt-0.5">Vue d'ensemble de votre portefeuille immobilier</p>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center"><TrendingUp className="w-5 h-5 text-emerald-600" /></div>
           </div>
           <p className="text-xl font-bold text-gray-900">{fmt(stats?.totalRevenue ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Revenus totaux</p>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center"><TrendingDown className="w-5 h-5 text-red-500" /></div>
           </div>
           <p className="text-xl font-bold text-gray-900">{fmt(stats?.totalExpenses ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Charges totales</p>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><BarChart3 className="w-5 h-5 text-[#1E3A5F]" /></div>
           </div>
           <p className="text-xl font-bold text-gray-900">{fmt(stats?.netIncome ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Revenu net</p>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center"><Home className="w-5 h-5 text-amber-600" /></div>
           </div>
@@ -73,7 +73,7 @@ export default function ReportsPage() {
 
       {/* Monthly table */}
       {stats?.revenueByMonth && stats.revenueByMonth.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100">
             <h2 className="font-semibold text-gray-900">Evolution mensuelle</h2>
             <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
@@ -106,17 +106,17 @@ export default function ReportsPage() {
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 text-center">
+        <div className="dash-kpi bg-white rounded-2xl border border-gray-100 p-6 text-center" style={{ animationDelay: '0.35s' }}>
           <Building2 className="w-6 h-6 text-[#1E3A5F] mx-auto mb-2" />
           <p className="text-2xl font-bold text-[#1E3A5F]">{stats?.totalProperties ?? 0}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Biens total</p>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 text-center">
+        <div className="dash-kpi bg-white rounded-2xl border border-gray-100 p-6 text-center" style={{ animationDelay: '0.4s' }}>
           <Home className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
           <p className="text-2xl font-bold text-emerald-600">{stats?.occupiedProperties ?? 0}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Biens loues</p>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 text-center">
+        <div className="dash-kpi bg-white rounded-2xl border border-gray-100 p-6 text-center" style={{ animationDelay: '0.45s' }}>
           <AlertCircle className="w-6 h-6 mx-auto mb-2" style={{ color: (stats?.latePayments ?? 0) > 0 ? '#ef4444' : '#9ca3af' }} />
           <p className={`text-2xl font-bold ${(stats?.latePayments ?? 0) > 0 ? 'text-red-500' : 'text-gray-400'}`}>{stats?.latePayments ?? 0}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Paiements en retard</p>

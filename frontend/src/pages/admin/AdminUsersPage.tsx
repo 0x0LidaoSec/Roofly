@@ -34,13 +34,13 @@ export default function AdminUsersPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div>
+      <div className="dash-header">
         <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
         <p className="text-sm text-gray-500 mt-0.5">{users.length} utilisateur{users.length > 1 ? 's' : ''}</p>
       </div>
 
       {/* Filtres */}
-      <div className="flex flex-wrap gap-3">
+      <div className="dash-actions flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher nom, email..." className={`${inputClass} w-full pl-10`} />
@@ -70,7 +70,7 @@ export default function AdminUsersPage() {
           <p className="text-gray-500 text-lg font-medium">Aucun utilisateur trouve</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">

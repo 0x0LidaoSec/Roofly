@@ -14,7 +14,7 @@ export default function TenantsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="dash-header flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Locataires</h1>
           <p className="text-sm text-gray-500 mt-0.5">{tenants.length} locataire{tenants.length > 1 ? 's' : ''}</p>
@@ -24,7 +24,7 @@ export default function TenantsPage() {
         </Link>
       </div>
 
-      <div className="relative">
+      <div className="dash-actions relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
         <input
           value={search}
@@ -50,7 +50,7 @@ export default function TenantsPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           {/* Desktop table */}
           <table className="w-full text-sm hidden md:table">
             <thead>

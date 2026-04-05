@@ -42,9 +42,9 @@ export default function TenantLeasePage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Mon contrat de bail</h1>
+      <h1 className="dash-header text-2xl font-bold text-gray-900">Mon contrat de bail</h1>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6 space-y-5">
+      <div className="dash-panel bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6 space-y-5">
         {/* Property header */}
         <div className="flex items-center gap-3 pb-4 border-b border-gray-50">
           <div className="w-10 h-10 rounded-xl bg-[#F97316]/10 flex items-center justify-center">
@@ -89,7 +89,7 @@ export default function TenantLeasePage() {
       </div>
 
       {lease.portalToken && (
-        <div className="bg-[#F97316]/5 border border-[#F97316]/15 rounded-2xl p-5">
+        <div className="dash-actions bg-[#F97316]/5 border border-[#F97316]/15 rounded-2xl p-5">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#F97316]/10 flex items-center justify-center flex-shrink-0">
               <ExternalLink className="w-5 h-5 text-[#F97316]" />

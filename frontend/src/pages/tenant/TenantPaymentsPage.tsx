@@ -27,25 +27,25 @@ export default function TenantPaymentsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900">Mes paiements</h1>
+      <h1 className="dash-header text-2xl font-bold text-gray-900">Mes paiements</h1>
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center mb-3">
             <CreditCard className="w-5 h-5 text-emerald-600" />
           </div>
           <p className="text-lg font-bold text-gray-900">{fmt(paid)}</p>
           <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">Total paye</p>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center mb-3">
             <Clock className="w-5 h-5 text-amber-600" />
           </div>
           <p className="text-lg font-bold text-gray-900">{pendingCount}</p>
           <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">En attente</p>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
           <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center mb-3">
             <AlertCircle className="w-5 h-5 text-red-500" />
           </div>
@@ -65,7 +65,7 @@ export default function TenantPaymentsPage() {
           <p className="text-gray-500 text-lg font-medium">Aucun paiement enregistre</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
