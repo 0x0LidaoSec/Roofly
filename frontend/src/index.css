@@ -37,10 +37,11 @@ body {
 
 /* ─── Hero parallax image zoom ───────────────────────── */
 .hero-img {
-  transition: transform 8s ease;
+  transition: transform 12s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
 }
 .hero-img:hover {
-  transform: scale(1.03);
+  transform: scale(1.05);
 }
 
 /* ─── Property card image zoom ───────────────────────── */
@@ -71,16 +72,54 @@ body {
 
 /* ─── Page fade-in ───────────────────────────────────── */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .fade-up {
-  animation: fadeUp 0.6s ease both;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.fade-up-1 { animation-delay: 0.1s; }
-.fade-up-2 { animation-delay: 0.2s; }
-.fade-up-3 { animation-delay: 0.3s; }
-.fade-up-4 { animation-delay: 0.4s; }
+.fade-up-1 { animation-delay: 0.12s; }
+.fade-up-2 { animation-delay: 0.24s; }
+.fade-up-3 { animation-delay: 0.36s; }
+.fade-up-4 { animation-delay: 0.48s; }
+
+/* ─── Scroll-triggered reveal ────────────────────────── */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes revealScale {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes revealLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transition: none;
+}
+.reveal.revealed {
+  animation: revealUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.reveal-scale.revealed {
+  animation: revealScale 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.reveal-left.revealed {
+  animation: revealLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Stagger children */
+.reveal-stagger > .reveal:nth-child(1) { animation-delay: 0s; }
+.reveal-stagger > .reveal:nth-child(2) { animation-delay: 0.08s; }
+.reveal-stagger > .reveal:nth-child(3) { animation-delay: 0.16s; }
+.reveal-stagger > .reveal:nth-child(4) { animation-delay: 0.24s; }
+.reveal-stagger > .reveal:nth-child(5) { animation-delay: 0.32s; }
+.reveal-stagger > .reveal:nth-child(6) { animation-delay: 0.40s; }
+.reveal-stagger > .reveal:nth-child(7) { animation-delay: 0.48s; }
+.reveal-stagger > .reveal:nth-child(8) { animation-delay: 0.56s; }
 
 /* ─── Gold shimmer badge ─────────────────────────────── */
 @keyframes shimmer {
@@ -94,4 +133,125 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* ─── Floating grain overlay ─────────────────────────── */
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, -10%); }
+  20% { transform: translate(-15%, 5%); }
+  30% { transform: translate(7%, -25%); }
+  40% { transform: translate(-5%, 25%); }
+  50% { transform: translate(-15%, 10%); }
+  60% { transform: translate(15%, 0%); }
+  70% { transform: translate(0%, 15%); }
+  80% { transform: translate(3%, 35%); }
+  90% { transform: translate(-10%, 10%); }
+}
+.grain-overlay::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  animation: grain 8s steps(10) infinite;
+  z-index: 1;
+}
+
+/* ─── Animated counter ───────────────────────────────── */
+@keyframes countPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.count-animate {
+  animation: countPulse 0.3s ease-out;
+}
+
+/* ─── Glassmorphism panel ────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.glass-dark {
+  background: rgba(13, 27, 46, 0.6);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Magnetic button effect ─────────────────────────── */
+.btn-magnetic {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.btn-magnetic:hover {
+  transform: translateY(-2px);
+}
+.btn-magnetic:active {
+  transform: translateY(0);
+}
+
+/* ─── Horizontal marquee ─────────────────────────────── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 30s linear infinite;
+  width: max-content;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ─── Section divider line ───────────────────────────── */
+.section-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+  opacity: 0.3;
+}
+
+/* ─── Accessibility — reduced motion ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .reveal.revealed,
+  .reveal-scale.revealed,
+  .reveal-left.revealed {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hero-img { transition: none; }
+  .card-img-wrap img { transition: none; }
+  .marquee-track { animation: none; }
+  .grain-overlay::before { animation: none; }
+}
+
+/* ─── Focus visible for a11y ─────────────────────────── */
+:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ─── Skip to content link ───────────────────────────── */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 9999;
+  padding: 12px 24px;
+  background: #1E3A5F;
+  color: white;
+  border-radius: 0 0 8px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 0;
 }

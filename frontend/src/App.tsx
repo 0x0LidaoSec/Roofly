@@ -59,6 +59,7 @@ const PricingPage = lazy(() => import('./pages/pricing/PricingPage'))
 const MessagingPage = lazy(() => import('./pages/messaging/MessagingPage'))
 const ReportPage = lazy(() => import('./pages/report/ReportPage'))
 const TenantPortalPage = lazy(() => import('./pages/portal/TenantPortalPage'))
+const BlogPage = lazy(() => import('./pages/blog/BlogPage'))
 
 // Composant de route protégée
 function ProtectedRoute({
@@ -109,6 +110,7 @@ function App() {
             <Route path="/marketplace" element={<MarketplacePage />} />
             <Route path="/marketplace/:id" element={<PropertyListingPage />} />
             <Route path="/portal/:token" element={<TenantPortalPage />} />
+            <Route path="/blog" element={<BlogPage />} />
           </Route>
 
           {/* Dashboard Propriétaire */}

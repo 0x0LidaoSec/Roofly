@@ -5,10 +5,12 @@ import {
   Search, MapPin, SlidersHorizontal, ArrowRight, Bed, Maximize2,
   Shield, Bell, BarChart3, Globe2, MessageSquare, CreditCard,
   Building2, Users, TrendingUp, Star, ChevronRight, Sparkles,
+  ArrowUpRight, CheckCircle2,
 } from 'lucide-react'
 import { marketplaceService, type ListingFilters } from '../../services/marketplace.service'
 import { currencyService } from '../../services/currency.service'
 import { SEO } from '../../components/shared/SEO'
+import { useReveal } from '../../hooks/useReveal'
 import type { Property } from '../../types'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -18,9 +20,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 const HERO_STATS = [
   { value: '2 400+', label: 'Propriétés' },
-  { value: '15', label: 'Pays' },
+  { value: '15', label: 'Pays africains' },
   { value: '98%', label: 'Satisfaction' },
-  { value: '10K+', label: 'Clients' },
+  { value: '10K+', label: 'Clients actifs' },
 ]
 
 const FEATURED_IMAGES = [
@@ -66,7 +68,7 @@ const FEATURES = [
   {
     icon: BarChart3,
     title: 'Tableaux de bord',
-    desc: 'Revenus, taux d\'occupation, dépenses. Visualisez la santé de votre patrimoine en temps réel.',
+    desc: "Revenus, taux d'occupation, dépenses. Visualisez la santé de votre patrimoine en temps réel.",
     accent: '#1E3A5F',
   },
   {
@@ -84,7 +86,7 @@ const FEATURES = [
   {
     icon: Globe2,
     title: 'Multi-devises',
-    desc: 'XOF, XAF, NGN, GHS, KES, USD. Gérez vos biens dans n\'importe quel pays africain.',
+    desc: "XOF, XAF, NGN, GHS, KES, USD. Gérez vos biens dans n'importe quel pays africain.",
     accent: '#EC4899',
   },
 ]
@@ -127,6 +129,8 @@ const COUNTRIES = [
   { name: 'Mali', flag: '🇲🇱', properties: '90+' },
 ]
 
+const PAYMENT_GATEWAYS = ['CinetPay', 'Flutterwave', 'FedaPay', 'KKiaPay', 'Hub2', 'Mobile Money', 'Orange Money', 'Wave']
+
 // ────────────────────────── PropertyCard ──────────────────────────
 
 function PropertyCard({ property, index }: { property: Property; index: number }) {
@@ -134,20 +138,18 @@ function PropertyCard({ property, index }: { property: Property; index: number }
   return (
     <Link
       to={`/marketplace/${property.id}`}
-      className="group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100"
-      style={{ animationDelay: `${index * 80}ms` }}
+      className="reveal group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100"
     >
       <div className="card-img-wrap relative h-56 bg-gray-100">
         <img src={img} alt={property.name} className="w-full h-full object-cover" loading="lazy" />
-        <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#1E3A5F] text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide">
+        <span className="absolute top-3 left-3 glass text-[#1E3A5F] text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide">
           {TYPE_LABELS[property.type] ?? property.type}
         </span>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-y-2 group-hover:translate-y-0 transform">
-          <span className="text-white font-display text-lg font-medium">
-            {currencyService.format(property.rentAmount, property.currency)}
-            <span className="text-white/70 text-sm font-sans font-normal">/mois</span>
-          </span>
+        <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-2 group-hover:translate-y-0">
+          <div className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center">
+            <ArrowUpRight className="w-4 h-4 text-[#1E3A5F]" />
+          </div>
         </div>
       </div>
       <div className="p-5">
@@ -179,7 +181,6 @@ function PropertyCard({ property, index }: { property: Property; index: number }
             {currencyService.format(property.rentAmount, property.currency)}
             <span className="text-sm font-sans font-normal text-gray-400 ml-1">/mois</span>
           </p>
-          <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-[#F97316] group-hover:translate-x-1 transition-all" />
         </div>
       </div>
     </Link>
@@ -192,6 +193,7 @@ export default function MarketplacePage() {
   const [filters, setFilters] = useState<ListingFilters>({})
   const [search, setSearch] = useState({ city: '', type: '', minPrice: '', maxPrice: '' })
   const [showFilters, setShowFilters] = useState(false)
+  const revealRef = useReveal()
 
   const { data: listings = [], isLoading } = useQuery<Property[]>({
     queryKey: ['marketplace', filters],
@@ -208,7 +210,7 @@ export default function MarketplacePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div ref={revealRef} className="min-h-screen bg-white">
       <SEO
         title="Marketplace — Immobilier en Afrique"
         description="Trouvez votre bien immobilier en Afrique. Villas, appartements, commerces dans 15 pays africains. Paiements sécurisés via Mobile Money."
@@ -227,36 +229,44 @@ export default function MarketplacePage() {
         }}
       />
 
+      {/* Skip to content — a11y */}
+      <a href="#listings" className="skip-link">Aller au contenu</a>
+
       {/* ══════════════════════════════════════════════════════════════
-          HERO — Full-screen immersive
+          HERO — Cinematic full-screen immersive
       ══════════════════════════════════════════════════════════════ */}
-      <section className="relative h-screen min-h-[600px] flex items-center overflow-hidden">
+      <section className="relative h-screen min-h-[700px] flex items-center overflow-hidden grain-overlay" aria-label="Hero">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1600&auto=format&fit=crop&q=85"
             alt="Villa de prestige en Afrique"
             className="w-full h-full object-cover hero-img"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0D1B2E]/60 via-[#0D1B2E]/40 to-[#0D1B2E]/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0D1B2E]/70 via-[#0D1B2E]/40 to-[#0D1B2E]/80" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 w-full pt-20">
           <div className="max-w-3xl">
-            <p className="fade-up text-[#D4AF37] text-xs tracking-[0.35em] uppercase font-medium mb-6">
-              La plateforme immobilière n°1 en Afrique
-            </p>
-            <h1 className="fade-up fade-up-1 font-display text-5xl md:text-7xl text-white leading-[1.05] font-light mb-6">
-              Gérez votre patrimoine<br />
-              <em className="font-normal not-italic text-[#D4AF37]">immobilier</em><br />
-              en toute sérénité.
+            <div className="fade-up flex items-center gap-3 mb-8">
+              <div className="h-px w-10 bg-[#D4AF37]" />
+              <p className="text-[#D4AF37] text-[11px] tracking-[0.4em] uppercase font-medium">
+                La plateforme immobilière n°1 en Afrique
+              </p>
+            </div>
+
+            <h1 className="fade-up fade-up-1 font-display text-[3.2rem] md:text-[5.5rem] text-white leading-[0.95] font-light mb-8">
+              Gérez votre<br />
+              patrimoine<br />
+              <em className="font-normal not-italic badge-gold">immobilier.</em>
             </h1>
-            <p className="fade-up fade-up-1 text-white/60 text-lg max-w-xl mb-8">
+
+            <p className="fade-up fade-up-2 text-white/55 text-lg max-w-xl mb-10 leading-relaxed">
               Propriétaires, agences et locataires : une seule plateforme pour gérer vos biens, encaisser vos loyers et communiquer efficacement.
             </p>
 
-            {/* Search bar */}
-            <div className="fade-up fade-up-2 bg-white/95 backdrop-blur-md rounded-2xl p-2 flex flex-col md:flex-row gap-2 shadow-2xl max-w-2xl">
-              <div className="flex-1 flex items-center gap-3 px-4 py-2.5 bg-gray-50 rounded-xl">
+            {/* ── Search bar ── */}
+            <div className="fade-up fade-up-2 glass rounded-2xl p-2 flex flex-col md:flex-row gap-2 shadow-2xl max-w-2xl">
+              <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-white/60 rounded-xl">
                 <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
                 <input
                   value={search.city}
@@ -264,19 +274,22 @@ export default function MarketplacePage() {
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   placeholder="Ville, quartier, pays..."
                   className="flex-1 bg-transparent text-sm text-gray-700 placeholder-gray-400 focus:outline-none"
+                  aria-label="Rechercher une ville ou un pays"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowFilters(!showFilters)}
-                  className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-2 px-4 py-3 border border-gray-200/60 rounded-xl text-sm text-gray-600 hover:bg-white/80 transition-colors"
+                  aria-expanded={showFilters}
+                  aria-label="Afficher les filtres"
                 >
                   <SlidersHorizontal className="w-4 h-4" />
                   <span className="hidden md:inline">Filtres</span>
                 </button>
                 <button
                   onClick={handleSearch}
-                  className="flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-[#162d4a] transition-colors shadow-lg shadow-[#1E3A5F]/30"
+                  className="btn-magnetic flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-[#162d4a] shadow-lg shadow-[#1E3A5F]/30"
                 >
                   <Search className="w-4 h-4" />
                   Rechercher
@@ -285,11 +298,12 @@ export default function MarketplacePage() {
             </div>
 
             {showFilters && (
-              <div className="fade-up mt-3 bg-white/95 backdrop-blur-md rounded-2xl p-4 flex flex-wrap gap-3 shadow-xl max-w-2xl">
+              <div className="fade-up mt-3 glass rounded-2xl p-4 flex flex-wrap gap-3 shadow-xl max-w-2xl" role="region" aria-label="Filtres de recherche">
                 <select
                   value={search.type}
                   onChange={(e) => setSearch((s) => ({ ...s, type: e.target.value }))}
-                  className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#1E3A5F] bg-gray-50"
+                  className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
+                  aria-label="Type de bien"
                 >
                   <option value="">Tous types</option>
                   {Object.entries(TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -299,151 +313,165 @@ export default function MarketplacePage() {
                   onChange={(e) => setSearch((s) => ({ ...s, minPrice: e.target.value }))}
                   type="number"
                   placeholder="Prix min"
-                  className="border border-gray-200 rounded-xl px-3 py-2 text-sm w-32 focus:outline-none focus:border-[#1E3A5F] bg-gray-50"
+                  className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
+                  aria-label="Prix minimum"
                 />
                 <input
                   value={search.maxPrice}
                   onChange={(e) => setSearch((s) => ({ ...s, maxPrice: e.target.value }))}
                   type="number"
                   placeholder="Prix max"
-                  className="border border-gray-200 rounded-xl px-3 py-2 text-sm w-32 focus:outline-none focus:border-[#1E3A5F] bg-gray-50"
+                  className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
+                  aria-label="Prix maximum"
                 />
               </div>
             )}
           </div>
 
           {/* Stats */}
-          <div className="fade-up fade-up-3 mt-16 flex flex-wrap gap-10">
+          <div className="fade-up fade-up-3 mt-20 flex flex-wrap gap-12">
             {HERO_STATS.map((stat) => (
-              <div key={stat.label}>
-                <p className="font-display text-3xl md:text-4xl text-white font-light">{stat.value}</p>
-                <p className="text-white/50 text-xs tracking-widest uppercase mt-1">{stat.label}</p>
+              <div key={stat.label} className="group">
+                <p className="font-display text-3xl md:text-5xl text-white font-light group-hover:text-[#D4AF37] transition-colors duration-500">
+                  {stat.value}
+                </p>
+                <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase mt-2">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40">
-          <div className="w-px h-12 bg-white/20 animate-pulse" />
-          <p className="text-[10px] tracking-[0.3em] uppercase">Défiler</p>
+        {/* Scroll indicator */}
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-white/30">
+          <div className="w-px h-14 bg-gradient-to-b from-transparent via-white/20 to-white/40 animate-pulse" />
+          <p className="text-[9px] tracking-[0.35em] uppercase font-medium">Défiler</p>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          PAYMENT PARTNERS STRIP
+          PAYMENT PARTNERS — Infinite marquee
       ══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#FAFAF8] py-6 border-y border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs tracking-[0.25em] uppercase text-gray-400 font-medium">Paiements sécurisés via</p>
-          <div className="flex items-center gap-6 text-sm font-medium text-gray-500">
-            {['CinetPay', 'Flutterwave', 'FedaPay', 'KKiaPay', 'Hub2'].map((gw) => (
-              <span key={gw} className="hover:text-[#1E3A5F] transition-colors cursor-default">{gw}</span>
+      <section className="bg-[#FAFAF8] py-5 border-y border-gray-100/80 overflow-hidden" aria-label="Partenaires de paiement">
+        <div className="flex items-center">
+          <div className="marquee-track flex items-center gap-10 px-5">
+            {[...PAYMENT_GATEWAYS, ...PAYMENT_GATEWAYS].map((gw, i) => (
+              <span key={`${gw}-${i}`} className="text-sm font-medium text-gray-400 whitespace-nowrap hover:text-[#1E3A5F] transition-colors cursor-default">
+                {gw}
+              </span>
             ))}
           </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          HOW IT WORKS — 3-step process
+          HOW IT WORKS — Editorial 3-step
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-24">
-        <div className="text-center mb-16">
-          <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-4">
-            Simple et rapide
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl text-[#1E3A5F] font-light leading-tight">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="how-title">
+        <div className="text-center mb-20 reveal">
+          <div className="flex items-center justify-center gap-3 mb-5">
+            <div className="h-px w-8 bg-[#D4AF37]" />
+            <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+              Simple et rapide
+            </p>
+            <div className="h-px w-8 bg-[#D4AF37]" />
+          </div>
+          <h2 id="how-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
             Commencez en 3 étapes
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-10 reveal-stagger">
           {HOW_IT_WORKS.map((item, i) => {
             const Icon = item.icon
             return (
-              <div key={item.step} className="group relative">
-                {/* Connecteur entre les étapes */}
+              <div key={item.step} className="reveal group relative text-center">
+                {/* Connecteur */}
                 {i < 2 && (
-                  <div className="hidden md:block absolute top-12 left-[calc(50%+60px)] w-[calc(100%-120px)] h-px bg-gradient-to-r from-[#D4AF37]/40 to-[#D4AF37]/10" />
+                  <div className="hidden md:block absolute top-14 left-[calc(50%+70px)] w-[calc(100%-140px)] h-px bg-gradient-to-r from-[#D4AF37]/40 to-[#D4AF37]/10" />
                 )}
 
-                <div className="text-center">
-                  {/* Numéro + Icône */}
-                  <div className="relative inline-flex items-center justify-center w-24 h-24 mb-6">
-                    <div className="absolute inset-0 rounded-2xl bg-[#1E3A5F]/5 rotate-6 group-hover:rotate-12 transition-transform duration-500" />
-                    <div className="relative w-full h-full rounded-2xl bg-white border border-gray-100 flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-                      <Icon className="w-8 h-8 text-[#1E3A5F]" />
-                    </div>
-                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#D4AF37] text-white text-xs font-bold flex items-center justify-center shadow-lg">
-                      {item.step}
-                    </span>
+                {/* Numéro + Icône */}
+                <div className="relative inline-flex items-center justify-center w-28 h-28 mb-8">
+                  <div className="absolute inset-0 rounded-3xl bg-[#1E3A5F]/[0.04] rotate-6 group-hover:rotate-12 transition-transform duration-700" />
+                  <div className="absolute inset-0 rounded-3xl bg-[#D4AF37]/[0.03] -rotate-3 group-hover:-rotate-6 transition-transform duration-700" />
+                  <div className="relative w-full h-full rounded-3xl bg-white border border-gray-100 flex items-center justify-center shadow-sm group-hover:shadow-lg transition-all duration-500">
+                    <Icon className="w-9 h-9 text-[#1E3A5F] group-hover:text-[#D4AF37] transition-colors duration-500" />
                   </div>
-
-                  <h3 className="font-semibold text-gray-900 text-lg mb-2">{item.title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed max-w-xs mx-auto">{item.desc}</p>
+                  <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#D4AF37] text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
+                    {item.step}
+                  </span>
                 </div>
+
+                <h3 className="font-semibold text-gray-900 text-lg mb-3">{item.title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed max-w-[280px] mx-auto">{item.desc}</p>
               </div>
             )
           })}
         </div>
 
-        <div className="text-center mt-14">
+        <div className="text-center mt-16 reveal">
           <Link
             to="/register"
-            className="inline-flex items-center gap-2 bg-[#1E3A5F] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-xl hover:shadow-[#1E3A5F]/20 text-sm"
+            className="btn-magnetic inline-flex items-center gap-2.5 bg-[#1E3A5F] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#162d4a] shadow-xl shadow-[#1E3A5F]/15 text-sm"
           >
             Créer mon compte gratuitement <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
 
+      {/* ── Section divider ── */}
+      <div className="section-line max-w-3xl mx-auto" />
+
       {/* ══════════════════════════════════════════════════════════════
-          FEATURES GRID — Why Roofly
+          FEATURES GRID — Dark cinematic panel
       ══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#0D1B2E] py-24 px-6 relative overflow-hidden">
-        {/* Texture de fond */}
-        <div className="absolute inset-0 opacity-[0.03]">
-          <div className="absolute top-20 left-1/4 w-[500px] h-[500px] rounded-full bg-[#D4AF37] blur-[120px]" />
-          <div className="absolute bottom-20 right-1/4 w-[400px] h-[400px] rounded-full bg-blue-400 blur-[100px]" />
+      <section className="bg-[#0D1B2E] py-28 px-6 relative overflow-hidden grain-overlay" aria-labelledby="features-title">
+        {/* Ambient orbs */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute top-20 left-1/4 w-[600px] h-[600px] rounded-full bg-[#D4AF37] blur-[180px] opacity-[0.04]" />
+          <div className="absolute bottom-20 right-1/5 w-[500px] h-[500px] rounded-full bg-blue-400 blur-[150px] opacity-[0.03]" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-4">
-              Conçu pour l'Afrique
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl text-white font-light leading-tight mb-4">
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="text-center mb-20 reveal">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-8 bg-[#D4AF37]/60" />
+              <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+                Conçu pour l'Afrique
+              </p>
+              <div className="h-px w-8 bg-[#D4AF37]/60" />
+            </div>
+            <h2 id="features-title" className="font-display text-4xl md:text-6xl text-white font-light leading-tight mb-5">
               Pourquoi choisir Roofly ?
             </h2>
-            <p className="text-white/50 text-sm max-w-lg mx-auto">
+            <p className="text-white/40 text-sm max-w-lg mx-auto leading-relaxed">
               La première plateforme de gestion immobilière pensée pour les réalités du marché africain.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 reveal-stagger">
             {FEATURES.map((feat) => {
               const Icon = feat.icon
               return (
                 <div
                   key={feat.title}
-                  className="group relative bg-white/[0.04] backdrop-blur-sm border border-white/[0.08] rounded-2xl p-7 hover:bg-white/[0.08] transition-all duration-500"
+                  className="reveal group relative glass-dark rounded-2xl p-8 hover:bg-white/[0.08] transition-all duration-500"
                 >
                   {/* Icône */}
                   <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-5"
-                    style={{ backgroundColor: `${feat.accent}20` }}
+                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110"
+                    style={{ backgroundColor: `${feat.accent}15` }}
                   >
-                    <Icon className="w-5 h-5" style={{ color: feat.accent }} />
+                    <Icon className="w-5.5 h-5.5" style={{ color: feat.accent }} />
                   </div>
 
-                  <h3 className="text-white font-semibold text-base mb-2">{feat.title}</h3>
-                  <p className="text-white/50 text-sm leading-relaxed">{feat.desc}</p>
+                  <h3 className="text-white font-semibold text-base mb-3">{feat.title}</h3>
+                  <p className="text-white/45 text-sm leading-relaxed">{feat.desc}</p>
 
-                  {/* Hover glow */}
+                  {/* Bottom accent line */}
                   <div
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                    style={{
-                      background: `radial-gradient(200px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), ${feat.accent}08, transparent)`,
-                    }}
+                    className="absolute bottom-0 left-8 right-8 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{ background: `linear-gradient(90deg, transparent, ${feat.accent}40, transparent)` }}
                   />
                 </div>
               )
@@ -455,13 +483,16 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           PROPERTY LISTINGS
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-24">
-        <div className="flex items-end justify-between mb-12">
+      <section id="listings" className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="listings-title">
+        <div className="flex items-end justify-between mb-14 reveal">
           <div>
-            <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-3">
-              Sélection exclusive
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl text-[#1E3A5F] font-light leading-tight">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="h-px w-8 bg-[#D4AF37]" />
+              <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+                Sélection exclusive
+              </p>
+            </div>
+            <h2 id="listings-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
               {Object.keys(filters).some(k => filters[k as keyof ListingFilters] !== undefined)
                 ? `${listings.length} résultat${listings.length > 1 ? 's' : ''}`
                 : 'Nos propriétés'}
@@ -470,7 +501,7 @@ export default function MarketplacePage() {
           {Object.keys(filters).some(k => filters[k as keyof ListingFilters] !== undefined) && (
             <button
               onClick={() => { setFilters({}); setSearch({ city: '', type: '', minPrice: '', maxPrice: '' }) }}
-              className="text-sm text-gray-400 hover:text-gray-700 transition-colors border border-gray-200 px-4 py-2 rounded-xl"
+              className="text-sm text-gray-400 hover:text-gray-700 transition-colors border border-gray-200 px-4 py-2.5 rounded-xl"
             >
               Réinitialiser
             </button>
@@ -491,129 +522,149 @@ export default function MarketplacePage() {
             ))}
           </div>
         ) : listings.length === 0 ? (
-          <div className="text-center py-32">
-            <p className="font-display text-6xl text-gray-100 mb-4">∅</p>
+          <div className="text-center py-32 reveal">
+            <p className="font-display text-7xl text-gray-100 mb-5">∅</p>
             <p className="text-gray-400 text-lg">Aucune propriété disponible pour le moment</p>
             <p className="text-gray-300 text-sm mt-2">De nouvelles propriétés sont ajoutées chaque jour</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
             {listings.map((p, i) => <PropertyCard key={p.id} property={p} index={i} />)}
           </div>
         )}
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          TESTIMONIALS — Social proof
+          TESTIMONIALS — Editorial cards
       ══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#FAFAF8] py-24 px-6 border-t border-gray-100">
+      <section className="bg-[#FAFAF8] py-28 px-6 border-t border-gray-100" aria-labelledby="testimonials-title">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-4">
-              Témoignages
-            </p>
-            <h2 className="font-display text-4xl md:text-5xl text-[#1E3A5F] font-light leading-tight">
+          <div className="text-center mb-20 reveal">
+            <div className="flex items-center justify-center gap-3 mb-5">
+              <div className="h-px w-8 bg-[#D4AF37]" />
+              <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+                Témoignages
+              </p>
+              <div className="h-px w-8 bg-[#D4AF37]" />
+            </div>
+            <h2 id="testimonials-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
               Ils nous font confiance
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 reveal-stagger">
             {TESTIMONIALS.map((t) => (
-              <div
+              <article
                 key={t.author}
-                className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col"
+                className="reveal bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-500 flex flex-col group"
               >
                 {/* Stars */}
-                <div className="flex gap-1 mb-5">
+                <div className="flex gap-1 mb-6">
                   {[...Array(t.rating)].map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-[#D4AF37] text-[#D4AF37]" />
                   ))}
                 </div>
 
                 {/* Quote */}
-                <blockquote className="text-gray-600 text-sm leading-relaxed flex-1 mb-6">
-                  "{t.text}"
+                <blockquote className="text-gray-600 text-sm leading-relaxed flex-1 mb-8 relative">
+                  <span className="absolute -top-3 -left-1 font-display text-5xl text-[#D4AF37]/15">"</span>
+                  <p className="relative z-10">{t.text}</p>
                 </blockquote>
 
                 {/* Author */}
-                <div className="flex items-center gap-3 pt-5 border-t border-gray-50">
-                  <div className="w-10 h-10 rounded-full bg-[#1E3A5F]/10 flex items-center justify-center text-lg">
+                <div className="flex items-center gap-3 pt-6 border-t border-gray-50">
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#1E3A5F]/10 to-[#D4AF37]/10 flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-500">
                     {t.flag}
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900 text-sm">{t.author}</p>
-                    <p className="text-gray-400 text-xs">{t.role} · {t.location}</p>
+                    <p className="text-gray-400 text-xs mt-0.5">{t.role} · {t.location}</p>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          AFRICAN COVERAGE — Country cards
+          AFRICAN COVERAGE — Country cards with hover
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-24">
-        <div className="text-center mb-16">
-          <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-4">
-            Présence panafricaine
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl text-[#1E3A5F] font-light leading-tight mb-4">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="coverage-title">
+        <div className="text-center mb-20 reveal">
+          <div className="flex items-center justify-center gap-3 mb-5">
+            <div className="h-px w-8 bg-[#D4AF37]" />
+            <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+              Présence panafricaine
+            </p>
+            <div className="h-px w-8 bg-[#D4AF37]" />
+          </div>
+          <h2 id="coverage-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight mb-5">
             Actif dans 15 pays africains
           </h2>
-          <p className="text-gray-500 text-sm max-w-lg mx-auto">
+          <p className="text-gray-500 text-sm max-w-lg mx-auto leading-relaxed">
             De Dakar à Lagos, de Douala à Accra. Roofly accompagne les propriétaires sur tout le continent.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 reveal-stagger">
           {COUNTRIES.map((c) => (
             <div
               key={c.name}
-              className="group relative bg-white border border-gray-100 rounded-2xl p-5 text-center hover:border-[#D4AF37]/30 hover:shadow-md transition-all duration-300 cursor-default"
+              className="reveal group relative bg-white border border-gray-100 rounded-2xl p-6 text-center hover:border-[#D4AF37]/40 hover:shadow-lg transition-all duration-500 cursor-default overflow-hidden"
             >
-              <span className="text-3xl mb-3 block">{c.flag}</span>
-              <p className="font-semibold text-gray-900 text-sm">{c.name}</p>
-              <p className="text-[#D4AF37] text-xs font-medium mt-1">{c.properties} biens</p>
+              {/* Hover glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <span className="relative text-3xl mb-3 block group-hover:scale-125 transition-transform duration-500">{c.flag}</span>
+              <p className="relative font-semibold text-gray-900 text-sm">{c.name}</p>
+              <p className="relative text-[#D4AF37] text-xs font-medium mt-1">{c.properties} biens</p>
             </div>
           ))}
         </div>
       </section>
 
+      {/* ── Section divider ── */}
+      <div className="section-line max-w-3xl mx-auto" />
+
       {/* ══════════════════════════════════════════════════════════════
           DUAL CTA — Owner + Tenant
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-24">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-label="Appels à l'action">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Owner CTA */}
-          <div className="relative h-80 rounded-3xl overflow-hidden group">
+          <div className="reveal relative h-[22rem] rounded-3xl overflow-hidden group">
             <img
               src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80"
               alt="Intérieur luxueux"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               loading="lazy"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2E]/80 via-[#0D1B2E]/40 to-transparent" />
-            <div className="absolute inset-0 flex flex-col items-start justify-end p-8">
-              <div className="flex items-center gap-2 mb-3">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2E]/85 via-[#0D1B2E]/40 to-transparent" />
+            <div className="absolute inset-0 flex flex-col items-start justify-end p-9">
+              <div className="flex items-center gap-2 mb-4">
                 <Building2 className="w-4 h-4 text-[#D4AF37]" />
-                <p className="text-[#D4AF37] text-xs tracking-[0.3em] uppercase font-medium">Propriétaires</p>
+                <p className="text-[#D4AF37] text-[10px] tracking-[0.35em] uppercase font-medium">Propriétaires</p>
               </div>
-              <h3 className="font-display text-2xl md:text-3xl text-white font-light mb-4">
+              <h3 className="font-display text-3xl md:text-4xl text-white font-light mb-5 leading-tight">
                 Gérez votre patrimoine<br />avec élégance.
               </h3>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 bg-white text-[#1E3A5F] text-sm font-semibold px-6 py-3 rounded-xl hover:bg-[#FAFAF8] transition-colors shadow-lg"
-              >
-                Démarrer gratuitement <ChevronRight className="w-4 h-4" />
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link
+                  to="/register"
+                  className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#1E3A5F] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
+                >
+                  Démarrer gratuitement <ChevronRight className="w-4 h-4" />
+                </Link>
+                <div className="hidden sm:flex items-center gap-2 text-white/50 text-xs">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Sans engagement</span>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Tenant CTA */}
-          <div className="relative h-80 rounded-3xl overflow-hidden group">
+          <div className="reveal relative h-[22rem] rounded-3xl overflow-hidden group">
             <img
               src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80"
               alt="Résidence moderne"
@@ -621,17 +672,17 @@ export default function MarketplacePage() {
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#F97316]/80 via-[#F97316]/30 to-transparent" />
-            <div className="absolute inset-0 flex flex-col items-start justify-end p-8">
-              <div className="flex items-center gap-2 mb-3">
+            <div className="absolute inset-0 flex flex-col items-start justify-end p-9">
+              <div className="flex items-center gap-2 mb-4">
                 <Users className="w-4 h-4 text-white" />
-                <p className="text-white/80 text-xs tracking-[0.3em] uppercase font-medium">Locataires</p>
+                <p className="text-white/80 text-[10px] tracking-[0.35em] uppercase font-medium">Locataires</p>
               </div>
-              <h3 className="font-display text-2xl md:text-3xl text-white font-light mb-4">
+              <h3 className="font-display text-3xl md:text-4xl text-white font-light mb-5 leading-tight">
                 Trouvez votre futur<br />chez-vous.
               </h3>
               <Link
                 to="/register"
-                className="inline-flex items-center gap-2 bg-white text-[#F97316] text-sm font-semibold px-6 py-3 rounded-xl hover:bg-[#FAFAF8] transition-colors shadow-lg"
+                className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#F97316] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
               >
                 Explorer les biens <ChevronRight className="w-4 h-4" />
               </Link>
@@ -641,42 +692,49 @@ export default function MarketplacePage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          FINAL CTA — Newsletter / Trust
+          FINAL CTA — Dark cinematic with grain
       ══════════════════════════════════════════════════════════════ */}
-      <section className="relative bg-[#0D1B2E] py-24 px-6 overflow-hidden">
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-[#D4AF37] blur-[150px]" />
+      <section className="relative bg-[#0D1B2E] py-32 px-6 overflow-hidden grain-overlay" aria-label="Inscription">
+        {/* Ambient orbs */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full bg-[#D4AF37] blur-[200px] opacity-[0.05]" />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-blue-500 blur-[150px] opacity-[0.03]" />
         </div>
 
-        <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-[#D4AF37] text-[11px] tracking-[0.3em] uppercase font-medium mb-6">
-            Rejoignez 10 000+ utilisateurs
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl text-white font-light leading-tight mb-6">
+        <div className="relative z-10 max-w-3xl mx-auto text-center reveal">
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <div className="h-px w-10 bg-[#D4AF37]/60" />
+            <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
+              Rejoignez 10 000+ utilisateurs
+            </p>
+            <div className="h-px w-10 bg-[#D4AF37]/60" />
+          </div>
+
+          <h2 className="font-display text-4xl md:text-6xl text-white font-light leading-tight mb-7">
             Prêt à simplifier votre<br />
             <em className="italic text-[#D4AF37]">gestion immobilière</em> ?
           </h2>
-          <p className="text-white/50 text-sm mb-10 max-w-md mx-auto">
+          <p className="text-white/40 text-sm mb-12 max-w-md mx-auto leading-relaxed">
             Créez votre compte en 30 secondes. Gratuit, sans engagement, sans carte bancaire.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/register"
-              className="bg-[#D4AF37] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#C09F27] transition-all shadow-lg shadow-[#D4AF37]/20 text-sm flex items-center gap-2"
+              className="btn-magnetic bg-[#D4AF37] text-white font-semibold px-9 py-4.5 rounded-xl hover:bg-[#C09F27] shadow-xl shadow-[#D4AF37]/20 text-sm flex items-center gap-2.5"
             >
               Commencer gratuitement <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/pricing"
-              className="text-white/60 hover:text-white font-medium px-6 py-4 text-sm transition-colors flex items-center gap-2"
+              className="text-white/50 hover:text-white font-medium px-6 py-4 text-sm transition-colors flex items-center gap-2"
             >
               Voir les tarifs <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
           {/* Trust badges */}
-          <div className="mt-14 flex flex-wrap items-center justify-center gap-8 text-white/30 text-xs">
+          <div className="mt-16 flex flex-wrap items-center justify-center gap-10 text-white/25 text-xs">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
               <span>Données chiffrées SSL</span>
