@@ -5,11 +5,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 **Roofly** — Pan-African real estate management SaaS (property owners, tenants, agencies).
-**Monorepo:** `frontend/` (React 18 + Vite) + `backend/` (Express + Node.js 20)
+**Monorepo:** `frontend/` (React 18 + Vite) + `backend/` (Express + Node.js 24)
 **Deployment:** Vercel — two separate projects in the same GitHub repo.
 **Code language:** comments in French, variable/function names in English.
 
 ## Commands
+
+### Monorepo root
+```bash
+npm run install:all   # Install all deps (frontend + backend)
+npm run dev:frontend  # Start frontend only (port 5173)
+npm run dev:backend   # Start backend only (port 3001)
+```
+> Use `--legacy-peer-deps` if you install packages individually in `frontend/` or `backend/`.
 
 ### Frontend (`frontend/`)
 ```bash
@@ -28,6 +36,7 @@ npm test          # Jest + Supertest
 npm test -- --testPathPattern=path/to/file  # Single test file
 npx prisma generate   # Regenerate Prisma client after schema changes
 npx prisma db push    # Push schema to Supabase
+npx prisma studio     # Open database GUI (localhost:5555)
 ```
 
 ## Architecture
@@ -46,7 +55,7 @@ npx prisma db push    # Push schema to Supabase
 - Monitoring: Sentry (`@sentry/react`) — **must init in `main.tsx` before anything else**
 
 **Backend:**
-- Node.js 20 + Express + TypeScript strict
+- Node.js 24 + Express + TypeScript strict
 - DB: Supabase (PostgreSQL) via Prisma ORM
 - Auth: better-auth (email/password + Google OAuth)
 - Cache/rate-limiting: Upstash Redis (required for Vercel serverless — no in-memory alternative)
@@ -96,7 +105,9 @@ backend/src/
 
 ### Database (Prisma / Supabase)
 
-Key models: `User` (roles: TENANT/OWNER/ADMIN; plans: FREE/STARTER/PRO/BUSINESS), `Property`, `Lease` (with `portalToken` for public tenant portal), `Payment` (statuses: PENDING/PAID/LATE/FAILED), `Message`/`Conversation`, `Report`, `AuditLog`.
+13 models: `User` (roles: TENANT/OWNER/ADMIN; plans: FREE/STARTER/PRO/BUSINESS), `Property`, `Tenant`, `Lease` (with `portalToken` for public tenant portal), `Payment` (statuses: PENDING/PAID/LATE/FAILED), `Expense`, `Conversation`, `ConversationParticipant`, `Message`, `Notification`, `Report`, `AuditLog`, `PlanHistory`.
+
+15 enums: `Role`, `Plan`, `PlanSource`, `PlanChangeType`, `OwnerType`, `PropertyType`, `PropertyStatus`, `LeaseStatus`, `PaymentMethod`, `PaymentStatus`, `TenantRating`, `ExpenseType`, `ReportType`, `ReportStatus`, `NotificationType`.
 
 ### Roles & Plans
 
@@ -115,12 +126,12 @@ Key models: `User` (roles: TENANT/OWNER/ADMIN; plans: FREE/STARTER/PRO/BUSINESS)
 ### Deployment (Vercel)
 
 - **Frontend:** static SPA with rewrite `/* → /index.html`
-- **Backend:** Express serverless via `api/index.ts`
+- **Backend:** Express serverless — source `backend/src/vercel-entry.ts`, compiled to `api/index.js` at repo root
 - **Git branches:** `main` (prod) → `dev` (staging) → `feature/*` / `hotfix/*`
 - **Cron jobs:** payment reminders (7am daily), trial expiry check (8am daily)
 
 ### Required Environment Variables
 
-**Backend:** `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SENTRY_DSN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and keys for each payment gateway (CINETPAY, FEDAPAY, KKIAPAY, HUB2, FLUTTERWAVE).
+**Backend:** `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `FROM_EMAIL`, `FRONTEND_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SENTRY_DSN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and keys for each payment gateway (CINETPAY, FEDAPAY, KKIAPAY, HUB2, FLUTTERWAVE).
 
 **Frontend:** `VITE_API_URL`, `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_META_PIXEL_ID`.

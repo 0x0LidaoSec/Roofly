@@ -1,0 +1,49 @@
+# ─── Base de données ──────────────────────────────────────────────────────────
+DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+DIRECT_URL=postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
+
+# ─── Supabase ─────────────────────────────────────────────────────────────────
+SUPABASE_URL=https://shgcarjsshtrgqvfdvsl.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+
+# ─── Authentification (better-auth) ──────────────────────────────────────────
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3001
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# ─── Email (Resend) ───────────────────────────────────────────────────────────
+RESEND_API_KEY=
+FROM_EMAIL=noreply@roofly.app
+
+# ─── URLs ─────────────────────────────────────────────────────────────────────
+FRONTEND_URL=http://localhost:5173
+
+# ─── Redis (Upstash) ──────────────────────────────────────────────────────────
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# ─── Monitoring (Sentry) ──────────────────────────────────────────────────────
+SENTRY_DSN=
+
+# ─── Notifications (Telegram) ────────────────────────────────────────────────
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+
+# ─── Passerelles de paiement ──────────────────────────────────────────────────
+# CinetPay — Afrique francophone (priorité 1)
+CINETPAY_API_KEY=
+CINETPAY_SITE_ID=
+
+# FedaPay — Fallback francophone (priorité 2)
+FEDAPAY_SECRET_KEY=
+
+# KKiaPay — Fallback léger (priorité 3)
+KKIAPAY_PRIVATE_KEY=
+
+# Hub2 — Paiements transfrontaliers XOF/XAF/USD
+HUB2_API_KEY=
+HUB2_MERCHANT_ID=
+
+# Flutterwave — Afrique anglophone
+FLUTTERWAVE_SECRET_KEY=

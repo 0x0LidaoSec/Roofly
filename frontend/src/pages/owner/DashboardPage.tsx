@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import {
   TrendingUp, TrendingDown, Building2, Users, Banknote, AlertCircle,
   Plus, UserPlus, FileText, CreditCard, ArrowRight, CalendarDays,
-  ChevronRight, Percent, Sparkles, Home, BarChart3,
+  ChevronRight, Sparkles, BarChart3,
 } from 'lucide-react'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
