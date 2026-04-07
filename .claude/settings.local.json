@@ -20,6 +20,7 @@
       "Bash(npx prisma:*)",
       "Bash(node:*)",
       "Bash(npm run:*)",
+
       "mcp__plugin_supabase_supabase__list_projects",
       "mcp__plugin_supabase_supabase__list_tables",
       "mcp__plugin_supabase_supabase__get_advisors",
@@ -27,11 +28,35 @@
       "Bash(ls /c/Users/migna/Desktop/Roofly/backend/.env*)",
       "Bash(ls /c/Users/migna/Desktop/Roofly/frontend/.env*)",
       "Bash(ls /c/Users/migna/Desktop/Roofly/.env*)",
-      "mcp__plugin_supabase_supabase__get_project_url"
+      "mcp__plugin_supabase_supabase__get_project_url",
+
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(git push:*)",
+      "Bash(ls:*)",
+      "Bash(npx vite:*)",
+      "Bash(curl -s -X POST http://localhost:3001/api/auth/register -H \"Content-Type: application/json\" -d '{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"test@test.com\",\"password\":\"Test1234\",\"role\":\"OWNER\"}')",
+      "Bash(curl:*)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill:*)",
+      "Bash(vercel --version)",
+      "Bash(npm i:*)",
+      "Bash(vercel --yes)",
+      "Bash(vercel project:*)",
+      "Bash(vercel link:*)",
+      "Bash(vercel --name=roofly --yes)",
+      "Bash(vercel --name=roofly-api --yes)",
+      "Bash(vercel env:*)",
+      "Bash(printf 'https://roofly-api.vercel.app')",
+      "Bash(printf 'https://roofly-beta.vercel.app')",
+      "Bash(vercel:*)",
+      "Bash(VITE_API_URL=https://roofly-api.vercel.app vercel build:*)",
+      "Bash(npm ls:*)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)",
+      "Bash(npx vercel:*)",
+      "Bash(mv:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": [
-    "supabase"
-  ]
-}
+  "enabledMcpjsonS
