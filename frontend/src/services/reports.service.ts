@@ -9,6 +9,6 @@ export interface CreateReportData {
 
 export const reportsService = {
   create: (data: CreateReportData) =>
-    api.post<{ id: string; message: string }>('/reports', data).then((r) => r.data),
-  getMyReports: () => api.get('/reports').then((r) => r.data),
+    api.post<{ id: string; message: string }>('/api/reports', data).then((r) => r.data),
+  getMyReports: () => api.get('/api/reports').then((r) => r.data),
 }

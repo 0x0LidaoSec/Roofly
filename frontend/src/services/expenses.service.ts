@@ -12,7 +12,7 @@ export interface CreateExpenseData {
 
 export const expensesService = {
   getAll: (propertyId?: string) =>
-    api.get<Expense[]>('/expenses', { params: propertyId ? { propertyId } : {} }).then((r) => r.data),
-  create: (data: CreateExpenseData) => api.post<Expense>('/expenses', data).then((r) => r.data),
-  delete: (id: string) => api.delete(`/expenses/${id}`),
+    api.get<Expense[]>('/api/expenses', { params: propertyId ? { propertyId } : {} }).then((r) => r.data),
+  create: (data: CreateExpenseData) => api.post<Expense>('/api/expenses', data).then((r) => r.data),
+  delete: (id: string) => api.delete(`/api/expenses/${id}`),
 }

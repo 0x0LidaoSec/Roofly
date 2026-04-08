@@ -12,6 +12,6 @@ export interface ListingFilters {
 
 export const marketplaceService = {
   getListings: (filters?: ListingFilters) =>
-    api.get<Property[]>('/marketplace/listings', { params: filters }).then((r) => r.data),
-  getListingById: (id: string) => api.get<Property>(`/marketplace/listings/${id}`).then((r) => r.data),
+    api.get<Property[]>('/api/marketplace/listings', { params: filters }).then((r) => r.data),
+  getListingById: (id: string) => api.get<Property>(`/api/marketplace/listings/${id}`).then((r) => r.data),
 }

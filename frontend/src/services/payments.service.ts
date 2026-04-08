@@ -21,11 +21,11 @@ export interface PaymentStats {
 
 export const paymentsService = {
   getAll: (filters?: { status?: string; month?: string; leaseId?: string }) =>
-    api.get<Payment[]>('/payments', { params: filters }).then((r) => r.data),
-  getById: (id: string) => api.get<Payment>(`/payments/${id}`).then((r) => r.data),
-  getStats: () => api.get<PaymentStats>('/payments/stats').then((r) => r.data),
-  create: (data: CreatePaymentData) => api.post<Payment>('/payments', data).then((r) => r.data),
+    api.get<Payment[]>('/api/payments', { params: filters }).then((r) => r.data),
+  getById: (id: string) => api.get<Payment>(`/api/payments/${id}`).then((r) => r.data),
+  getStats: () => api.get<PaymentStats>('/api/payments/stats').then((r) => r.data),
+  create: (data: CreatePaymentData) => api.post<Payment>('/api/payments', data).then((r) => r.data),
   updateStatus: (id: string, data: { status: string; paidAt?: string; method?: string }) =>
-    api.patch<Payment>(`/payments/${id}/status`, data).then((r) => r.data),
-  delete: (id: string) => api.delete(`/payments/${id}`),
+    api.patch<Payment>(`/api/payments/${id}/status`, data).then((r) => r.data),
+  delete: (id: string) => api.delete(`/api/payments/${id}`),
 }

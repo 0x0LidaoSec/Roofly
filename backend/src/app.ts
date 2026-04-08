@@ -6,9 +6,6 @@ import { globalRateLimiter } from './middlewares/rateLimiter.middleware'
 
 const app = express()
 
-// Sentry request handler — avant toutes les routes
-app.use(Sentry.expressErrorHandler())
-
 // Sécurité HTTP
 app.use(helmet())
 

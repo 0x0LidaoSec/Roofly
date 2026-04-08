@@ -12,10 +12,10 @@ export interface CreateTenantData {
 }
 
 export const tenantsService = {
-  getAll: () => api.get<Tenant[]>('/tenants').then((r) => r.data),
-  getById: (id: string) => api.get<Tenant>(`/tenants/${id}`).then((r) => r.data),
-  create: (data: CreateTenantData) => api.post<Tenant>('/tenants', data).then((r) => r.data),
+  getAll: () => api.get<Tenant[]>('/api/tenants').then((r) => r.data),
+  getById: (id: string) => api.get<Tenant>(`/api/tenants/${id}`).then((r) => r.data),
+  create: (data: CreateTenantData) => api.post<Tenant>('/api/tenants', data).then((r) => r.data),
   update: (id: string, data: Partial<CreateTenantData>) =>
-    api.patch<Tenant>(`/tenants/${id}`, data).then((r) => r.data),
-  delete: (id: string) => api.delete(`/tenants/${id}`),
+    api.patch<Tenant>(`/api/tenants/${id}`, data).then((r) => r.data),
+  delete: (id: string) => api.delete(`/api/tenants/${id}`),
 }
