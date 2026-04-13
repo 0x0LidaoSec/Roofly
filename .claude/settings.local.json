@@ -5,8 +5,6 @@
       "Bash(npm create:*)",
       "Bash(npm install:*)",
       "Bash(npx tsc:*)",
-      "Bash(node -e \"const { auth } = require\\('./src/lib/auth'\\); console.log\\(Object.keys\\(auth.api\\)\\)\")",
-      "Bash(node -e \"import\\('./node_modules/better-auth/dist/index.js'\\).then\\(m => console.log\\(Object.keys\\(m\\)\\)\\)\")",
       "Bash(timeout 8 npm run dev)",
       "Bash(DATABASE_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" npx prisma generate)",
       "Bash(DATABASE_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" DIRECT_URL=\"postgresql://dummy:dummy@dummy:5432/dummy\" npx prisma generate)",

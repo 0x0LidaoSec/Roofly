@@ -6,9 +6,7 @@ DIRECT_URL=postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-eu-west-1.pooler
 SUPABASE_URL=https://shgcarjsshtrgqvfdvsl.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=
 
-# ─── Authentification (better-auth) ──────────────────────────────────────────
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=http://localhost:3001
+# ─── Authentification (Google OAuth) ─────────────────────────────────────────
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 

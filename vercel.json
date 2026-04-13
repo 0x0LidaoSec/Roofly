@@ -1,12 +1,8 @@
 {
-  "installCommand": "npm install --legacy-peer-deps && cd frontend && npm install --legacy-peer-deps && cd ../backend && npm install --legacy-peer-deps",
-  "buildCommand": "npx prisma generate --schema=backend/prisma/schema.prisma && cp -r backend/node_modules/.prisma node_modules/ && cd backend && node build.mjs && cd ../frontend && npm run build",
+  "buildCommand": "cd frontend && npm install --legacy-peer-deps && npm run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" }
-  ],
-  "crons": [
-    { "path": "/api/cron/payment-reminders", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/trial-expiry-check", "schedule": "0 8 * * *" }
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

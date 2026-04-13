@@ -59,7 +59,7 @@ npx prisma studio     # Open database GUI (localhost:5555)
 **Backend:**
 - Node.js 24 + Express + TypeScript strict
 - DB: Supabase (PostgreSQL) via Prisma ORM
-- Auth: better-auth (email/password + Google OAuth)
+- Auth: Supabase Auth (email/password + Google OAuth)
 - Cache/rate-limiting: Upstash Redis (required for Vercel serverless — no in-memory alternative)
 - Real-time: Socket.IO
 - Emails: Resend + React Email (11 templates in `src/emails/`)
@@ -111,7 +111,7 @@ All routes are mounted under `/api/`:
 
 | Prefix | Route file | Notes |
 |--------|-----------|-------|
-| `/api/auth` | `auth.routes.ts` | better-auth endpoints |
+| `/api/auth` | `auth.routes.ts` | Supabase Auth endpoints |
 | `/api/properties` | `properties.routes.ts` | Owner property CRUD |
 | `/api/tenants` | `tenants.routes.ts` | Owner tenant management |
 | `/api/leases` | `leases.routes.ts` | Lease creation + tracking |
@@ -180,7 +180,7 @@ Backend serverless entry: `backend/src/vercel-entry.ts` → compiled to `api/ind
 
 ### Required Environment Variables
 
-**Backend:** `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `FROM_EMAIL`, `FRONTEND_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SENTRY_DSN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and keys for each payment gateway (CINETPAY, FEDAPAY, KKIAPAY, HUB2, FLUTTERWAVE).
+**Backend (`roofly-api`):** `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `FROM_EMAIL`, `FRONTEND_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `SENTRY_DSN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and keys for each payment gateway (CINETPAY, FEDAPAY, KKIAPAY, HUB2, FLUTTERWAVE).
 
 **Frontend:** `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`, `VITE_META_PIXEL_ID`.
 
