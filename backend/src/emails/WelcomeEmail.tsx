@@ -8,7 +8,6 @@ import {
   Button,
   Hr,
 } from '@react-email/components'
-import React from 'react'
 
 interface WelcomeEmailProps {
   firstName: string

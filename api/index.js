@@ -302392,7 +302392,7 @@ function validate(schema) {
       if (error49 instanceof ZodError) {
         res.status(400).json({
           error: "Donn\xE9es invalides",
-          details: error49.errors.map((e2) => ({
+          details: error49.issues.map((e2) => ({
             field: e2.path.join("."),
             message: e2.message
           }))
@@ -347899,7 +347899,6 @@ var pdf_routes_default = router18;
 
 // src/app.ts
 var app = (0, import_express21.default)();
-app.use(expressErrorHandler());
 app.use(helmet());
 app.use(corsMiddleware);
 app.use(import_express21.default.json({ limit: "10mb" }));

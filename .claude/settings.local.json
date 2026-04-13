@@ -58,5 +58,5 @@
       "Bash(mv:*)"
     ]
   },
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonS
+  "enableAllProjectMcpServers": true
+}

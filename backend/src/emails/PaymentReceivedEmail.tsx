@@ -1,5 +1,4 @@
 import { Html, Head, Body, Container, Heading, Text, Button, Hr } from '@react-email/components'
-import React from 'react'
 
 interface PaymentReceivedEmailProps {
   ownerName: string

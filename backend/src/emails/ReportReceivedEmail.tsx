@@ -1,5 +1,4 @@
 import { Html, Head, Body, Container, Heading, Text, Hr } from '@react-email/components'
-import React from 'react'
 
 interface ReportReceivedEmailProps {
   reporterName: string
