@@ -1,5 +1,5 @@
 {
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/entry" }],
   "crons": [
     { "path": "/api/cron/payment-reminders", "schedule": "0 7 * * *" },
     { "path": "/api/cron/trial-expiry-check", "schedule": "0 8 * * *" }
