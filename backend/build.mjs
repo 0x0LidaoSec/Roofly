@@ -4,10 +4,9 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const rootDir = path.join(__dirname, '..')
 
 // Créer le dossier api/ s'il n'existe pas
-fs.mkdirSync(path.join(rootDir, 'api'), { recursive: true })
+fs.mkdirSync(path.join(__dirname, 'api'), { recursive: true })
 
 await build({
   entryPoints: [path.join(__dirname, 'src/vercel-entry.ts')],
@@ -15,7 +14,7 @@ await build({
   platform: 'node',
   target: 'node20',
   format: 'esm',
-  outfile: path.join(rootDir, 'api/index.js'),
+  outfile: path.join(__dirname, 'api/index.js'),
   external: [
     '@prisma/client',
     '.prisma/client',
