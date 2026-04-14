@@ -14,7 +14,11 @@
     },
     {
       "src": "/api/(.*)",
-      "dest": "/api"
+      "dest": "/api",
+      "headers": {
+        "Access-Control-Allow-Origin": "https://roofly-beta.vercel.app",
+        "Access-Control-Allow-Credentials": "true"
+      }
     }
   ],
   "crons": [
