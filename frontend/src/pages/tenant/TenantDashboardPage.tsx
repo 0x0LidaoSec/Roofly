@@ -121,12 +121,14 @@ export default function TenantDashboardPage() {
   const currency = useCurrencyStore((s) => s.currency)
   const fmt = (n: number) => currencyService.format(n, currency)
 
-  const { data: rawData, isLoading } = useQuery<TenantDashboardData>({
+  const { data: rawData, isLoading, isError } = useQuery<TenantDashboardData>({
     queryKey: ['tenant-dashboard'],
-    queryFn: () => api.get('/tenant/lease').then((r) => r.data),
+    queryFn: () => api.get('/api/tenant/lease').then((r) => r.data),
+    retry: 1,
+    staleTime: 60_000,
   })
 
-  if (isLoading) return <Skeleton />
+  if (isLoading && !isError) return <Skeleton />
 
   const lease = rawData?.lease ?? DEMO_LEASE
   const isDemo = !rawData?.lease

@@ -21,7 +21,7 @@ export default function ReportsPage() {
 
   const { data: stats, isLoading } = useQuery<ReportStats>({
     queryKey: ['owner-report-stats'],
-    queryFn: () => api.get('/dashboard/stats').then((r) => r.data),
+    queryFn: () => api.get('/api/dashboard/stats').then((r) => r.data),
   })
 
   if (isLoading) return (

@@ -16,7 +16,7 @@ export default function TenantLeasePage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['tenant-lease'],
-    queryFn: () => api.get('/tenant/lease').then((r) => r.data),
+    queryFn: () => api.get('/api/tenant/lease').then((r) => r.data),
   })
 
   if (isLoading) return (

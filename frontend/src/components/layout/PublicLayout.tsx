@@ -2,11 +2,19 @@ import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { LanguageSwitcher } from '../shared/LanguageSwitcher'
 import { PwaInstallBanner } from '../shared/PwaInstallBanner'
+import { useAuthStore } from '../../store/authStore'
+import { useAuth } from '../../hooks/useAuth'
 
 export default function PublicLayout() {
   const location = useLocation()
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register'
   const [scrolled, setScrolled] = useState(false)
+  const { user, isAuthenticated } = useAuthStore()
+  const { logout } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const dashboardHref =
+    user?.role === 'ADMIN' ? '/admin' : user?.role === 'OWNER' ? '/dashboard' : '/tenant/dashboard'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -56,20 +64,73 @@ export default function PublicLayout() {
             {/* CTA */}
             <div className="flex items-center gap-4">
               <LanguageSwitcher />
-              <Link
-                to="/login"
-                className={`text-sm font-medium transition-colors ${
-                  scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
-                }`}
-              >
-                Connexion
-              </Link>
-              <Link
-                to="/register"
-                className="bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20"
-              >
-                Commencer
-              </Link>
+              {isAuthenticated && user ? (
+                <div className="relative">
+                  <button
+                    onClick={() => setMenuOpen((o) => !o)}
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-all ${
+                      scrolled
+                        ? 'hover:bg-gray-100 text-[#1E3A5F]'
+                        : 'hover:bg-white/10 text-white'
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#1E3A5F] to-[#F97316] flex items-center justify-center text-white text-xs font-bold">
+                      {(user.firstName?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                    </div>
+                    <span className="hidden sm:block text-sm font-medium max-w-[120px] truncate">
+                      {user.firstName || user.email}
+                    </span>
+                    <svg className={`w-4 h-4 transition-transform ${menuOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                  </button>
+                  {menuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+                      <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2">
+                        <div className="px-4 py-3 border-b border-gray-100">
+                          <p className="text-xs text-gray-500">Connecté en tant que</p>
+                          <p className="text-sm font-semibold text-[#1E3A5F] truncate">{user.email}</p>
+                          <p className="text-xs text-[#F97316] font-medium mt-0.5">{user.role}</p>
+                        </div>
+                        <Link
+                          to={dashboardHref}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                          Mon tableau de bord
+                        </Link>
+                        <button
+                          onClick={() => {
+                            setMenuOpen(false)
+                            void logout()
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                          Déconnexion
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className={`text-sm font-medium transition-colors ${
+                      scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
+                    }`}
+                  >
+                    Connexion
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20"
+                  >
+                    Commencer
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </header>

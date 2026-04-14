@@ -18,7 +18,7 @@ export default function TenantPaymentsPage() {
 
   const { data: payments = [], isLoading } = useQuery<Payment[]>({
     queryKey: ['tenant-payments'],
-    queryFn: () => api.get('/tenant/payments').then((r) => r.data),
+    queryFn: () => api.get('/api/tenant/payments').then((r) => r.data),
   })
 
   const paid = payments.filter((p) => p.status === 'PAID').reduce((s, p) => s + p.amount, 0)

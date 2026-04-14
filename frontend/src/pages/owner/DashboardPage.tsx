@@ -167,28 +167,37 @@ export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
   const currency = useCurrencyStore((s) => s.currency)
 
-  const { data: rawData, isLoading } = useQuery<DashboardStats>({
+  const { data: rawData, isLoading, isError } = useQuery<DashboardStats>({
     queryKey: ['dashboard'],
-    queryFn: () => api.get('/dashboard').then((r) => r.data),
+    queryFn: () => api.get('/api/dashboard').then((r) => r.data),
     staleTime: 2 * 60 * 1000,
+    retry: 1,
   })
 
   const fmt = (n: number) => currencyService.format(n, currency)
 
-  if (isLoading) return <SkeletonDashboard />
-  if (!rawData) return null
+  if (isLoading && !isError) return <SkeletonDashboard />
 
-  // Remplir avec données de démo si vide — le dashboard reste visuellement riche
-  const data: DashboardStats = {
-    ...rawData,
-    revenueChart: rawData.revenueChart.length > 0 ? rawData.revenueChart : DEMO_CHART,
-    recentPayments: rawData.recentPayments.length > 0 ? rawData.recentPayments : DEMO_PAYMENTS,
-    properties: rawData.properties.total > 0 ? rawData.properties : { total: 8, rented: 6, occupancyRate: 75 },
-    tenants: rawData.tenants.total > 0 ? rawData.tenants : { total: 6 },
-    revenue: rawData.revenue.current > 0 ? rawData.revenue : { current: 720000, previous: 580000, growth: 24 },
-    payments: rawData.payments.pending > 0 || rawData.payments.late > 0 ? rawData.payments : { pending: 2, late: 1 },
+  // Remplir avec données de démo si vide ou si l'API est down — le dashboard reste visuellement riche
+  const FALLBACK: DashboardStats = {
+    properties: { total: 8, rented: 6, occupancyRate: 75 },
+    tenants: { total: 6 },
+    revenue: { current: 720000, previous: 580000, growth: 24 },
+    payments: { pending: 2, late: 1 },
+    recentPayments: DEMO_PAYMENTS,
+    revenueChart: DEMO_CHART,
   }
-  const isDemo = rawData.revenueChart.length === 0
+  const src = rawData ?? FALLBACK
+  const data: DashboardStats = {
+    ...src,
+    revenueChart: src.revenueChart?.length > 0 ? src.revenueChart : DEMO_CHART,
+    recentPayments: src.recentPayments?.length > 0 ? src.recentPayments : DEMO_PAYMENTS,
+    properties: src.properties?.total > 0 ? src.properties : FALLBACK.properties,
+    tenants: src.tenants?.total > 0 ? src.tenants : FALLBACK.tenants,
+    revenue: src.revenue?.current > 0 ? src.revenue : FALLBACK.revenue,
+    payments: src.payments?.pending > 0 || src.payments?.late > 0 ? src.payments : FALLBACK.payments,
+  }
+  const isDemo = !rawData || rawData.revenueChart.length === 0
 
   const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
   const today = new Date()

@@ -1,8 +1,13 @@
 import axios from 'axios'
 import { useAuthStore } from '../store/authStore'
 
+// Normalise la baseURL : on retire un éventuel suffixe /api pour que
+// tous les services puissent appeler /api/... sans doubler le préfixe
+const rawBase = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3001'
+const baseURL = rawBase.replace(/\/api\/?$/, '').replace(/\/$/, '')
+
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL as string) || 'http://localhost:3001',
+  baseURL,
   headers: { 'Content-Type': 'application/json' },
 })
 
