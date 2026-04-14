@@ -6,11 +6,12 @@ import { globalRateLimiter } from './middlewares/rateLimiter.middleware'
 
 const app = express()
 
+// CORS en premier — avant helmet pour que les headers preflight passent
+app.use(corsMiddleware)
+app.options('*', corsMiddleware)
+
 // Sécurité HTTP
 app.use(helmet())
-
-// CORS strict
-app.use(corsMiddleware)
 
 // Parsing JSON
 app.use(express.json({ limit: '10mb' }))
