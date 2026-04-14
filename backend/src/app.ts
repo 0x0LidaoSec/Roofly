@@ -1,17 +1,35 @@
 import express from 'express'
 import helmet from 'helmet'
 import * as Sentry from '@sentry/node'
-import { corsMiddleware } from './middlewares/cors.middleware'
 import { globalRateLimiter } from './middlewares/rateLimiter.middleware'
 
 const app = express()
 
-// CORS en premier — avant helmet pour que les headers preflight passent
-app.use(corsMiddleware)
-app.options('*', corsMiddleware)
+// ── CORS brut — ABSOLUMENT EN PREMIER, avant tout autre middleware ──
+app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const origin = req.headers.origin
+  // Reflète l'origine exacte du client (requis avec credentials)
+  if (origin) res.setHeader('Access-Control-Allow-Origin', origin)
+  res.setHeader('Vary', 'Origin')
+  res.setHeader('Access-Control-Allow-Credentials', 'true')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,PATCH,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+  res.setHeader('Access-Control-Max-Age', '86400')
 
-// Sécurité HTTP
-app.use(helmet())
+  // Répond immédiatement aux preflight OPTIONS avec 204
+  if (req.method === 'OPTIONS') {
+    res.status(204).end()
+    return
+  }
+  next()
+})
+
+// Sécurité HTTP — crossOriginResourcePolicy en cross-origin pour autoriser les appels API
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginOpenerPolicy: false,
+  crossOriginEmbedderPolicy: false,
+}))
 
 // Parsing JSON
 app.use(express.json({ limit: '10mb' }))
