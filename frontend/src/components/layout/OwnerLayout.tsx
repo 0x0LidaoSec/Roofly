@@ -162,7 +162,7 @@ export default function OwnerLayout() {
             {sidebarOpen ? (
               <>
                 <ChevronLeft style={{ width: 16, height: 16 }} />
-                <span className="text-xs">Réduire</span>
+                <span className="text-xs">{t('common.collapse')}</span>
               </>
             ) : (
               <ChevronRight style={{ width: 16, height: 16 }} />

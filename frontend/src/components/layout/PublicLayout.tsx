@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../shared/LanguageSwitcher'
 import { PwaInstallBanner } from '../shared/PwaInstallBanner'
 import { useAuthStore } from '../../store/authStore'
 import { useAuth } from '../../hooks/useAuth'
 
 export default function PublicLayout() {
+  const { t } = useTranslation()
   const location = useLocation()
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register'
   const [scrolled, setScrolled] = useState(false)
@@ -46,8 +48,8 @@ export default function PublicLayout() {
             {/* Nav */}
             <nav className="hidden md:flex items-center gap-8">
               {[
-                { to: '/marketplace', label: 'Propriétés' },
-                { to: '/pricing', label: 'Tarifs' },
+                { to: '/marketplace', label: t('nav.properties') },
+                { to: '/pricing', label: t('nav.pricing') },
               ].map((item) => (
                 <Link
                   key={item.to}
@@ -87,7 +89,7 @@ export default function PublicLayout() {
                       <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
                       <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2">
                         <div className="px-4 py-3 border-b border-gray-100">
-                          <p className="text-xs text-gray-500">Connecté en tant que</p>
+                          <p className="text-xs text-gray-500">{t('common.loggedInAs')}</p>
                           <p className="text-sm font-semibold text-[#1E3A5F] truncate">{user.email}</p>
                           <p className="text-xs text-[#F97316] font-medium mt-0.5">{user.role}</p>
                         </div>
@@ -97,7 +99,7 @@ export default function PublicLayout() {
                           className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
-                          Mon tableau de bord
+                          {t('common.myDashboard')}
                         </Link>
                         <button
                           onClick={() => {
@@ -107,7 +109,7 @@ export default function PublicLayout() {
                           className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors border-t border-gray-100"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                          Déconnexion
+                          {t('auth.logout')}
                         </button>
                       </div>
                     </>
@@ -121,13 +123,13 @@ export default function PublicLayout() {
                       scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
                     }`}
                   >
-                    Connexion
+                    {t('auth.login')}
                   </Link>
                   <Link
                     to="/register"
                     className="bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20"
                   >
-                    Commencer
+                    {t('common.getStarted')}
                   </Link>
                 </>
               )}
@@ -152,7 +154,7 @@ export default function PublicLayout() {
                   <span className="font-display text-2xl font-semibold text-white">Roofly</span>
                 </div>
                 <p className="text-sm leading-relaxed max-w-xs">
-                  La plateforme de référence pour la gestion immobilière en Afrique subsaharienne.
+                  {t('public.footerTagline')}
                 </p>
                 <div className="flex gap-3 mt-5">
                   {['🇸🇳', '🇨🇮', '🇨🇲', '🇧🇯', '🇳🇬', '🇬🇭'].map((f, i) => (
@@ -161,25 +163,25 @@ export default function PublicLayout() {
                 </div>
               </div>
               <div>
-                <p className="text-white font-medium text-sm mb-4 tracking-wide uppercase text-xs">Plateforme</p>
+                <p className="text-white font-medium text-sm mb-4 tracking-wide uppercase text-xs">{t('nav.platform')}</p>
                 <div className="space-y-2.5">
-                  {[['Marketplace', '/marketplace'], ['Tarifs', '/pricing'], ['Connexion', '/login'], ['S\'inscrire', '/register']].map(([l, h]) => (
+                  {[[t('nav.marketplace'), '/marketplace'], [t('nav.pricing'), '/pricing'], [t('auth.login'), '/login'], [t('auth.signup'), '/register']].map(([l, h]) => (
                     <Link key={h} to={h} className="block text-sm hover:text-white transition-colors">{l}</Link>
                   ))}
                 </div>
               </div>
               <div>
-                <p className="text-white font-medium text-sm mb-4 tracking-wide uppercase text-xs">Légal</p>
+                <p className="text-white font-medium text-sm mb-4 tracking-wide uppercase text-xs">{t('nav.legal')}</p>
                 <div className="space-y-2.5">
-                  {[['Signalement', '/report'], ['Mentions légales', '/'], ['Confidentialité', '/']].map(([l, h]) => (
+                  {[[t('nav.report'), '/report'], [t('nav.terms'), '/'], [t('nav.privacy'), '/']].map(([l, h]) => (
                     <Link key={l} to={h} className="block text-sm hover:text-white transition-colors">{l}</Link>
                   ))}
                 </div>
               </div>
             </div>
             <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-              <p>© 2024 Roofly. Tous droits réservés.</p>
-              <p className="flex items-center gap-2">Paiements sécurisés · CinetPay · Flutterwave · FedaPay</p>
+              <p>{t('public.allRightsReserved')}</p>
+              <p className="flex items-center gap-2">{t('public.securePayments')}</p>
             </div>
           </div>
         </footer>

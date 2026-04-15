@@ -1,80 +1,39 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Check, Zap, ArrowRight, Shield, Globe2, Users } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { SEO } from '../../components/shared/SEO'
 import { useReveal } from '../../hooks/useReveal'
 
 const PLANS = [
-  {
-    name: 'Free',
-    key: 'FREE',
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    tagline: 'Pour démarrer',
-    features: ['2 biens max', 'Gestion locataires de base', 'Suivi des paiements', 'Portail locataire public'],
-    cta: 'Commencer gratuitement',
-    ctaLink: '/register',
-    accent: '#6B7280',
-  },
-  {
-    name: 'Starter',
-    key: 'STARTER',
-    monthlyPrice: 9900,
-    yearlyPrice: 99000,
-    tagline: 'Pour les propriétaires actifs',
-    features: ['10 biens max', 'Rappels de paiement automatiques', 'Export PDF des reçus', 'Support email prioritaire', 'Statistiques de base'],
-    cta: 'Choisir Starter',
-    ctaLink: '/register',
-    accent: '#1E3A5F',
-  },
-  {
-    name: 'Pro',
-    key: 'PRO',
-    monthlyPrice: 24900,
-    yearlyPrice: 249000,
-    tagline: 'Pour les propriétaires exigeants',
-    badge: 'Le plus populaire',
-    features: ['30 biens max', 'Marketplace inclus', 'Messagerie intégrée', 'Rapports avancés & exports', 'Support prioritaire 24h', 'API basique'],
-    cta: 'Choisir Pro',
-    ctaLink: '/register',
-    accent: '#D4AF37',
-    featured: true,
-  },
-  {
-    name: 'Business',
-    key: 'BUSINESS',
-    monthlyPrice: 59900,
-    yearlyPrice: 599000,
-    tagline: 'Pour les agences immobilières',
-    badge: 'Agences',
-    features: ['Biens illimités', 'Multi-agences & équipes', 'Accès API complet', 'Onboarding personnalisé', 'SLA garanti 99.9%', 'Manager dédié'],
-    cta: 'Contacter nos experts',
-    ctaLink: '/register',
-    accent: '#F97316',
-  },
+  { name: 'Free', key: 'FREE' as const, monthlyPrice: 0, yearlyPrice: 0, accent: '#6B7280' },
+  { name: 'Starter', key: 'STARTER' as const, monthlyPrice: 9900, yearlyPrice: 99000, accent: '#1E3A5F' },
+  { name: 'Pro', key: 'PRO' as const, monthlyPrice: 24900, yearlyPrice: 249000, accent: '#D4AF37', featured: true, badgeKey: 'pricing.mostPopular' },
+  { name: 'Business', key: 'BUSINESS' as const, monthlyPrice: 59900, yearlyPrice: 599000, accent: '#F97316', badgeKey: 'pricing.agencyBadge' },
 ]
 
-function formatPrice(xof: number, yearly: boolean) {
-  if (xof === 0) return { main: 'Gratuit', sub: '' }
-  const amount = yearly ? Math.round(xof / 12) : xof
-  const euros = Math.round(amount / 100)
-  return {
-    main: `${new Intl.NumberFormat('fr-FR').format(euros)} €`,
-    sub: yearly ? '/ mois, facturé annuellement' : '/ mois',
-  }
-}
-
 export default function PricingPage() {
+  const { t, i18n } = useTranslation()
   const [yearly, setYearly] = useState(false)
   const user = useAuthStore((s) => s.user)
   const revealRef = useReveal()
 
+  const formatPrice = (xof: number, yearly: boolean) => {
+    if (xof === 0) return { main: t('pricing.free'), sub: '' }
+    const amount = yearly ? Math.round(xof / 12) : xof
+    const euros = Math.round(amount / 100)
+    return {
+      main: `${new Intl.NumberFormat(i18n.language === 'en' ? 'en-US' : 'fr-FR').format(euros)} €`,
+      sub: yearly ? t('pricing.perMonthBilledYearly') : t('pricing.perMonth'),
+    }
+  }
+
   return (
     <div ref={revealRef} className="min-h-screen bg-white">
       <SEO
-        title="Tarifs"
-        description="Des formules adaptées à chaque étape de votre développement immobilier en Afrique. Gratuit, Starter, Pro et Business."
+        title={t('pricing.title')}
+        description={t('pricing.metaDescription')}
         canonical="/pricing"
       />
 
@@ -89,16 +48,16 @@ export default function PricingPage() {
           <div className="fade-up flex items-center justify-center gap-3 mb-7">
             <div className="h-px w-8 bg-[#D4AF37]/60" />
             <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-              Tarification transparente
+              {t('pricing.kicker')}
             </p>
             <div className="h-px w-8 bg-[#D4AF37]/60" />
           </div>
           <h1 id="pricing-title" className="fade-up fade-up-1 font-display text-5xl md:text-7xl text-white font-light leading-[1.05] mb-7">
-            Investissez dans<br />
-            <em className="italic badge-gold">votre croissance</em>
+            {t('pricing.heroA')}<br />
+            <em className="italic badge-gold">{t('pricing.heroB')}</em>
           </h1>
           <p className="fade-up fade-up-2 text-white/50 text-lg max-w-xl mx-auto mb-12 leading-relaxed">
-            Des formules adaptées à chaque étape de votre développement immobilier en Afrique.
+            {t('pricing.heroSubtitle')}
           </p>
 
           {/* Toggle */}
@@ -108,14 +67,14 @@ export default function PricingPage() {
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all ${!yearly ? 'bg-white text-[#1E3A5F] shadow-sm' : 'text-white/60 hover:text-white'}`}
               aria-pressed={!yearly}
             >
-              Mensuel
+              {t('pricing.monthly')}
             </button>
             <button
               onClick={() => setYearly(true)}
               className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${yearly ? 'bg-white text-[#1E3A5F] shadow-sm' : 'text-white/60 hover:text-white'}`}
               aria-pressed={yearly}
             >
-              Annuel
+              {t('pricing.annual')}
               <span className="bg-[#D4AF37] text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">-17%</span>
             </button>
           </div>
@@ -123,10 +82,13 @@ export default function PricingPage() {
       </section>
 
       {/* ── PLANS ── */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 -mt-10 pb-28" aria-label="Plans tarifaires">
+      <section className="max-w-7xl mx-auto px-6 md:px-10 -mt-10 pb-28" aria-label={t('pricing.title')}>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 reveal-stagger">
           {PLANS.map((plan) => {
             const price = formatPrice(yearly ? plan.yearlyPrice : plan.monthlyPrice, yearly)
+            const features = t(`pricing.features.${plan.key}`, { returnObjects: true }) as string[]
+            const tagline = t(`pricing.taglines.${plan.key}`)
+            const cta = t(`pricing.ctas.${plan.key}`)
             return (
               <div
                 key={plan.key}
@@ -136,9 +98,9 @@ export default function PricingPage() {
                     : 'border-gray-200 shadow-sm hover:shadow-lg hover:-translate-y-1'
                 }`}
               >
-                {plan.badge && (
+                {plan.badgeKey && (
                   <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[11px] font-bold tracking-wide text-white shadow-lg ${plan.featured ? 'bg-[#D4AF37] shadow-[#D4AF37]/30' : 'bg-[#F97316] shadow-[#F97316]/30'}`}>
-                    {plan.badge}
+                    {t(plan.badgeKey)}
                   </div>
                 )}
 
@@ -149,7 +111,7 @@ export default function PricingPage() {
                       {plan.featured && <Zap className="w-4 h-4 text-[#D4AF37]" />}
                       <h3 className="font-semibold text-gray-900">{plan.name}</h3>
                     </div>
-                    <p className="text-xs text-gray-400 mb-5">{plan.tagline}</p>
+                    <p className="text-xs text-gray-400 mb-5">{tagline}</p>
 
                     {/* Price */}
                     <div>
@@ -163,7 +125,7 @@ export default function PricingPage() {
 
                   {/* Features */}
                   <ul className="space-y-3 flex-1 mb-7" role="list">
-                    {plan.features.map((f) => (
+                    {features.map((f) => (
                       <li key={f} className="flex items-start gap-3 text-sm text-gray-600">
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
                           style={{ backgroundColor: `${plan.accent}15`, color: plan.accent }}>
@@ -176,7 +138,7 @@ export default function PricingPage() {
 
                   {/* CTA */}
                   <Link
-                    to={user ? '/settings/billing' : plan.ctaLink}
+                    to={user ? '/settings/billing' : '/register'}
                     className={`btn-magnetic block text-center py-3.5 rounded-xl font-semibold text-sm transition-all ${
                       plan.featured
                         ? 'bg-[#D4AF37] text-white hover:bg-[#C09F27] shadow-lg shadow-[#D4AF37]/20'
@@ -185,7 +147,7 @@ export default function PricingPage() {
                         : 'bg-[#1E3A5F] text-white hover:bg-[#162d4a] shadow-lg shadow-[#1E3A5F]/10'
                     }`}
                   >
-                    {user ? "Gérer l'abonnement" : plan.cta}
+                    {user ? t('pricing.manageSubscription') : cta}
                   </Link>
                 </div>
               </div>
@@ -195,14 +157,14 @@ export default function PricingPage() {
 
         {/* Trust strip */}
         <div className="mt-20 text-center reveal">
-          <p className="text-xs tracking-[0.25em] text-gray-400 uppercase mb-5">Paiements 100% sécurisés via</p>
+          <p className="text-xs tracking-[0.25em] text-gray-400 uppercase mb-5">{t('pricing.securePaymentsVia')}</p>
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm font-medium text-gray-400">
             {['CinetPay', 'Flutterwave', 'FedaPay', 'KKiaPay', 'Hub2'].map((gw) => (
               <span key={gw} className="hover:text-[#1E3A5F] transition-colors cursor-default">{gw}</span>
             ))}
           </div>
           <div className="section-line max-w-xs mx-auto mt-8 mb-4" />
-          <p className="text-gray-300 text-xs">Annulez à tout moment · Sans engagement · Sans frais cachés</p>
+          <p className="text-gray-300 text-xs">{t('pricing.noCommitment')}</p>
         </div>
       </section>
 
@@ -211,35 +173,35 @@ export default function PricingPage() {
         <div className="max-w-3xl mx-auto text-center reveal">
           <div className="flex items-center justify-center gap-3 mb-5">
             <div className="h-px w-8 bg-[#D4AF37]" />
-            <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">Sur mesure</p>
+            <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">{t('pricing.enterpriseKicker')}</p>
             <div className="h-px w-8 bg-[#D4AF37]" />
           </div>
           <h2 id="enterprise-title" className="font-display text-3xl md:text-5xl text-[#1E3A5F] font-light mb-5">
-            Un projet immobilier d'envergure ?
+            {t('pricing.enterpriseTitle')}
           </h2>
           <p className="text-gray-500 text-sm mb-10 max-w-md mx-auto leading-relaxed">
-            Nos experts vous accompagnent avec une solution personnalisée, intégration API incluse.
+            {t('pricing.enterpriseSubtitle')}
           </p>
           <Link
             to="/register"
             className="btn-magnetic inline-flex items-center gap-2.5 bg-[#1E3A5F] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#162d4a] shadow-xl shadow-[#1E3A5F]/15 text-sm"
           >
-            Parler à un expert <ArrowRight className="w-4 h-4" />
+            {t('pricing.talkToExpert')} <ArrowRight className="w-4 h-4" />
           </Link>
 
           {/* Trust badges */}
           <div className="mt-14 flex flex-wrap items-center justify-center gap-10 text-gray-400 text-xs">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              <span>Données chiffrées SSL</span>
+              <span>{t('pricing.sslEncrypted')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Globe2 className="w-4 h-4" />
-              <span>15 pays couverts</span>
+              <span>{t('pricing.countriesCovered')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4" />
-              <span>Support 24/7</span>
+              <span>{t('pricing.support247')}</span>
             </div>
           </div>
         </div>

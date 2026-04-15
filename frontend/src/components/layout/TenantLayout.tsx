@@ -52,7 +52,7 @@ export default function TenantLayout() {
         {sidebarOpen && (
           <div className="px-4 py-3 border-b border-white/20">
             <p className="text-white font-semibold text-sm">{user?.firstName} {user?.lastName}</p>
-            <p className="text-white/70 text-xs mt-0.5">Espace locataire</p>
+            <p className="text-white/70 text-xs mt-0.5">{t('auth.tenantSpace')}</p>
           </div>
         )}
 
@@ -119,7 +119,7 @@ export default function TenantLayout() {
             className={cn('hidden md:flex items-center rounded-lg w-full transition-all duration-150 text-sm text-white/40 hover:bg-white/15 hover:text-white mt-2',
               sidebarOpen ? 'gap-3 px-3 py-2' : 'justify-center py-2')}
           >
-            {sidebarOpen ? <><ChevronLeft style={{ width: 16, height: 16 }} /><span className="text-xs">Réduire</span></> : <ChevronRight style={{ width: 16, height: 16 }} />}
+            {sidebarOpen ? <><ChevronLeft style={{ width: 16, height: 16 }} /><span className="text-xs">{t('common.collapse')}</span></> : <ChevronRight style={{ width: 16, height: 16 }} />}
           </button>
         </div>
       </aside>
@@ -143,7 +143,7 @@ export default function TenantLayout() {
               </div>
               <div className="hidden md:block text-left">
                 <p className="text-sm font-semibold text-gray-800 leading-none">{user?.firstName}</p>
-                <p className="text-xs text-gray-400 mt-0.5 leading-none">Locataire</p>
+                <p className="text-xs text-gray-400 mt-0.5 leading-none">{t('auth.tenantProfile')}</p>
               </div>
             </button>
           </div>

@@ -3,23 +3,18 @@ import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { SEO } from '../../components/shared/SEO'
 
-const loginSchema = z.object({
-  email: z.string().email('Email invalide'),
-  password: z.string().min(1, 'Mot de passe requis'),
-})
-type LoginForm = z.infer<typeof loginSchema>
-
-const TESTIMONIAL = {
-  text: "Roofly a transformé la gestion de mes 12 villas à Abidjan. Un outil d'une élégance rare.",
-  author: "Kofi Mensah",
-  role: "Propriétaire, Côte d'Ivoire",
-}
-
 export default function LoginPage() {
+  const { t } = useTranslation()
+  const loginSchema = z.object({
+    email: z.string().email(t('auth.invalidEmail')),
+    password: z.string().min(1, t('auth.passwordRequired')),
+  })
+  type LoginForm = z.infer<typeof loginSchema>
   const { login } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -33,13 +28,13 @@ export default function LoginPage() {
       setError(null)
       await login(data.email, data.password)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur de connexion')
+      setError(err instanceof Error ? err.message : t('auth.loginError'))
     }
   }
 
   return (
     <div className="min-h-screen flex">
-      <SEO title="Connexion" description="Connectez-vous à votre espace Roofly." canonical="/login" noIndex />
+      <SEO title={t('auth.login')} description={t('auth.loginSubtitle')} canonical="/login" noIndex />
 
       {/* ── LEFT — Brand panel ── */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden grain-overlay">
@@ -66,28 +61,28 @@ export default function LoginPage() {
             <div className="flex items-center gap-3 mb-6">
               <div className="h-px w-8 bg-[#D4AF37]" />
               <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-                Immobilier de prestige
+                {t('auth.heroKicker')}
               </p>
             </div>
             <h1 className="font-display text-5xl xl:text-6xl text-white font-light leading-[1.08] mb-8">
-              Votre patrimoine,<br />
-              <em className="italic badge-gold">magnifié.</em>
+              {t('auth.heroTitleA')}<br />
+              <em className="italic badge-gold">{t('auth.heroTitleB')}</em>
             </h1>
             <div className="h-px bg-white/15 mb-8 w-20" />
 
             {/* Testimonial */}
             <blockquote className="border-l-2 border-[#D4AF37] pl-5">
-              <p className="text-white/70 text-sm leading-relaxed italic mb-3">"{TESTIMONIAL.text}"</p>
+              <p className="text-white/70 text-sm leading-relaxed italic mb-3">"{t('auth.testimonial')}"</p>
               <footer>
-                <p className="text-white font-medium text-sm">{TESTIMONIAL.author}</p>
-                <p className="text-white/40 text-xs mt-0.5">{TESTIMONIAL.role}</p>
+                <p className="text-white font-medium text-sm">{t('auth.testimonialAuthor')}</p>
+                <p className="text-white/40 text-xs mt-0.5">{t('auth.testimonialRole')}</p>
               </footer>
             </blockquote>
           </div>
 
           {/* Bottom stats */}
           <div className="flex gap-10">
-            {[['2 400+', 'Propriétés'], ['15', 'Pays'], ['98%', 'Satisfaction']].map(([v, l]) => (
+            {[['2 400+', t('auth.statProperties')], ['15', t('auth.statCountries')], ['98%', t('auth.statSatisfaction')]].map(([v, l]) => (
               <div key={l}>
                 <p className="font-display text-3xl text-white font-light">{v}</p>
                 <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase mt-1">{l}</p>
@@ -110,9 +105,9 @@ export default function LoginPage() {
 
           <div className="mb-10">
             <h2 className="font-display text-4xl text-[#1E3A5F] font-light leading-tight">
-              Bon retour
+              {t('auth.loginHeading')}
             </h2>
-            <p className="text-gray-500 text-sm mt-2">Connectez-vous à votre espace</p>
+            <p className="text-gray-500 text-sm mt-2">{t('auth.loginSubtitle')}</p>
           </div>
 
           {error && (
@@ -125,14 +120,14 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             <div>
               <label htmlFor="email" className="block text-xs font-semibold text-gray-500 tracking-wider uppercase mb-2">
-                Email
+                {t('auth.email')}
               </label>
               <input
                 {...register('email')}
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="vous@exemple.com"
+                placeholder={t('auth.emailPlaceholder')}
                 className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 focus:border-[#1E3A5F] transition-all placeholder-gray-300"
               />
               {errors.email && <p className="text-red-500 text-xs mt-2" role="alert">{errors.email.message}</p>}
@@ -141,10 +136,10 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label htmlFor="password" className="text-xs font-semibold text-gray-500 tracking-wider uppercase">
-                  Mot de passe
+                  {t('auth.password')}
                 </label>
                 <Link to="/forgot-password" className="text-xs text-[#1E3A5F] hover:text-[#D4AF37] transition-colors underline-gold">
-                  Oublié ?
+                  {t('auth.forgotShort')}
                 </Link>
               </div>
               <div className="relative">
@@ -160,7 +155,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
-                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  aria-label={showPassword ? t('auth.passwordHidden') : t('auth.passwordVisible')}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -176,16 +171,16 @@ export default function LoginPage() {
               {isSubmitting ? (
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                <>Se connecter <ArrowRight className="w-4 h-4" /></>
+                <>{t('auth.signIn')} <ArrowRight className="w-4 h-4" /></>
               )}
             </button>
           </form>
 
           <div className="mt-8 pt-8 border-t border-gray-200 text-center">
             <p className="text-sm text-gray-500">
-              Pas encore de compte ?{' '}
+              {t('auth.noAccount')}{' '}
               <Link to="/register" className="font-semibold text-[#1E3A5F] hover:text-[#D4AF37] transition-colors">
-                S'inscrire gratuitement
+                {t('auth.signupFree')}
               </Link>
             </p>
           </div>
