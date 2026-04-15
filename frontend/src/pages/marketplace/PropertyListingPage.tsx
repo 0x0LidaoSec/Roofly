@@ -41,7 +41,10 @@ export default function PropertyListingPage() {
       await messagingService.sendMessage(conv.id, message || `Bonjour, je suis intéressé(e) par "${property!.name}". Pouvez-vous me contacter ?`)
       return conv
     },
-    onSuccess: () => setContacted(true),
+    onSuccess: (conv) => {
+      setContacted(true)
+      if (conv?.id) setTimeout(() => navigate(`/messages?conv=${conv.id}`), 900)
+    },
   })
 
   if (isLoading) return (

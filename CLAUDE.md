@@ -40,6 +40,19 @@ npx prisma db push    # Push schema to Supabase
 npx prisma studio     # Open database GUI (localhost:5555)
 ```
 
+## Testing & CI
+
+- **Frontend tests**: Vitest + jsdom. Config `frontend/vitest.config.ts`, setup `frontend/src/test/setup.ts`.
+  Tests colocated à côté du code (`*.test.ts[x]`). Exemple : `frontend/src/pages/messaging/messaging.helpers.test.ts` couvre les helpers `formatDateDivider`, `formatRelative`, `groupMessages` exportés depuis `MessagingPage.tsx`.
+- **Backend tests**: Jest + ts-jest. Config `backend/jest.config.ts`, tests dans `backend/tests/*.test.ts`.
+- **CI/CD**: `.github/workflows/ci.yml` — sur push/PR vers `main`/`dev`, job `frontend` (install → lint → vitest → build) et job `backend` (install → prisma generate → tsc --noEmit → jest).
+
+## Messaging architecture
+
+- `frontend/src/pages/messaging/MessagingPage.tsx` : UI unique avec liste de conversations + fil de discussion, regroupement par auteur, diviseurs de date, socket events (`conversation:join/leave`, `message:new`, `user:typing`), deep-link via `?conv=<id>`.
+- `frontend/src/services/messaging.service.ts` : `getOrCreateConversation(receiverId)` permet depuis `PropertyListingPage` de contacter le propriétaire puis de rediriger vers `/messages?conv=<id>`.
+- Backend : `backend/src/routes/messaging.routes.ts` + `backend/src/controllers/messaging.controller.ts` + `backend/src/socket/` pour les handlers Socket.IO.
+
 ## Architecture
 
 ### Tech Stack
@@ -84,7 +97,7 @@ frontend/src/
 ├── main.tsx              ← Sentry init first
 ├── App.tsx               ← Sentry.ErrorBoundary wrapper
 ├── pages/                ← auth/, owner/, tenant/, admin/, marketplace/, messaging/
-├── components/           ← UI primitives, layout, dashboard, shared
+├── components/           ← UI primitives, layout, dashboard, shared, admin/ (ManagePlanModal)
 ├── hooks/                ← useAuth, useSocket, usePlan, usePwa, etc.
 ├── store/                ← Zustand: auth, ui, currency, notifications
 ├── services/             ← Axios API clients per feature
