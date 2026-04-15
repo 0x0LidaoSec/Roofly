@@ -1,8 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Eye, Users } from 'lucide-react'
+import { Search, Eye, Users, Crown } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
+import { ManagePlanModal } from '../../components/admin/ManagePlanModal'
+
+interface AdminUser {
+  id: string
+  firstName: string
+  lastName: string
+  email: string
+  role: string
+  plan: string
+  isActive: boolean
+  trialPlan?: string | null
+  trialEndsAt?: string | null
+}
 
 const PLAN_CFG: Record<string, { cls: string }> = {
   FREE: { cls: 'bg-gray-100 text-gray-600 border-gray-200' },
@@ -19,6 +32,7 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
   const [plan, setPlan] = useState('')
+  const [planUser, setPlanUser] = useState<AdminUser | null>(null)
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-users', { search, role, plan }],
@@ -82,7 +96,7 @@ export default function AdminUsersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {users.map((u: { id: string; firstName: string; lastName: string; email: string; role: string; plan: string; isActive: boolean }) => {
+              {users.map((u: AdminUser) => {
                 const planCfg = PLAN_CFG[u.plan]
                 return (
                   <tr key={u.id} className="hover:bg-gray-50/50 transition-colors">
@@ -99,7 +113,17 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-5 py-3.5 hidden md:table-cell text-gray-600 text-xs">{ROLE_LABELS[u.role] ?? u.role}</td>
                     <td className="px-5 py-3.5 hidden md:table-cell">
-                      <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${planCfg?.cls ?? 'bg-gray-100'}`}>{u.plan}</span>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${planCfg?.cls ?? 'bg-gray-100'}`}>{u.plan}</span>
+                        {u.trialPlan && u.trialEndsAt && (
+                          <span
+                            className="text-[9px] px-2 py-0.5 rounded-full bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/20 font-semibold"
+                            title={`Essai ${u.trialPlan} — expire ${new Date(u.trialEndsAt).toLocaleDateString('fr-FR')}`}
+                          >
+                            Essai {u.trialPlan}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100'}`}>
@@ -108,7 +132,15 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link to={`/admin/users/${u.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors">
+                        <button
+                          onClick={() => setPlanUser(u)}
+                          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-semibold transition-all bg-gradient-to-r from-[#1E3A5F] to-[#2a5080] text-white hover:shadow-md hover:shadow-[#1E3A5F]/20"
+                          title="Gérer le plan"
+                        >
+                          <Crown className="w-3 h-3" />
+                          Plan
+                        </button>
+                        <Link to={`/admin/users/${u.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors" title="Détails">
                           <Eye className="w-4 h-4" />
                         </Link>
                         <button onClick={() => toggleMutation.mutate(u.id)} className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border border-gray-200 text-gray-500 hover:bg-gray-50">
@@ -122,6 +154,10 @@ export default function AdminUsersPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {planUser && (
+        <ManagePlanModal user={planUser} onClose={() => setPlanUser(null)} />
       )}
     </div>
   )
