@@ -10,8 +10,8 @@ export const updateUserPlanSchema = z.object({
 })
 
 export const activateTrialSchema = z.object({
-  trialPlan: z.enum(['STARTER', 'PRO']),
-  trialDays: z.number().int().min(1).max(90),
+  trialPlan: z.enum(['STARTER', 'PRO', 'BUSINESS']),
+  trialDays: z.number().int().min(1).max(365),
   note: z.string().max(500).optional(),
   forceOverride: z.boolean().default(false),
 })
