@@ -199,7 +199,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           HERO — Cinematic full-screen immersive
       ══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[640px] md:min-h-[700px] md:h-screen flex items-center overflow-hidden grain-overlay pt-24 md:pt-0 pb-16 md:pb-0" aria-label="Hero">
+      <section className="relative min-h-[680px] md:min-h-[700px] md:h-screen flex items-center overflow-hidden grain-overlay pt-32 md:pt-0 pb-16 md:pb-0" aria-label="Hero">
         <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1600&auto=format&fit=crop&q=85"
@@ -209,11 +209,11 @@ export default function MarketplacePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#0D1B2E]/70 via-[#0D1B2E]/40 to-[#0D1B2E]/80" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10 w-full pt-8 md:pt-20">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10 w-full pt-4 md:pt-20">
           <div className="max-w-3xl">
-            <div className="fade-up flex items-center gap-3 mb-6 md:mb-8">
-              <div className="h-px w-8 md:w-10 bg-[#D4AF37]" />
-              <p className="text-[#D4AF37] text-[10px] md:text-[11px] tracking-[0.25em] md:tracking-[0.4em] uppercase font-medium">
+            <div className="fade-up flex items-center gap-2 md:gap-3 mb-5 md:mb-8">
+              <div className="h-px w-6 md:w-10 bg-[#D4AF37] flex-shrink-0" />
+              <p className="text-[#D4AF37] text-[9px] md:text-[11px] tracking-[0.18em] md:tracking-[0.4em] uppercase font-medium leading-tight">
                 {t('landing.kicker')}
               </p>
             </div>

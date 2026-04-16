@@ -119,7 +119,7 @@ export default function PublicLayout() {
                 <>
                   <Link
                     to="/login"
-                    className={`hidden sm:inline text-sm font-medium transition-colors ${
+                    className={`hidden md:inline text-sm font-medium transition-colors ${
                       scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
                     }`}
                   >
@@ -127,10 +127,10 @@ export default function PublicLayout() {
                   </Link>
                   <Link
                     to="/register"
-                    className="bg-[#1E3A5F] text-white text-xs md:text-sm font-semibold px-3 md:px-5 py-2 md:py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20 whitespace-nowrap"
+                    className="bg-[#1E3A5F] text-white text-[11px] md:text-sm font-semibold px-2.5 md:px-5 py-1.5 md:py-2.5 rounded-lg md:rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20 whitespace-nowrap"
                   >
-                    <span className="sm:hidden">{t('auth.signup')}</span>
-                    <span className="hidden sm:inline">{t('common.getStarted')}</span>
+                    <span className="md:hidden">{t('auth.signup')}</span>
+                    <span className="hidden md:inline">{t('common.getStarted')}</span>
                   </Link>
                 </>
               )}
