@@ -34,13 +34,13 @@ export default function PublicLayout() {
               : 'bg-transparent'
           }`}
         >
-          <div className="max-w-7xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 md:px-10 h-16 md:h-20 flex items-center justify-between gap-2">
             {/* Logo */}
-            <Link to="/marketplace" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-lg bg-[#1E3A5F] flex items-center justify-center transition-transform group-hover:scale-105">
-                <span className="text-white font-bold font-display text-lg">R</span>
+            <Link to="/marketplace" className="flex items-center gap-2 md:gap-3 group min-w-0 flex-shrink-0">
+              <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-[#1E3A5F] flex items-center justify-center transition-transform group-hover:scale-105 flex-shrink-0">
+                <span className="text-white font-bold font-display text-base md:text-lg">R</span>
               </div>
-              <span className={`font-display text-2xl font-semibold tracking-tight transition-colors ${scrolled ? 'text-[#1E3A5F]' : 'text-white'}`}>
+              <span className={`font-display text-lg md:text-2xl font-semibold tracking-tight transition-colors ${scrolled ? 'text-[#1E3A5F]' : 'text-white'}`}>
                 Roofly
               </span>
             </Link>
@@ -64,7 +64,7 @@ export default function PublicLayout() {
             </nav>
 
             {/* CTA */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
               <LanguageSwitcher />
               {isAuthenticated && user ? (
                 <div className="relative">
@@ -119,7 +119,7 @@ export default function PublicLayout() {
                 <>
                   <Link
                     to="/login"
-                    className={`text-sm font-medium transition-colors ${
+                    className={`hidden sm:inline text-sm font-medium transition-colors ${
                       scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
                     }`}
                   >
@@ -127,9 +127,10 @@ export default function PublicLayout() {
                   </Link>
                   <Link
                     to="/register"
-                    className="bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20"
+                    className="bg-[#1E3A5F] text-white text-xs md:text-sm font-semibold px-3 md:px-5 py-2 md:py-2.5 rounded-xl hover:bg-[#162d4a] transition-all hover:shadow-lg hover:shadow-[#1E3A5F]/20 whitespace-nowrap"
                   >
-                    {t('common.getStarted')}
+                    <span className="sm:hidden">{t('auth.signup')}</span>
+                    <span className="hidden sm:inline">{t('common.getStarted')}</span>
                   </Link>
                 </>
               )}

@@ -1,4 +1,5 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LayoutDashboard, FileText, Banknote, MessageSquare, Store, Settings, LogOut, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useUIStore } from '../../store/uiStore'
@@ -21,10 +22,17 @@ const SIDEBAR = '#F97316'
 
 export default function TenantLayout() {
   const { t } = useTranslation()
-  const { sidebarOpen, toggleSidebar } = useUIStore()
+  const { sidebarOpen, toggleSidebar, setSidebarOpen } = useUIStore()
   const { user, logout } = useAuth()
   const { unreadMessages } = useNotificationStore()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }, [location.pathname, setSidebarOpen])
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">

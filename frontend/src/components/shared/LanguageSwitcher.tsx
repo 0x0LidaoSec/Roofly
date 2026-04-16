@@ -53,18 +53,17 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label={current === 'fr' ? 'Sélecteur de langue' : 'Language switcher'}
-      className="relative inline-flex items-center h-9 p-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-sm"
+      className="relative inline-flex items-center h-8 md:h-9 p-0.5 md:p-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-sm"
     >
       {/* Indicateur coulissant (pill dorée) */}
       <span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-br from-[#D4AF37] to-[#C09F27] shadow-md shadow-[#D4AF37]/30 transition-transform duration-300 ease-out"
+        className="absolute top-0.5 bottom-0.5 md:top-1 md:bottom-1 w-[calc(50%-2px)] md:w-[calc(50%-4px)] rounded-full bg-gradient-to-br from-[#D4AF37] to-[#C09F27] shadow-md shadow-[#D4AF37]/30 transition-transform duration-300 ease-out"
         style={{ transform: current === 'fr' ? 'translateX(0)' : 'translateX(calc(100% + 4px))' }}
       />
 
       {(['fr', 'en'] as const).map((code) => {
         const active = current === code
-        const flag = code === 'fr' ? '🇫🇷' : '🇬🇧'
         return (
           <button
             key={code}
@@ -72,11 +71,10 @@ export function LanguageSwitcher() {
             onClick={() => setLang(code)}
             aria-pressed={active}
             aria-label={code === 'fr' ? 'Français' : 'English'}
-            className={`relative z-10 flex items-center gap-1.5 px-3 h-7 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 ${
+            className={`relative z-10 flex items-center justify-center px-2 md:px-3 h-7 min-w-[32px] md:min-w-[40px] rounded-full text-[10px] md:text-[11px] font-bold uppercase tracking-[0.12em] transition-colors duration-200 ${
               active ? 'text-white' : 'text-current opacity-60 hover:opacity-100'
             }`}
           >
-            <span aria-hidden="true" className="text-sm leading-none">{flag}</span>
             <span>{code}</span>
           </button>
         )

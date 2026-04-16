@@ -1,4 +1,5 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LayoutDashboard, Users, Building2, Banknote, AlertTriangle, CreditCard, Settings, LogOut, ChevronLeft, ChevronRight, Shield } from 'lucide-react'
 import { useUIStore } from '../../store/uiStore'
@@ -20,9 +21,16 @@ const SIDEBAR = '#1F2937'
 
 export default function AdminLayout() {
   const { t } = useTranslation()
-  const { sidebarOpen, toggleSidebar } = useUIStore()
+  const { sidebarOpen, toggleSidebar, setSidebarOpen } = useUIStore()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }, [location.pathname, setSidebarOpen])
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">

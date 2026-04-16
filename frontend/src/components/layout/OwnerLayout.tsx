@@ -1,4 +1,5 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard, Building2, Users, FileText, Banknote,
@@ -34,10 +35,18 @@ const bottomItems = [
 
 export default function OwnerLayout() {
   const { t } = useTranslation()
-  const { sidebarOpen, toggleSidebar } = useUIStore()
+  const { sidebarOpen, toggleSidebar, setSidebarOpen } = useUIStore()
   const { user, logout } = useAuth()
   const { unreadMessages } = useNotificationStore()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Ferme automatiquement la sidebar lors d'une nav en mobile (< md)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }, [location.pathname, setSidebarOpen])
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
