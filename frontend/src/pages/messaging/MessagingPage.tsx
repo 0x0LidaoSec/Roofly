@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Send, MessageSquare, Search, ArrowLeft, CheckCheck, Check } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { messagingService } from '../../services/messaging.service'
 import { useAuthStore } from '../../store/authStore'
 import { useSocket } from '../../hooks/useSocket'
@@ -162,6 +163,7 @@ function TypingIndicator() {
 // ─── Main ────────────────────────────────────────────────
 
 export default function MessagingPage() {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
@@ -285,13 +287,13 @@ export default function MessagingPage() {
         } w-full md:w-80 lg:w-96 bg-white border-r border-gray-100 flex-col flex-shrink-0`}
       >
         <div className="px-5 py-4 border-b border-gray-100">
-          <h1 className="font-display text-2xl text-gray-900 font-light mb-3">Messages</h1>
+          <h1 className="font-display text-2xl text-gray-900 font-light mb-3">{t('messaging.title')}</h1>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher une conversation…"
+              placeholder={t('messaging.searchConversation')}
               className="w-full bg-gray-50 border border-gray-100 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300"
             />
           </div>
@@ -309,13 +311,13 @@ export default function MessagingPage() {
                 <MessageSquare className="w-7 h-7 text-gray-300" />
               </div>
               <p className="text-gray-500 text-sm font-medium mb-1">
-                {search ? 'Aucun résultat' : 'Aucune conversation'}
+                {search ? t('messaging.noResults') : t('messaging.noConversations')}
               </p>
               {!search && (
                 <p className="text-xs text-gray-400">
-                  Contactez un propriétaire depuis la{' '}
+                  {t('messaging.noConversationDesc')}{' '}
                   <Link to="/marketplace" className="text-[#1E3A5F] font-semibold underline">
-                    marketplace
+                    {t('nav.marketplace')}
                   </Link>
                 </p>
               )}
@@ -342,9 +344,9 @@ export default function MessagingPage() {
                 <MessageSquare className="w-10 h-10 text-[#1E3A5F]/30" />
               </div>
               <p className="font-display text-xl text-gray-700 font-light">
-                Sélectionnez une conversation
+                {t('messaging.selectConversation')}
               </p>
-              <p className="text-gray-400 text-sm mt-1">Ou démarrez-en une depuis la marketplace</p>
+              <p className="text-gray-400 text-sm mt-1">{t('messaging.startFromMarketplace')}</p>
             </div>
           </div>
         ) : (
@@ -368,9 +370,9 @@ export default function MessagingPage() {
                 </p>
                 <p className="text-[11px] text-gray-400">
                   {typingRemote ? (
-                    <span className="text-[#F97316] font-medium">En train d'écrire…</span>
+                    <span className="text-[#F97316] font-medium">{t('messaging.typing')}</span>
                   ) : (
-                    'En ligne'
+                    t('messaging.online')
                   )}
                 </p>
               </div>
@@ -391,7 +393,7 @@ export default function MessagingPage() {
                 </div>
               ) : messages.length === 0 ? (
                 <div className="text-center py-16">
-                  <p className="text-gray-400 text-sm">Aucun message — soyez le premier !</p>
+                  <p className="text-gray-400 text-sm">{t('messaging.noMessages')}</p>
                 </div>
               ) : (
                 <div className="max-w-2xl mx-auto">
@@ -449,7 +451,7 @@ export default function MessagingPage() {
                       handleSend()
                     }
                   }}
-                  placeholder="Écrivez un message…"
+                  placeholder={t('messaging.writePlaceholder')}
                   rows={1}
                   className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300 resize-none max-h-32"
                 />

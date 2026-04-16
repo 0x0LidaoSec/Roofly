@@ -12,6 +12,7 @@ import { marketplaceService, type ListingFilters } from '../../services/marketpl
 import { currencyService } from '../../services/currency.service'
 import { SEO } from '../../components/shared/SEO'
 import { useReveal } from '../../hooks/useReveal'
+import { useAuthStore } from '../../store/authStore'
 import type { Property } from '../../types'
 
 const TYPE_LABELS: Record<string, string> = {
@@ -152,6 +153,11 @@ export default function MarketplacePage() {
   const [search, setSearch] = useState({ city: '', type: '', minPrice: '', maxPrice: '' })
   const [showFilters, setShowFilters] = useState(false)
   const revealRef = useReveal()
+  const { user, isAuthenticated } = useAuthStore()
+  const dashboardHref =
+    user?.role === 'ADMIN' ? '/admin' : user?.role === 'OWNER' ? '/dashboard' : '/tenant/dashboard'
+  const primaryCtaHref = isAuthenticated ? dashboardHref : '/register'
+  const primaryCtaLabel = isAuthenticated ? t('common.myDashboard') : t('landing.createFreeAccount')
 
   const { data: listings = [], isLoading } = useQuery<Property[]>({
     queryKey: ['marketplace', filters],
@@ -365,10 +371,10 @@ export default function MarketplacePage() {
 
         <div className="text-center mt-16 reveal">
           <Link
-            to="/register"
+            to={primaryCtaHref}
             className="btn-magnetic inline-flex items-center gap-2.5 bg-[#1E3A5F] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#162d4a] shadow-xl shadow-[#1E3A5F]/15 text-sm"
           >
-            {t('landing.createFreeAccount')} <ArrowRight className="w-4 h-4" />
+            {primaryCtaLabel} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -600,15 +606,17 @@ export default function MarketplacePage() {
               </h3>
               <div className="flex items-center gap-4">
                 <Link
-                  to="/register"
+                  to={isAuthenticated ? dashboardHref : '/register'}
                   className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#1E3A5F] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
                 >
-                  {t('landing.startFree')} <ChevronRight className="w-4 h-4" />
+                  {isAuthenticated ? t('common.myDashboard') : t('landing.startFree')} <ChevronRight className="w-4 h-4" />
                 </Link>
-                <div className="hidden sm:flex items-center gap-2 text-white/50 text-xs">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{t('landing.noCommitment')}</span>
-                </div>
+                {!isAuthenticated && (
+                  <div className="hidden sm:flex items-center gap-2 text-white/50 text-xs">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{t('landing.noCommitment')}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -631,7 +639,7 @@ export default function MarketplacePage() {
                 {t('landing.tenantsTitle').split('\n').map((line, i) => <span key={i}>{line}<br /></span>)}
               </h3>
               <Link
-                to="/register"
+                to={isAuthenticated ? '/marketplace#listings' : '/register'}
                 className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#F97316] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
               >
                 {t('landing.exploreProperties')} <ChevronRight className="w-4 h-4" />
@@ -642,8 +650,9 @@ export default function MarketplacePage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          FINAL CTA — Dark cinematic with grain
+          FINAL CTA — Dark cinematic with grain (hidden when connected)
       ══════════════════════════════════════════════════════════════ */}
+      {!isAuthenticated && (
       <section className="relative bg-[#0D1B2E] py-32 px-6 overflow-hidden grain-overlay" aria-label="Inscription">
         {/* Ambient orbs */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -700,6 +709,7 @@ export default function MarketplacePage() {
           </div>
         </div>
       </section>
+      )}
     </div>
   )
 }

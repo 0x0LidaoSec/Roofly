@@ -13,23 +13,16 @@ type Role = 'OWNER' | 'TENANT'
 type Step = 1 | 2 | 3
 
 const registerSchema = z.object({
-  email: z.string().email('Email invalide'),
-  password: z
-    .string()
-    .min(8, 'Au moins 8 caractères')
-    .regex(/[A-Z]/, 'Au moins une majuscule')
-    .regex(/[0-9]/, 'Au moins un chiffre'),
+  email: z.string().email(),
+  password: z.string().min(8).regex(/[A-Z]/).regex(/[0-9]/),
   confirmPassword: z.string(),
-  firstName: z.string().min(2, 'Requis'),
-  lastName: z.string().min(2, 'Requis'),
-  phone: z.string().min(8, 'Téléphone invalide'),
-  country: z.string().min(2, 'Requis'),
+  firstName: z.string().min(2),
+  lastName: z.string().min(2),
+  phone: z.string().min(8),
+  country: z.string().min(2),
   ownerType: z.enum(['INDIVIDUAL', 'AGENCY']).optional(),
-  acceptTerms: z.boolean().refine((v) => v, 'Requis'),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
-  path: ['confirmPassword'],
-})
+  acceptTerms: z.boolean().refine((v) => v),
+}).refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'] })
 
 type RegisterForm = z.infer<typeof registerSchema>
 
@@ -86,14 +79,13 @@ export default function RegisterPage() {
         role: selectedRole,
         ownerType: selectedRole === 'OWNER' ? data.ownerType : undefined,
       })
-      // Inscription réussie — redirection vers login
       navigate('/login?registered=1')
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const msg = err.response?.data?.message || err.response?.data?.error || err.message
         setError(msg)
       } else {
-        setError(err instanceof Error ? err.message : 'Erreur d\'inscription')
+        setError(err instanceof Error ? err.message : t('register.signupError'))
       }
     }
   }
@@ -113,24 +105,20 @@ export default function RegisterPage() {
     try {
       await authService.resendVerification(email)
       startResendCooldown()
-    } catch { /* silencieux */ }
+    } catch { /* silent */ }
   }
 
   const bgImage = BRAND_IMAGES[step - 1] ?? BRAND_IMAGES[0]
+  const ownerFeatures = t('register.ownerFeatures', { returnObjects: true }) as string[]
+  const tenantFeatures = t('register.tenantFeatures', { returnObjects: true }) as string[]
 
   return (
     <div className="min-h-screen flex">
-      {/* ── LEFT — Brand panel ── */}
       <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden">
-        <img
-          src={bgImage}
-          alt="Luxury property"
-          className="absolute inset-0 w-full h-full object-cover transition-all duration-700"
-        />
+        <img src={bgImage} alt="Luxury property" className="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0D1B2E]/85 via-[#1E3A5F]/60 to-[#0D1B2E]/90" />
 
         <div className="relative z-10 flex flex-col justify-between p-14 w-full">
-          {/* Logo */}
           <Link to="/marketplace" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
               <span className="font-display text-xl text-white font-semibold">R</span>
@@ -138,36 +126,32 @@ export default function RegisterPage() {
             <span className="font-display text-2xl text-white font-light tracking-wide">Roofly</span>
           </Link>
 
-          {/* Center content */}
           <div>
             <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium mb-6">
-              {step === 1 ? 'Bienvenue' : step === 2 ? 'Votre profil' : 'Presque terminé'}
+              {step === 1 ? t('register.stepWelcome') : step === 2 ? t('register.stepProfile') : t('register.stepAlmostDone')}
             </p>
             <h1 className="font-display text-4xl xl:text-5xl text-white font-light leading-[1.1] mb-8">
               {step === 1 ? (
-                <>Rejoignez la communauté<br /><em className="italic text-[#D4AF37]">d'élite</em> africaine.</>
+                <>{t('register.heroStep1a')}<br /><em className="italic text-[#D4AF37]">{t('register.heroStep1b')}</em> {t('register.heroStep1c')}</>
               ) : step === 2 ? (
-                <>Votre patrimoine,<br /><em className="italic text-[#D4AF37]">sécurisé.</em></>
+                <>{t('register.heroStep2a')}<br /><em className="italic text-[#D4AF37]">{t('register.heroStep2b')}</em></>
               ) : (
-                <>Un dernier pas<br />vers votre <em className="italic text-[#D4AF37]">avenir.</em></>
+                <>{t('register.heroStep3a')}<br />{t('register.heroStep3b')} <em className="italic text-[#D4AF37]">{t('register.heroStep3c')}</em></>
               )}
             </h1>
             <div className="h-px bg-white/20 mb-8 w-20" />
 
-            {/* Step indicators */}
             <div className="flex items-center gap-4">
               {[
-                { num: 1, label: 'Profil' },
-                { num: 2, label: 'Informations' },
-                { num: 3, label: 'Confirmation' },
+                { num: 1, label: t('register.stepLabel1') },
+                { num: 2, label: t('register.stepLabel2') },
+                { num: 3, label: t('register.stepLabel3') },
               ].map((s, i) => (
                 <div key={s.num} className="flex items-center gap-4">
                   <div className="flex items-center gap-2">
                     <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium border transition-all ${
-                      step > s.num
-                        ? 'bg-[#D4AF37] border-[#D4AF37] text-white'
-                        : step === s.num
-                        ? 'bg-white/20 border-white text-white'
+                      step > s.num ? 'bg-[#D4AF37] border-[#D4AF37] text-white'
+                        : step === s.num ? 'bg-white/20 border-white text-white'
                         : 'bg-transparent border-white/30 text-white/40'
                     }`}>
                       {step > s.num ? <Check className="w-3.5 h-3.5" /> : s.num}
@@ -182,9 +166,8 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Bottom */}
           <div className="flex gap-10">
-            {[['2 400+', 'Propriétés'], ['15', 'Pays'], ['98%', 'Satisfaction']].map(([v, l]) => (
+            {[['2 400+', t('auth.statProperties')], ['15', t('auth.statCountries')], ['98%', t('auth.statSatisfaction')]].map(([v, l]) => (
               <div key={l}>
                 <p className="font-display text-2xl text-white font-light">{v}</p>
                 <p className="text-white/50 text-[10px] tracking-widest uppercase mt-1">{l}</p>
@@ -194,10 +177,8 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* ── RIGHT — Form ── */}
       <div className="flex-1 flex items-center justify-center p-8 bg-[#FAFAF8] overflow-y-auto">
         <div className="w-full max-w-md">
-          {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-10">
             <div className="w-9 h-9 rounded-lg bg-[#1E3A5F] flex items-center justify-center">
               <span className="font-display text-lg text-white font-semibold">R</span>
@@ -212,26 +193,17 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* ── STEP 1: Role selection ── */}
           {step === 1 && (
             <div>
               <div className="mb-10">
                 <h2 className="font-display text-4xl text-[#1E3A5F] font-light leading-tight">
-                  Créer un compte
+                  {t('register.createAccount')}
                 </h2>
-                <p className="text-gray-500 text-sm mt-2">Choisissez votre profil pour commencer</p>
+                <p className="text-gray-500 text-sm mt-2">{t('register.chooseProfileDesc')}</p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 mb-8">
-                {/* OWNER */}
-                <button
-                  onClick={() => setSelectedRole('OWNER')}
-                  className={`relative p-6 rounded-2xl border-2 text-left transition-all duration-300 ${
-                    selectedRole === 'OWNER'
-                      ? 'border-[#1E3A5F] bg-[#1E3A5F] shadow-xl shadow-[#1E3A5F]/20'
-                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
-                  }`}
-                >
+                <button onClick={() => setSelectedRole('OWNER')} className={`relative p-6 rounded-2xl border-2 text-left transition-all duration-300 ${selectedRole === 'OWNER' ? 'border-[#1E3A5F] bg-[#1E3A5F] shadow-xl shadow-[#1E3A5F]/20' : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'}`}>
                   {selectedRole === 'OWNER' && (
                     <div className="absolute top-4 right-4 w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
                       <Check className="w-3.5 h-3.5 text-white" />
@@ -244,7 +216,7 @@ export default function RegisterPage() {
                     {t('auth.ownerProfile')}
                   </h3>
                   <ul className={`text-xs space-y-1.5 ${selectedRole === 'OWNER' ? 'text-white/70' : 'text-gray-400'}`}>
-                    {['Gérez vos biens & locataires', 'Suivi des paiements', 'Rapports & exports'].map(f => (
+                    {ownerFeatures.map((f) => (
                       <li key={f} className="flex items-center gap-2">
                         <div className={`w-1 h-1 rounded-full flex-shrink-0 ${selectedRole === 'OWNER' ? 'bg-[#D4AF37]' : 'bg-gray-300'}`} />
                         {f}
@@ -253,15 +225,7 @@ export default function RegisterPage() {
                   </ul>
                 </button>
 
-                {/* TENANT */}
-                <button
-                  onClick={() => setSelectedRole('TENANT')}
-                  className={`relative p-6 rounded-2xl border-2 text-left transition-all duration-300 ${
-                    selectedRole === 'TENANT'
-                      ? 'border-[#F97316] bg-[#F97316] shadow-xl shadow-[#F97316]/20'
-                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
-                  }`}
-                >
+                <button onClick={() => setSelectedRole('TENANT')} className={`relative p-6 rounded-2xl border-2 text-left transition-all duration-300 ${selectedRole === 'TENANT' ? 'border-[#F97316] bg-[#F97316] shadow-xl shadow-[#F97316]/20' : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'}`}>
                   {selectedRole === 'TENANT' && (
                     <div className="absolute top-4 right-4 w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
                       <Check className="w-3.5 h-3.5 text-white" />
@@ -274,7 +238,7 @@ export default function RegisterPage() {
                     {t('auth.tenantProfile')}
                   </h3>
                   <ul className={`text-xs space-y-1.5 ${selectedRole === 'TENANT' ? 'text-white/70' : 'text-gray-400'}`}>
-                    {['Accédez à votre contrat', 'Historique des paiements', 'Toujours gratuit'].map(f => (
+                    {tenantFeatures.map((f) => (
                       <li key={f} className="flex items-center gap-2">
                         <div className={`w-1 h-1 rounded-full flex-shrink-0 ${selectedRole === 'TENANT' ? 'bg-white' : 'bg-gray-300'}`} />
                         {f}
@@ -284,16 +248,12 @@ export default function RegisterPage() {
                 </button>
               </div>
 
-              <button
-                disabled={!selectedRole}
-                onClick={() => setStep(2)}
-                className="w-full flex items-center justify-center gap-2.5 bg-[#1E3A5F] text-white font-semibold py-4 rounded-xl hover:bg-[#162d4a] disabled:opacity-40 transition-all hover:shadow-xl hover:shadow-[#1E3A5F]/20 text-sm"
-              >
-                Continuer <ArrowRight className="w-4 h-4" />
+              <button disabled={!selectedRole} onClick={() => setStep(2)} className="w-full flex items-center justify-center gap-2.5 bg-[#1E3A5F] text-white font-semibold py-4 rounded-xl hover:bg-[#162d4a] disabled:opacity-40 transition-all hover:shadow-xl hover:shadow-[#1E3A5F]/20 text-sm">
+                {t('register.continue')} <ArrowRight className="w-4 h-4" />
               </button>
 
               <p className="text-center text-sm text-gray-500 mt-6">
-                Déjà un compte ?{' '}
+                {t('register.alreadyHaveAccount')}{' '}
                 <Link to="/login" className="font-semibold text-[#1E3A5F] hover:underline">
                   {t('auth.login')}
                 </Link>
@@ -301,22 +261,21 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* ── STEP 2: Form ── */}
           {step === 2 && (
             <div>
               <div className="mb-8">
                 <button onClick={() => setStep(1)} className="flex items-center gap-2 text-gray-400 hover:text-gray-700 text-sm mb-6 transition-colors">
-                  <ArrowLeft className="w-4 h-4" /> Retour
+                  <ArrowLeft className="w-4 h-4" /> {t('register.back')}
                 </button>
                 <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-4 ${selectedRole === 'OWNER' ? 'bg-[#1E3A5F]/8 text-[#1E3A5F]' : 'bg-orange-50 text-[#F97316]'}`}>
                   {selectedRole === 'OWNER' ? <Building2 className="w-3.5 h-3.5" /> : <Key className="w-3.5 h-3.5" />}
-                  {selectedRole === 'OWNER' ? 'Propriétaire' : 'Locataire'}
+                  {selectedRole === 'OWNER' ? t('auth.ownerProfile') : t('auth.tenantProfile')}
                 </div>
-                <h2 className="font-display text-4xl text-[#1E3A5F] font-light">Vos informations</h2>
+                <h2 className="font-display text-4xl text-[#1E3A5F] font-light">{t('register.yourInfo')}</h2>
               </div>
 
               <form onSubmit={handleSubmit(onSubmit, () => {
-                setError('Veuillez remplir tous les champs correctement.')
+                setError(t('register.fillAllFields'))
               })} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <FieldInput label={t('auth.firstName')} error={errors.firstName?.message}>
@@ -328,7 +287,7 @@ export default function RegisterPage() {
                 </div>
 
                 <FieldInput label={t('auth.email')} error={errors.email?.message}>
-                  <input {...register('email')} type="email" autoComplete="email" className={inputClass} placeholder="vous@exemple.com" />
+                  <input {...register('email')} type="email" autoComplete="email" className={inputClass} placeholder={t('auth.emailPlaceholder')} />
                 </FieldInput>
 
                 <FieldInput label={t('auth.password')} error={errors.password?.message}>
@@ -355,7 +314,7 @@ export default function RegisterPage() {
                   </FieldInput>
                   <FieldInput label={t('auth.country')} error={errors.country?.message}>
                     <select {...register('country')} className={inputClass}>
-                      <option value="">Sélectionner</option>
+                      <option value="">{t('register.selectCountry')}</option>
                       {AFRICAN_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </FieldInput>
@@ -363,7 +322,7 @@ export default function RegisterPage() {
 
                 {selectedRole === 'OWNER' && (
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.2em] uppercase mb-3">Type de propriétaire</label>
+                    <label className="block text-[10px] font-semibold text-gray-400 tracking-[0.2em] uppercase mb-3">{t('register.ownerTypeLabel')}</label>
                     <div className="flex gap-3">
                       {(['INDIVIDUAL', 'AGENCY'] as const).map((type) => (
                         <label key={type} className="flex items-center gap-2.5 cursor-pointer group">
@@ -385,26 +344,17 @@ export default function RegisterPage() {
                 </label>
                 {errors.acceptTerms && <p className="text-red-500 text-xs -mt-2">{t('auth.termsRequired')}</p>}
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={`w-full flex items-center justify-center gap-2.5 text-white font-semibold py-4 rounded-xl disabled:opacity-50 transition-all text-sm hover:shadow-xl mt-2 ${
-                    selectedRole === 'OWNER'
-                      ? 'bg-[#1E3A5F] hover:bg-[#162d4a] hover:shadow-[#1E3A5F]/20'
-                      : 'bg-[#F97316] hover:bg-orange-500 hover:shadow-[#F97316]/20'
-                  }`}
-                >
+                <button type="submit" disabled={isSubmitting} className={`w-full flex items-center justify-center gap-2.5 text-white font-semibold py-4 rounded-xl disabled:opacity-50 transition-all text-sm hover:shadow-xl mt-2 ${selectedRole === 'OWNER' ? 'bg-[#1E3A5F] hover:bg-[#162d4a] hover:shadow-[#1E3A5F]/20' : 'bg-[#F97316] hover:bg-orange-500 hover:shadow-[#F97316]/20'}`}>
                   {isSubmitting ? (
                     <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
-                    <>S'inscrire <ArrowRight className="w-4 h-4" /></>
+                    <>{t('register.signUp')} <ArrowRight className="w-4 h-4" /></>
                   )}
                 </button>
               </form>
             </div>
           )}
 
-          {/* ── STEP 3: Email confirmation ── */}
           {step === 3 && (
             <div className="text-center py-8">
               <div className="w-20 h-20 bg-[#1E3A5F]/8 rounded-full flex items-center justify-center mx-auto mb-8">
@@ -416,16 +366,12 @@ export default function RegisterPage() {
               <p className="text-gray-500 text-sm mb-2">{t('auth.verifyEmailSent')}</p>
               <p className="font-semibold text-gray-800 text-sm mb-8 font-mono tracking-wide">{maskEmail(email)}</p>
               <div className="h-px bg-gray-100 mb-8" />
-              <button
-                onClick={() => void handleResend()}
-                disabled={resendCooldown > 0}
-                className="text-[#1E3A5F] text-sm font-medium hover:underline disabled:text-gray-400 disabled:no-underline transition-colors"
-              >
-                {resendCooldown > 0 ? `Renvoyer dans ${resendCooldown}s` : t('auth.resendLink')}
+              <button onClick={() => void handleResend()} disabled={resendCooldown > 0} className="text-[#1E3A5F] text-sm font-medium hover:underline disabled:text-gray-400 disabled:no-underline transition-colors">
+                {resendCooldown > 0 ? t('register.resendIn', { seconds: resendCooldown }) : t('auth.resendLink')}
               </button>
               <div className="mt-8">
                 <Link to="/login" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-gray-700 transition-colors">
-                  <ArrowLeft className="w-4 h-4" /> Retour à la connexion
+                  <ArrowLeft className="w-4 h-4" /> {t('register.backToLogin')}
                 </Link>
               </div>
             </div>

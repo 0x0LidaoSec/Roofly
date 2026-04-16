@@ -8,6 +8,7 @@ const baseURL = rawBase.replace(/\/api\/?$/, '').replace(/\/$/, '')
 
 const api = axios.create({
   baseURL,
+  timeout: 12000,
   headers: { 'Content-Type': 'application/json' },
 })
 

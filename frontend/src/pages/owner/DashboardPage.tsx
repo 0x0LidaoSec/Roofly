@@ -6,6 +6,7 @@ import {
   Plus, UserPlus, FileText, CreditCard, ArrowRight, CalendarDays,
   ChevronRight, Sparkles, BarChart3,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
 import { useCurrencyStore } from '../../store/currencyStore'
@@ -43,17 +44,17 @@ const DEMO_PAYMENTS = [
   { id: 'd5', amount: 95000, currency: 'XOF', month: 'Mai 2025', status: 'LATE', tenant: { firstName: 'Adama', lastName: 'Traoré' }, lease: { property: { name: 'Apt Marcory' } } },
 ]
 
-const STATUS_CONFIG: Record<string, { label: string; cls: string; dot: string }> = {
-  PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60', dot: 'bg-emerald-500' },
-  PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border border-amber-200/60', dot: 'bg-amber-500' },
-  LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border border-red-200/60', dot: 'bg-red-500' },
-  FAILED: { label: 'Échoué', cls: 'bg-gray-100 text-gray-600 border border-gray-200/60', dot: 'bg-gray-400' },
+const STATUS_I18N: Record<string, { key: string; cls: string; dot: string }> = {
+  PAID: { key: 'ownerDash.paid', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60', dot: 'bg-emerald-500' },
+  PENDING: { key: 'ownerDash.pending', cls: 'bg-amber-50 text-amber-700 border border-amber-200/60', dot: 'bg-amber-500' },
+  LATE: { key: 'ownerDash.late', cls: 'bg-red-50 text-red-700 border border-red-200/60', dot: 'bg-red-500' },
+  FAILED: { key: 'ownerDash.failed', cls: 'bg-gray-100 text-gray-600 border border-gray-200/60', dot: 'bg-gray-400' },
 }
 
-const MONTH_LABELS: Record<string, string> = {
-  '01': 'Jan', '02': 'Fév', '03': 'Mar', '04': 'Avr',
-  '05': 'Mai', '06': 'Jun', '07': 'Jul', '08': 'Aoû',
-  '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Déc',
+const MONTH_I18N: Record<string, string> = {
+  '01': 'months.jan', '02': 'months.feb', '03': 'months.mar', '04': 'months.apr',
+  '05': 'months.may', '06': 'months.jun', '07': 'months.jul', '08': 'months.aug',
+  '09': 'months.sep', '10': 'months.oct', '11': 'months.nov', '12': 'months.dec',
 }
 
 // ─── Animated number counter ────────────────────────────
@@ -77,7 +78,7 @@ function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; pr
 
 // ─── Occupancy ring SVG ──────────────────────────────────
 
-function OccupancyRing({ rate }: { rate: number }) {
+function OccupancyRing({ rate, label }: { rate: number; label: string }) {
   const r = 40
   const circ = 2 * Math.PI * r
   const offset = circ - (circ * Math.min(rate, 100)) / 100
@@ -96,7 +97,7 @@ function OccupancyRing({ rate }: { rate: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-xl font-bold text-gray-900"><AnimatedNumber value={rate} suffix="%" /></span>
-        <span className="text-[10px] text-gray-400 uppercase tracking-wider">Occupé</span>
+        <span className="text-[10px] text-gray-400 uppercase tracking-wider">{label}</span>
       </div>
     </div>
   )
@@ -164,6 +165,7 @@ function SkeletonDashboard() {
 // ─── Main dashboard ──────────────────────────────────────
 
 export default function DashboardPage() {
+  const { t, i18n } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const currency = useCurrencyStore((s) => s.currency)
 
@@ -174,9 +176,15 @@ export default function DashboardPage() {
     retry: 1,
   })
 
+  const [skeletonTimedOut, setSkeletonTimedOut] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSkeletonTimedOut(true), 2500)
+    return () => clearTimeout(timer)
+  }, [])
+
   const fmt = (n: number) => currencyService.format(n, currency)
 
-  if (isLoading && !isError) return <SkeletonDashboard />
+  if (isLoading && !isError && !skeletonTimedOut) return <SkeletonDashboard />
 
   // Remplir avec données de démo si vide ou si l'API est down — le dashboard reste visuellement riche
   const FALLBACK: DashboardStats = {
@@ -201,7 +209,8 @@ export default function DashboardPage() {
 
   const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
   const today = new Date()
-  const dateStr = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const dateStr = today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
@@ -210,7 +219,7 @@ export default function DashboardPage() {
       <div className="dash-header flex items-start justify-between flex-wrap gap-4">
         <div>
           <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light leading-tight">
-            Bonjour, <span className="font-normal">{user?.firstName ?? 'Propriétaire'}</span>
+            {t('ownerDash.welcome', { name: '' })} <span className="font-normal">{user?.firstName ?? t('ownerDash.owner')}</span>
           </h1>
           <div className="flex items-center gap-2 mt-2 text-gray-400 text-sm">
             <CalendarDays className="w-4 h-4" />
@@ -222,7 +231,7 @@ export default function DashboardPage() {
           className="btn-magnetic flex items-center gap-2 bg-[#1E3A5F] text-white text-sm font-semibold px-5 py-3 rounded-xl hover:bg-[#162d4a] shadow-lg shadow-[#1E3A5F]/15"
         >
           <Plus className="w-4 h-4" />
-          Ajouter un bien
+          {t('ownerDash.addProperty')}
         </Link>
       </div>
 
@@ -230,40 +239,40 @@ export default function DashboardPage() {
       {isDemo && (
         <div className="flex items-center gap-3 px-5 py-3 bg-[#D4AF37]/8 border border-[#D4AF37]/20 rounded-xl text-sm text-[#1E3A5F] fade-up">
           <Sparkles className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
-          <span>Aperçu avec données de démonstration. Ajoutez vos biens et locataires pour voir vos vraies statistiques.</span>
+          <span>{t('ownerDash.demoBanner')}</span>
         </div>
       )}
 
       {/* ═══ KPIs ═══ */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard
-          label="Biens immobiliers"
+          label={t('ownerDash.totalProperties')}
           value={data.properties.total}
-          sub={`${data.properties.rented} loués`}
+          sub={`${data.properties.rented} ${t('ownerDash.rented')}`}
           icon={Building2}
           iconBg="bg-blue-50 text-blue-600"
           accent="#3b82f6"
         />
         <KpiCard
-          label="Locataires actifs"
+          label={t('ownerDash.totalTenants')}
           value={data.tenants.total}
           icon={Users}
           iconBg="bg-violet-50 text-violet-600"
           accent="#8b5cf6"
         />
         <KpiCard
-          label="Revenus du mois"
+          label={t('ownerDash.monthlyRevenue')}
           value={fmt(data.revenue.current)}
           trend={data.revenue.growth}
-          sub="vs. mois précédent"
+          sub={t('ownerDash.growth', { value: data.revenue.growth })}
           icon={Banknote}
           iconBg="bg-emerald-50 text-emerald-600"
           accent="#10b981"
         />
         <KpiCard
-          label="Paiements en retard"
+          label={t('ownerDash.latePayments')}
           value={data.payments.late}
-          sub={`${data.payments.pending} en attente`}
+          sub={`${data.payments.pending} ${t('ownerDash.pendingPayments').toLowerCase()}`}
           icon={AlertCircle}
           iconBg={data.payments.late > 0 ? 'bg-red-50 text-red-600' : 'bg-gray-50 text-gray-400'}
           accent={data.payments.late > 0 ? '#ef4444' : undefined}
@@ -280,15 +289,15 @@ export default function DashboardPage() {
                 <BarChart3 className="w-4 h-4 text-[#1E3A5F]" />
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900 text-lg">Revenus</h2>
-                <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
+                <h2 className="font-semibold text-gray-900 text-lg">{t('ownerDash.revenueChart')}</h2>
+                <p className="text-xs text-gray-400 mt-0.5">{t('ownerDash.last6months')}</p>
               </div>
             </div>
             <div className="text-right">
               <p className="font-display text-2xl font-medium text-gray-900">{fmt(data.revenue.current)}</p>
               {data.revenue.growth !== 0 && (
                 <p className={cn('text-xs font-medium mt-0.5', data.revenue.growth >= 0 ? 'text-emerald-600' : 'text-red-500')}>
-                  {data.revenue.growth >= 0 ? '+' : ''}{data.revenue.growth}% vs mois dernier
+                  {data.revenue.growth >= 0 ? '+' : ''}{t('ownerDash.growth', { value: data.revenue.growth })}
                 </p>
               )}
             </div>
@@ -298,7 +307,7 @@ export default function DashboardPage() {
               const pct = Math.max(Math.round((r.amount / maxChart) * 100), 4)
               const isLast = i === data.revenueChart.length - 1
               const monthNum = r.month.split('-')[1] ?? r.month.slice(5)
-              const label = MONTH_LABELS[monthNum] ?? monthNum
+              const label = MONTH_I18N[monthNum] ? t(MONTH_I18N[monthNum]) : monthNum
               return (
                 <div key={r.month} className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full relative group">
@@ -324,24 +333,24 @@ export default function DashboardPage() {
 
         {/* Occupancy panel */}
         <div className="dash-panel bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center hover:shadow-md transition-shadow">
-          <OccupancyRing rate={data.properties.occupancyRate} />
-          <h3 className="font-semibold text-gray-900 mt-4">Taux d'occupation</h3>
+          <OccupancyRing rate={data.properties.occupancyRate} label={t('ownerDash.occupancyRate')} />
+          <h3 className="font-semibold text-gray-900 mt-4">{t('ownerDash.occupancyRate')}</h3>
           <p className="text-xs text-gray-400 mt-1">
-            {data.properties.rented} / {data.properties.total} biens loués
+            {t('ownerDash.propertiesRented', { rented: data.properties.rented, total: data.properties.total })}
           </p>
 
           <div className="w-full mt-6 pt-5 border-t border-gray-100 space-y-3">
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="text-gray-500">Loués</span>
+                <span className="text-gray-500">{t('ownerDash.rented')}</span>
               </div>
               <span className="font-semibold text-gray-900">{data.properties.rented}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-                <span className="text-gray-500">Vacants</span>
+                <span className="text-gray-500">{t('ownerDash.vacant')}</span>
               </div>
               <span className="font-semibold text-gray-900">{data.properties.total - data.properties.rented}</span>
             </div>
@@ -353,25 +362,25 @@ export default function DashboardPage() {
       <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between p-6 pb-0">
           <div>
-            <h2 className="font-semibold text-gray-900 text-lg">Paiements récents</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{data.recentPayments.length} opérations</p>
+            <h2 className="font-semibold text-gray-900 text-lg">{t('ownerDash.recentPayments')}</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{t('ownerDash.operations', { count: data.recentPayments.length })}</p>
           </div>
           <Link
             to="/payments"
             className="flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:text-[#D4AF37] transition-colors"
           >
-            Voir tout <ArrowRight className="w-3.5 h-3.5" />
+            {t('ownerDash.viewAll')} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="mt-4">
           {/* Table header */}
           <div className="hidden md:grid grid-cols-12 gap-3 px-6 py-2 text-[10px] uppercase tracking-wider text-gray-400 font-semibold border-b border-gray-50">
-            <div className="col-span-4">Locataire</div>
-            <div className="col-span-3">Bien</div>
-            <div className="col-span-2">Période</div>
-            <div className="col-span-1 text-right">Montant</div>
-            <div className="col-span-2 text-right">Statut</div>
+            <div className="col-span-4">{t('ownerDash.tenant')}</div>
+            <div className="col-span-3">{t('ownerDash.property')}</div>
+            <div className="col-span-2">{t('ownerDash.period')}</div>
+            <div className="col-span-1 text-right">{t('common.amount')}</div>
+            <div className="col-span-2 text-right">{t('ownerDash.status')}</div>
           </div>
 
           {data.recentPayments.map((p, i) => (
@@ -405,10 +414,10 @@ export default function DashboardPage() {
               <div className="col-span-2 flex items-center justify-end gap-2">
                 <span className={cn(
                   'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-medium',
-                  STATUS_CONFIG[p.status]?.cls,
+                  STATUS_I18N[p.status]?.cls,
                 )}>
-                  <span className={cn('w-1.5 h-1.5 rounded-full', STATUS_CONFIG[p.status]?.dot)} />
-                  {STATUS_CONFIG[p.status]?.label ?? p.status}
+                  <span className={cn('w-1.5 h-1.5 rounded-full', STATUS_I18N[p.status]?.dot)} />
+                  {STATUS_I18N[p.status] ? t(STATUS_I18N[p.status].key) : p.status}
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
@@ -419,13 +428,13 @@ export default function DashboardPage() {
 
       {/* ═══ Quick actions ═══ */}
       <div className="dash-actions">
-        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Actions rapides</p>
+        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">{t('ownerDash.quickActions')}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { to: '/properties/new', label: 'Ajouter un bien', icon: Building2, color: 'text-blue-600 bg-blue-50', hover: 'hover:border-blue-200 hover:shadow-blue-100/50' },
-            { to: '/tenants/new', label: 'Nouveau locataire', icon: UserPlus, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
-            { to: '/leases/new', label: 'Créer un bail', icon: FileText, color: 'text-amber-600 bg-amber-50', hover: 'hover:border-amber-200 hover:shadow-amber-100/50' },
-            { to: '/payments', label: 'Gérer les paiements', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
+            { to: '/properties/new', labelKey: 'ownerDash.addProperty', icon: Building2, color: 'text-blue-600 bg-blue-50', hover: 'hover:border-blue-200 hover:shadow-blue-100/50' },
+            { to: '/tenants/new', labelKey: 'ownerDash.addTenant', icon: UserPlus, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
+            { to: '/leases/new', labelKey: 'ownerDash.createLease', icon: FileText, color: 'text-amber-600 bg-amber-50', hover: 'hover:border-amber-200 hover:shadow-amber-100/50' },
+            { to: '/payments', labelKey: 'ownerDash.managePayments', icon: CreditCard, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
           ].map((item) => {
             const Icon = item.icon
             return (
@@ -441,7 +450,7 @@ export default function DashboardPage() {
                   <Icon className="w-[18px] h-[18px]" />
                 </div>
                 <div className="flex-1">
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{t(item.labelKey)}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-[#D4AF37] mt-0.5 transition-all group-hover:translate-x-1" />
                 </div>
               </Link>

@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/authStore'
 import { authService } from '../../services/auth.service'
 
 export default function VerifyEmailPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setUser = useAuthStore((s) => s.setUser)
   const setAccessToken = useAuthStore((s) => s.setAccessToken)
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
 
   useEffect(() => {
-    // Supabase gère la vérification via le hash dans l'URL
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (session) {
         setAccessToken(session.access_token)
@@ -25,7 +26,7 @@ export default function VerifyEmailPage() {
             setTimeout(() => navigate(dest, { replace: true }), 2000)
             return
           }
-        } catch { /* profil pas encore créé */ }
+        } catch { /* profile not yet created */ }
         setStatus('success')
         setTimeout(() => navigate('/login', { replace: true }), 2000)
       } else {
@@ -42,7 +43,7 @@ export default function VerifyEmailPage() {
             <div className="w-16 h-16 rounded-2xl bg-[#1E3A5F]/8 flex items-center justify-center mx-auto mb-5">
               <Loader2 className="w-8 h-8 text-[#1E3A5F] animate-spin" />
             </div>
-            <p className="text-gray-600 font-medium">Verification en cours...</p>
+            <p className="text-gray-600 font-medium">{t('authPages.verifying')}</p>
           </>
         )}
         {status === 'success' && (
@@ -50,8 +51,8 @@ export default function VerifyEmailPage() {
             <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-5">
               <CheckCircle2 className="w-8 h-8 text-emerald-500" />
             </div>
-            <h2 className="font-bold text-xl text-gray-900 mb-2">Email verifie !</h2>
-            <p className="text-gray-500 text-sm">Bienvenue sur Roofly. Redirection...</p>
+            <h2 className="font-bold text-xl text-gray-900 mb-2">{t('authPages.emailVerified')}</h2>
+            <p className="text-gray-500 text-sm">{t('authPages.welcomeRedirect')}</p>
           </>
         )}
         {status === 'error' && (
@@ -59,8 +60,8 @@ export default function VerifyEmailPage() {
             <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-5">
               <AlertCircle className="w-8 h-8 text-red-500" />
             </div>
-            <h2 className="font-bold text-xl text-gray-900 mb-2">Lien invalide</h2>
-            <p className="text-gray-500 text-sm">Ce lien est invalide ou expire.</p>
+            <h2 className="font-bold text-xl text-gray-900 mb-2">{t('authPages.invalidLink')}</h2>
+            <p className="text-gray-500 text-sm">{t('authPages.invalidLinkDesc')}</p>
           </>
         )}
       </div>

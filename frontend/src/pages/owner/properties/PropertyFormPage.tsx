@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,13 +8,13 @@ import { ArrowLeft } from 'lucide-react'
 import { useProperty, useCreateProperty, useUpdateProperty } from '../../../hooks/useProperties'
 
 const schema = z.object({
-  name: z.string().min(2, 'Nom requis'),
+  name: z.string().min(2),
   type: z.enum(['HOUSE', 'APARTMENT', 'COMMERCIAL', 'LAND', 'STUDIO', 'VILLA']),
-  address: z.string().min(5, 'Adresse requise'),
-  city: z.string().min(2, 'Ville requise'),
-  country: z.string().min(2, 'Pays requis'),
+  address: z.string().min(5),
+  city: z.string().min(2),
+  country: z.string().min(2),
   currency: z.string().default('XOF'),
-  rentAmount: z.coerce.number().positive('Loyer requis'),
+  rentAmount: z.coerce.number().positive(),
   surface: z.coerce.number().positive().optional(),
   rooms: z.coerce.number().int().positive().optional(),
   bathrooms: z.coerce.number().int().positive().optional(),
@@ -21,17 +22,14 @@ const schema = z.object({
 })
 type FormData = z.infer<typeof schema>
 
-const TYPES = [
-  { value: 'HOUSE', label: 'Maison' }, { value: 'APARTMENT', label: 'Appartement' },
-  { value: 'STUDIO', label: 'Studio' }, { value: 'VILLA', label: 'Villa' },
-  { value: 'COMMERCIAL', label: 'Commerce' }, { value: 'LAND', label: 'Terrain' },
-]
+const TYPE_KEYS = ['HOUSE', 'APARTMENT', 'STUDIO', 'VILLA', 'COMMERCIAL', 'LAND'] as const
 const CURRENCIES = ['XOF', 'XAF', 'NGN', 'GHS', 'KES', 'USD', 'EUR']
 
 const inputClass = 'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all placeholder-gray-300'
 const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-2'
 
 export default function PropertyFormPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const navigate = useNavigate()
   const isEdit = !!id
@@ -65,7 +63,7 @@ export default function PropertyFormPage() {
         navigate(`/properties/${created.id}`)
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Erreur')
+      alert(err instanceof Error ? err.message : t('ownerPages.error'))
     }
   }
 
@@ -75,38 +73,38 @@ export default function PropertyFormPage() {
         <button onClick={() => navigate(-1)} className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors">
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <h1 className="text-2xl font-bold text-gray-900">{isEdit ? 'Modifier le bien' : 'Ajouter un bien'}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{isEdit ? t('ownerPages.editProperty') : t('ownerPages.createProperty')}</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5">
         <div>
-          <label className={labelClass}>Nom du bien *</label>
-          <input {...register('name')} placeholder="Ex: Villa Cocody" className={inputClass} />
+          <label className={labelClass}>{t('ownerPages.propertyName')}</label>
+          <input {...register('name')} placeholder={t('ownerPages.propertyNamePlaceholder')} className={inputClass} />
           {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name.message}</p>}
         </div>
 
         <div>
-          <label className={labelClass}>Type *</label>
+          <label className={labelClass}>{t('ownerPages.type')}</label>
           <select {...register('type')} className={inputClass}>
-            {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            {TYPE_KEYS.map((k) => <option key={k} value={k}>{t(`property.types.${k}`)}</option>)}
           </select>
         </div>
 
         <div>
-          <label className={labelClass}>Adresse *</label>
-          <input {...register('address')} placeholder="Rue, quartier..." className={inputClass} />
+          <label className={labelClass}>{t('ownerPages.addressLabel')}</label>
+          <input {...register('address')} placeholder={t('ownerPages.addressPlaceholder')} className={inputClass} />
           {errors.address && <p className="text-xs text-red-500 mt-1.5">{errors.address.message}</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Ville *</label>
+            <label className={labelClass}>{t('ownerPages.city')}</label>
             <input {...register('city')} placeholder="Abidjan" className={inputClass} />
             {errors.city && <p className="text-xs text-red-500 mt-1.5">{errors.city.message}</p>}
           </div>
           <div>
-            <label className={labelClass}>Pays *</label>
-            <input {...register('country')} placeholder="Cote d'Ivoire" className={inputClass} />
+            <label className={labelClass}>{t('ownerPages.country')}</label>
+            <input {...register('country')} placeholder="Côte d'Ivoire" className={inputClass} />
             {errors.country && <p className="text-xs text-red-500 mt-1.5">{errors.country.message}</p>}
           </div>
         </div>
@@ -115,12 +113,12 @@ export default function PropertyFormPage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Loyer mensuel *</label>
+            <label className={labelClass}>{t('ownerPages.monthlyRent')}</label>
             <input {...register('rentAmount')} type="number" placeholder="150000" className={inputClass} />
             {errors.rentAmount && <p className="text-xs text-red-500 mt-1.5">{errors.rentAmount.message}</p>}
           </div>
           <div>
-            <label className={labelClass}>Devise</label>
+            <label className={labelClass}>{t('ownerPages.currency')}</label>
             <select {...register('currency')} className={inputClass}>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -129,35 +127,35 @@ export default function PropertyFormPage() {
 
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className={labelClass}>Surface (m2)</label>
+            <label className={labelClass}>{t('ownerPages.surfaceLabel')}</label>
             <input {...register('surface')} type="number" placeholder="80" className={inputClass} />
           </div>
           <div>
-            <label className={labelClass}>Pieces</label>
+            <label className={labelClass}>{t('ownerPages.roomsLabel')}</label>
             <input {...register('rooms')} type="number" placeholder="3" className={inputClass} />
           </div>
           <div>
-            <label className={labelClass}>SDB</label>
+            <label className={labelClass}>{t('ownerPages.bathroomsLabel')}</label>
             <input {...register('bathrooms')} type="number" placeholder="1" className={inputClass} />
           </div>
         </div>
 
         <div>
-          <label className={labelClass}>Description</label>
-          <textarea {...register('description')} rows={4} placeholder="Description du bien..." className={`${inputClass} resize-none`} />
+          <label className={labelClass}>{t('ownerPages.descriptionLabel')}</label>
+          <textarea {...register('description')} rows={4} placeholder={t('ownerPages.descriptionPlaceholder')} className={`${inputClass} resize-none`} />
         </div>
 
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={() => navigate(-1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
-            Annuler
+            {t('ownerPages.cancel')}
           </button>
           <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-[#1E3A5F] text-white rounded-xl text-sm font-semibold hover:bg-[#162d4a] disabled:opacity-60 transition-all shadow-sm hover:shadow-md">
             {isSubmitting ? (
               <span className="flex items-center justify-center gap-2">
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Enregistrement...
+                {t('ownerPages.saving')}
               </span>
-            ) : isEdit ? 'Mettre a jour' : 'Creer le bien'}
+            ) : isEdit ? t('ownerPages.update') : t('ownerPages.create')}
           </button>
         </div>
       </form>

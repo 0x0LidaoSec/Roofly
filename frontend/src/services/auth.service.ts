@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import api from './api'
+import { useAuthStore } from '../store/authStore'
 import type { User } from '../types'
 
 export interface RegisterData {
@@ -23,10 +24,15 @@ export const authService = {
     const response = await api.post<{ message: string; userId: string }>('/api/auth/register', data)
 
     // Connecter automatiquement après inscription
-    await supabase.auth.signInWithPassword({
+    const { data: authData } = await supabase.auth.signInWithPassword({
       email: data.email,
       password: data.password,
     })
+
+    // Synchroniser le token dans le store immédiatement
+    if (authData.session?.access_token) {
+      useAuthStore.getState().setAccessToken(authData.session.access_token)
+    }
 
     return response
   },
@@ -35,8 +41,13 @@ export const authService = {
    * Connexion via Supabase Auth — retourne le profil Prisma
    */
   login: async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw new Error(error.message)
+
+    // Injecter le token dans le store AVANT d'appeler le backend (évite une course avec onAuthStateChange)
+    if (authData.session?.access_token) {
+      useAuthStore.getState().setAccessToken(authData.session.access_token)
+    }
 
     // Récupérer le profil complet depuis le backend
     const { data } = await api.get<{ user: User }>('/api/auth/me')

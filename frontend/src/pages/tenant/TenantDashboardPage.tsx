@@ -6,6 +6,7 @@ import {
   MapPin, Calendar, Banknote, MessageSquare, Settings, ArrowRight,
   Sparkles, Shield, Download,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import { useAuthStore } from '../../store/authStore'
 import { useCurrencyStore } from '../../store/currencyStore'
@@ -45,11 +46,11 @@ const DEMO_LEASE = {
   ],
 }
 
-const STATUS_CFG: Record<string, { label: string; cls: string; dot: string }> = {
-  PAID: { label: 'Payé', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', dot: 'bg-emerald-500' },
-  PENDING: { label: 'En attente', cls: 'bg-amber-50 text-amber-700 border-amber-200/60', dot: 'bg-amber-500' },
-  LATE: { label: 'En retard', cls: 'bg-red-50 text-red-700 border-red-200/60', dot: 'bg-red-500' },
-  FAILED: { label: 'Échoué', cls: 'bg-gray-100 text-gray-600 border-gray-200/60', dot: 'bg-gray-400' },
+const STATUS_I18N: Record<string, { key: string; cls: string; dot: string }> = {
+  PAID: { key: 'payment.statuses.PAID', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', dot: 'bg-emerald-500' },
+  PENDING: { key: 'payment.statuses.PENDING', cls: 'bg-amber-50 text-amber-700 border-amber-200/60', dot: 'bg-amber-500' },
+  LATE: { key: 'payment.statuses.LATE', cls: 'bg-red-50 text-red-700 border-red-200/60', dot: 'bg-red-500' },
+  FAILED: { key: 'payment.statuses.FAILED', cls: 'bg-gray-100 text-gray-600 border-gray-200/60', dot: 'bg-gray-400' },
 }
 
 // ─── Animated number ────────────────────────────────────
@@ -68,7 +69,7 @@ function AnimNum({ value, suffix = '' }: { value: number; suffix?: string }) {
 
 // ─── Payment timeline ring ───────────────────────────────
 
-function PaymentRing({ paid, total }: { paid: number; total: number }) {
+function PaymentRing({ paid, total, label }: { paid: number; total: number; label: string }) {
   const r = 36
   const circ = 2 * Math.PI * r
   const pct = total > 0 ? (paid / total) * 100 : 0
@@ -88,7 +89,7 @@ function PaymentRing({ paid, total }: { paid: number; total: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-lg font-bold text-gray-900">{paid}/{total}</span>
-        <span className="text-[9px] text-gray-400 uppercase tracking-wider">Payés</span>
+        <span className="text-[9px] text-gray-400 uppercase tracking-wider">{label}</span>
       </div>
     </div>
   )
@@ -117,6 +118,7 @@ function Skeleton() {
 // ─── Main component ──────────────────────────────────────
 
 export default function TenantDashboardPage() {
+  const { t, i18n } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const currency = useCurrencyStore((s) => s.currency)
   const fmt = (n: number) => currencyService.format(n, currency)
@@ -128,12 +130,19 @@ export default function TenantDashboardPage() {
     staleTime: 60_000,
   })
 
-  if (isLoading && !isError) return <Skeleton />
+  const [skeletonTimedOut, setSkeletonTimedOut] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSkeletonTimedOut(true), 2500)
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (isLoading && !isError && !skeletonTimedOut) return <Skeleton />
 
   const lease = rawData?.lease ?? DEMO_LEASE
   const isDemo = !rawData?.lease
   const today = new Date()
-  const dateStr = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+  const dateStr = today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
 
   const paidCount = lease.payments.filter((p) => p.status === 'PAID').length
   const totalPayments = lease.payments.length
@@ -145,7 +154,7 @@ export default function TenantDashboardPage() {
       {/* ═══ Header ═══ */}
       <div className="dash-header">
         <h1 className="font-display text-3xl md:text-4xl text-gray-900 font-light leading-tight">
-          Bonjour, <span className="font-normal">{user?.firstName ?? 'Locataire'}</span>
+          {t('ownerDash.welcome', { name: '' })} <span className="font-normal">{user?.firstName ?? t('auth.tenantProfile')}</span>
         </h1>
         <div className="flex items-center gap-2 mt-2 text-gray-400 text-sm">
           <Calendar className="w-4 h-4" />
@@ -157,7 +166,7 @@ export default function TenantDashboardPage() {
       {isDemo && (
         <div className="flex items-center gap-3 px-5 py-3 bg-[#F97316]/8 border border-[#F97316]/20 rounded-xl text-sm text-gray-700 fade-up">
           <Sparkles className="w-4 h-4 text-[#F97316] flex-shrink-0" />
-          <span>Aperçu avec données de démonstration. Votre propriétaire doit créer votre bail pour voir vos vraies données.</span>
+          <span>{t('tenantDash.demoBanner')}</span>
         </div>
       )}
 
@@ -173,7 +182,7 @@ export default function TenantDashboardPage() {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-semibold text-[#F97316] uppercase tracking-[0.15em] mb-1">Mon logement</p>
+              <p className="text-[10px] font-semibold text-[#F97316] uppercase tracking-[0.15em] mb-1">{t('tenantDash.myHome')}</p>
               <h2 className="font-display text-xl md:text-2xl text-gray-900 font-normal truncate">
                 {lease.property.name}
               </h2>
@@ -189,23 +198,23 @@ export default function TenantDashboardPage() {
             <div className="flex-1 min-w-[200px]">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Loyer mensuel</p>
+                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">{t('tenantDash.monthlyRent')}</p>
                   <p className="font-display text-2xl font-medium text-[#F97316]">
                     {fmt(lease.rentAmount)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">Jour d'échéance</p>
+                  <p className="text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase mb-1">{t('tenantDash.dueDay')}</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <Calendar className="w-4 h-4 text-gray-400" />
-                    <span className="text-lg font-semibold text-gray-900">Le {lease.paymentDay}</span>
-                    <span className="text-sm text-gray-400">du mois</span>
+                    <span className="text-lg font-semibold text-gray-900">{t('tenantDash.the')} {lease.paymentDay}</span>
+                    <span className="text-sm text-gray-400">{t('tenantDash.dayOfMonth')}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <PaymentRing paid={paidCount} total={totalPayments} />
+            <PaymentRing paid={paidCount} total={totalPayments} label={t('tenantDash.paidLabel')} />
           </div>
         </div>
       </div>
@@ -214,15 +223,15 @@ export default function TenantDashboardPage() {
       <div className="grid grid-cols-3 gap-4">
         <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
           <p className="font-display text-2xl font-medium text-[#F97316]"><AnimNum value={paidCount} /></p>
-          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Payés</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">{t('tenantDash.paidLabel')}</p>
         </div>
         <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
           <p className="font-display text-2xl font-medium text-emerald-600">{fmt(totalPaid)}</p>
-          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Total versé</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">{t('tenantDash.totalPaid')}</p>
         </div>
         <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
           <p className="font-display text-2xl font-medium text-[#1E3A5F]">{totalPayments}</p>
-          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">Échéances</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-[0.12em] mt-1">{t('tenantDash.deadlines')}</p>
         </div>
       </div>
 
@@ -256,15 +265,15 @@ export default function TenantDashboardPage() {
                   'text-sm font-semibold',
                   isLate ? 'text-red-700' : 'text-amber-700',
                 )}>
-                  {isLate ? 'Paiement en retard' : 'Prochain paiement'}
+                  {isLate ? t('tenantDash.latePayment') : t('tenantDash.nextPayment')}
                 </p>
                 <p className="font-display text-3xl font-medium text-gray-900 mt-1">
                   {fmt(nextPending.amount)}
                 </p>
                 <p className="text-sm text-gray-600 mt-2">
-                  Mois : <span className="font-medium">{nextPending.month}</span>
+                  {t('tenantDash.monthLabel')} : <span className="font-medium">{nextPending.month}</span>
                   <span className="mx-2 text-gray-300">·</span>
-                  Échéance : <span className="font-medium">{new Date(nextPending.dueDate).toLocaleDateString('fr-FR')}</span>
+                  {t('tenantDash.dueLabel')} : <span className="font-medium">{new Date(nextPending.dueDate).toLocaleDateString(locale)}</span>
                 </p>
               </div>
 
@@ -279,7 +288,7 @@ export default function TenantDashboardPage() {
                   )}
                 >
                   <CreditCard className="w-4 h-4" />
-                  Payer maintenant
+                  {t('tenantDash.payNow')}
                 </Link>
               )}
             </div>
@@ -291,20 +300,20 @@ export default function TenantDashboardPage() {
       <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
         <div className="px-6 py-5 flex items-center justify-between border-b border-gray-100">
           <div>
-            <h2 className="font-semibold text-gray-900 text-lg">Historique des paiements</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{totalPayments} opération{totalPayments > 1 ? 's' : ''}</p>
+            <h2 className="font-semibold text-gray-900 text-lg">{t('tenantDash.paymentHistory')}</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{t('tenantDash.operations', { count: totalPayments })}</p>
           </div>
           <Link
             to="/tenant/payments"
             className="flex items-center gap-1.5 text-xs font-semibold text-[#F97316] hover:text-[#D4AF37] transition-colors"
           >
-            Voir tout <ArrowRight className="w-3.5 h-3.5" />
+            {t('ownerDash.viewAll')} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div>
           {lease.payments.slice(0, 6).map((p, i) => {
-            const cfg = STATUS_CFG[p.status]
+            const cfg = STATUS_I18N[p.status]
             return (
               <div
                 key={p.id}
@@ -324,7 +333,7 @@ export default function TenantDashboardPage() {
                   </div>
                   <div>
                     <span className="text-sm font-medium text-gray-700">{p.month}</span>
-                    <p className="text-[11px] text-gray-400">{new Date(p.dueDate).toLocaleDateString('fr-FR')}</p>
+                    <p className="text-[11px] text-gray-400">{new Date(p.dueDate).toLocaleDateString(locale)}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -334,7 +343,7 @@ export default function TenantDashboardPage() {
                     cfg?.cls,
                   )}>
                     <span className={cn('w-1.5 h-1.5 rounded-full', cfg?.dot)} />
-                    {cfg?.label ?? p.status}
+                    {cfg ? t(cfg.key) : p.status}
                   </span>
                   {p.status === 'PAID' && (
                     <Download className="w-3.5 h-3.5 text-gray-300 hover:text-[#F97316] transition-colors cursor-pointer" />
@@ -348,13 +357,13 @@ export default function TenantDashboardPage() {
 
       {/* ═══ Quick links ═══ */}
       <div className="dash-actions">
-        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">Accès rapide</p>
+        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.15em] mb-3">{t('tenantDash.quickAccess')}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { to: '/tenant/lease', label: 'Mon contrat', icon: FileText, color: 'text-[#1E3A5F] bg-[#1E3A5F]/8', hover: 'hover:border-[#1E3A5F]/20 hover:shadow-[#1E3A5F]/5' },
-            { to: '/tenant/payments', label: 'Mes paiements', icon: Banknote, color: 'text-[#F97316] bg-[#F97316]/8', hover: 'hover:border-[#F97316]/20 hover:shadow-[#F97316]/5' },
-            { to: '/tenant/messages', label: 'Messages', icon: MessageSquare, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
-            { to: '/tenant/settings', label: 'Paramètres', icon: Settings, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
+            { to: '/tenant/lease', labelKey: 'tenantDash.myLease', icon: FileText, color: 'text-[#1E3A5F] bg-[#1E3A5F]/8', hover: 'hover:border-[#1E3A5F]/20 hover:shadow-[#1E3A5F]/5' },
+            { to: '/tenant/payments', labelKey: 'tenantDash.myPayments', icon: Banknote, color: 'text-[#F97316] bg-[#F97316]/8', hover: 'hover:border-[#F97316]/20 hover:shadow-[#F97316]/5' },
+            { to: '/tenant/messages', labelKey: 'tenantDash.messages', icon: MessageSquare, color: 'text-emerald-600 bg-emerald-50', hover: 'hover:border-emerald-200 hover:shadow-emerald-100/50' },
+            { to: '/tenant/settings', labelKey: 'tenantDash.settings', icon: Settings, color: 'text-violet-600 bg-violet-50', hover: 'hover:border-violet-200 hover:shadow-violet-100/50' },
           ].map((item) => {
             const Icon = item.icon
             return (
@@ -370,7 +379,7 @@ export default function TenantDashboardPage() {
                   <Icon className="w-[18px] h-[18px]" />
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{item.label}</span>
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{t(item.labelKey)}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-[#F97316] transition-all group-hover:translate-x-0.5" />
                 </div>
               </Link>
