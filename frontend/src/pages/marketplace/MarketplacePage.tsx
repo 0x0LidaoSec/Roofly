@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import {
   Search, MapPin, SlidersHorizontal, ArrowRight, Bed, Maximize2,
   Shield, Bell, BarChart3, Globe2, MessageSquare, CreditCard,
@@ -18,11 +19,11 @@ const TYPE_LABELS: Record<string, string> = {
   LAND: 'Terrain', STUDIO: 'Studio', VILLA: 'Villa de Prestige',
 }
 
-const HERO_STATS = [
-  { value: '2 400+', label: 'Propriétés' },
-  { value: '15', label: 'Pays africains' },
-  { value: '98%', label: 'Satisfaction' },
-  { value: '10K+', label: 'Clients actifs' },
+const HERO_STATS_KEYS = [
+  { value: '2 400+', key: 'landing.statProperties' },
+  { value: '15', key: 'landing.statCountries' },
+  { value: '98%', key: 'landing.statSatisfaction' },
+  { value: '10K+', key: 'landing.statClients' },
 ]
 
 const FEATURED_IMAGES = [
@@ -31,64 +32,19 @@ const FEATURED_IMAGES = [
   'https://images.unsplash.com/photo-1505843513577-22bb7d21e455?w=800&auto=format&fit=crop&q=80',
 ]
 
-const HOW_IT_WORKS = [
-  {
-    step: '01',
-    title: 'Créez votre espace',
-    desc: 'Inscrivez-vous en 30 secondes. Choisissez votre profil : propriétaire, agence ou locataire.',
-    icon: Building2,
-  },
-  {
-    step: '02',
-    title: 'Ajoutez vos biens',
-    desc: 'Enregistrez vos propriétés avec photos, loyers et documents. Tout est centralisé.',
-    icon: Sparkles,
-  },
-  {
-    step: '03',
-    title: 'Gérez sans effort',
-    desc: 'Suivi des paiements, rappels automatiques, messagerie intégrée. Roofly travaille pour vous.',
-    icon: TrendingUp,
-  },
+const HOW_IT_WORKS_KEYS = [
+  { step: '01', titleKey: 'landing.step1Title', descKey: 'landing.step1Desc', icon: Building2 },
+  { step: '02', titleKey: 'landing.step2Title', descKey: 'landing.step2Desc', icon: Sparkles },
+  { step: '03', titleKey: 'landing.step3Title', descKey: 'landing.step3Desc', icon: TrendingUp },
 ]
 
-const FEATURES = [
-  {
-    icon: CreditCard,
-    title: 'Paiements africains',
-    desc: 'CinetPay, Flutterwave, FedaPay, Mobile Money. Vos locataires paient comme ils veulent.',
-    accent: '#D4AF37',
-  },
-  {
-    icon: Bell,
-    title: 'Rappels automatiques',
-    desc: 'SMS et email avant chaque échéance. Fini les relances manuelles et les retards.',
-    accent: '#F97316',
-  },
-  {
-    icon: BarChart3,
-    title: 'Tableaux de bord',
-    desc: "Revenus, taux d'occupation, dépenses. Visualisez la santé de votre patrimoine en temps réel.",
-    accent: '#1E3A5F',
-  },
-  {
-    icon: MessageSquare,
-    title: 'Messagerie intégrée',
-    desc: 'Communiquez directement avec vos locataires. Historique complet et notifications.',
-    accent: '#10B981',
-  },
-  {
-    icon: Shield,
-    title: 'Portail locataire',
-    desc: 'Vos locataires consultent leur bail, paient en ligne et signalent les incidents.',
-    accent: '#8B5CF6',
-  },
-  {
-    icon: Globe2,
-    title: 'Multi-devises',
-    desc: "XOF, XAF, NGN, GHS, KES, USD. Gérez vos biens dans n'importe quel pays africain.",
-    accent: '#EC4899',
-  },
+const FEATURES_KEYS = [
+  { icon: CreditCard, titleKey: 'landing.featurePayments', descKey: 'landing.featurePaymentsDesc', accent: '#D4AF37' },
+  { icon: Bell, titleKey: 'landing.featureReminders', descKey: 'landing.featureRemindersDesc', accent: '#F97316' },
+  { icon: BarChart3, titleKey: 'landing.featureDashboards', descKey: 'landing.featureDashboardsDesc', accent: '#1E3A5F' },
+  { icon: MessageSquare, titleKey: 'landing.featureMessaging', descKey: 'landing.featureMessagingDesc', accent: '#10B981' },
+  { icon: Shield, titleKey: 'landing.featurePortal', descKey: 'landing.featurePortalDesc', accent: '#8B5CF6' },
+  { icon: Globe2, titleKey: 'landing.featureCurrencies', descKey: 'landing.featureCurrenciesDesc', accent: '#EC4899' },
 ]
 
 const TESTIMONIALS = [
@@ -134,6 +90,7 @@ const PAYMENT_GATEWAYS = ['CinetPay', 'Flutterwave', 'FedaPay', 'KKiaPay', 'Hub2
 // ────────────────────────── PropertyCard ──────────────────────────
 
 function PropertyCard({ property, index }: { property: Property; index: number }) {
+  const { t } = useTranslation()
   const img = property.photos[0] ?? FEATURED_IMAGES[index % FEATURED_IMAGES.length]
   return (
     <Link
@@ -143,7 +100,7 @@ function PropertyCard({ property, index }: { property: Property; index: number }
       <div className="card-img-wrap relative h-56 bg-gray-100">
         <img src={img} alt={property.name} className="w-full h-full object-cover" loading="lazy" />
         <span className="absolute top-3 left-3 glass text-[#1E3A5F] text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide">
-          {TYPE_LABELS[property.type] ?? property.type}
+          {t(`property.types.${property.type}`, TYPE_LABELS[property.type] ?? property.type)}
         </span>
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-2 group-hover:translate-y-0">
@@ -165,7 +122,7 @@ function PropertyCard({ property, index }: { property: Property; index: number }
             {property.rooms && (
               <div className="flex items-center gap-1.5 text-xs text-gray-500">
                 <Bed className="w-3.5 h-3.5" />
-                <span>{property.rooms} pièces</span>
+                <span>{t('marketplace.rooms', { count: property.rooms })}</span>
               </div>
             )}
             {property.surface && (
@@ -179,7 +136,7 @@ function PropertyCard({ property, index }: { property: Property; index: number }
         <div className="mt-3 flex items-center justify-between">
           <p className="font-display text-xl font-medium text-[#1E3A5F]">
             {currencyService.format(property.rentAmount, property.currency)}
-            <span className="text-sm font-sans font-normal text-gray-400 ml-1">/mois</span>
+            <span className="text-sm font-sans font-normal text-gray-400 ml-1">{t('marketplace.perMonth')}</span>
           </p>
         </div>
       </div>
@@ -190,6 +147,7 @@ function PropertyCard({ property, index }: { property: Property; index: number }
 // ────────────────────────── Page ──────────────────────────
 
 export default function MarketplacePage() {
+  const { t } = useTranslation()
   const [filters, setFilters] = useState<ListingFilters>({})
   const [search, setSearch] = useState({ city: '', type: '', minPrice: '', maxPrice: '' })
   const [showFilters, setShowFilters] = useState(false)
@@ -250,18 +208,18 @@ export default function MarketplacePage() {
             <div className="fade-up flex items-center gap-3 mb-8">
               <div className="h-px w-10 bg-[#D4AF37]" />
               <p className="text-[#D4AF37] text-[11px] tracking-[0.4em] uppercase font-medium">
-                La plateforme immobilière n°1 en Afrique
+                {t('landing.kicker')}
               </p>
             </div>
 
             <h1 className="fade-up fade-up-1 font-display text-[3.2rem] md:text-[5.5rem] text-white leading-[0.95] font-light mb-8">
-              Gérez votre<br />
-              patrimoine<br />
-              <em className="font-normal not-italic badge-gold">immobilier.</em>
+              {t('landing.heroTitle1')}<br />
+              {t('landing.heroTitle2')}<br />
+              <em className="font-normal not-italic badge-gold">{t('landing.heroTitle3')}</em>
             </h1>
 
             <p className="fade-up fade-up-2 text-white/55 text-lg max-w-xl mb-10 leading-relaxed">
-              Propriétaires, agences et locataires : une seule plateforme pour gérer vos biens, encaisser vos loyers et communiquer efficacement.
+              {t('landing.heroSubtitle')}
             </p>
 
             {/* ── Search bar ── */}
@@ -272,7 +230,7 @@ export default function MarketplacePage() {
                   value={search.city}
                   onChange={(e) => setSearch((s) => ({ ...s, city: e.target.value }))}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  placeholder="Ville, quartier, pays..."
+                  placeholder={t('marketplace.searchPlaceholder')}
                   className="flex-1 bg-transparent text-sm text-gray-700 placeholder-gray-400 focus:outline-none"
                   aria-label="Rechercher une ville ou un pays"
                 />
@@ -285,14 +243,14 @@ export default function MarketplacePage() {
                   aria-label="Afficher les filtres"
                 >
                   <SlidersHorizontal className="w-4 h-4" />
-                  <span className="hidden md:inline">Filtres</span>
+                  <span className="hidden md:inline">{t('marketplace.filters')}</span>
                 </button>
                 <button
                   onClick={handleSearch}
                   className="btn-magnetic flex items-center gap-2 bg-[#1E3A5F] text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-[#162d4a] shadow-lg shadow-[#1E3A5F]/30"
                 >
                   <Search className="w-4 h-4" />
-                  Rechercher
+                  {t('common.search')}
                 </button>
               </div>
             </div>
@@ -303,16 +261,16 @@ export default function MarketplacePage() {
                   value={search.type}
                   onChange={(e) => setSearch((s) => ({ ...s, type: e.target.value }))}
                   className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
-                  aria-label="Type de bien"
+                  aria-label={t('marketplace.allTypes')}
                 >
-                  <option value="">Tous types</option>
+                  <option value="">{t('marketplace.allTypes')}</option>
                   {Object.entries(TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
                 <input
                   value={search.minPrice}
                   onChange={(e) => setSearch((s) => ({ ...s, minPrice: e.target.value }))}
                   type="number"
-                  placeholder="Prix min"
+                  placeholder={t('marketplace.minPrice')}
                   className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
                   aria-label="Prix minimum"
                 />
@@ -320,7 +278,7 @@ export default function MarketplacePage() {
                   value={search.maxPrice}
                   onChange={(e) => setSearch((s) => ({ ...s, maxPrice: e.target.value }))}
                   type="number"
-                  placeholder="Prix max"
+                  placeholder={t('marketplace.maxPrice')}
                   className="border border-gray-200/60 rounded-xl px-3 py-2.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 bg-white/70"
                   aria-label="Prix maximum"
                 />
@@ -330,12 +288,12 @@ export default function MarketplacePage() {
 
           {/* Stats */}
           <div className="fade-up fade-up-3 mt-20 flex flex-wrap gap-12">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="group">
+            {HERO_STATS_KEYS.map((stat) => (
+              <div key={stat.key} className="group">
                 <p className="font-display text-3xl md:text-5xl text-white font-light group-hover:text-[#D4AF37] transition-colors duration-500">
                   {stat.value}
                 </p>
-                <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase mt-2">{stat.label}</p>
+                <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase mt-2">{t(stat.key)}</p>
               </div>
             ))}
           </div>
@@ -344,7 +302,7 @@ export default function MarketplacePage() {
         {/* Scroll indicator */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-white/30">
           <div className="w-px h-14 bg-gradient-to-b from-transparent via-white/20 to-white/40 animate-pulse" />
-          <p className="text-[9px] tracking-[0.35em] uppercase font-medium">Défiler</p>
+          <p className="text-[9px] tracking-[0.35em] uppercase font-medium">{t('landing.scroll')}</p>
         </div>
       </section>
 
@@ -371,26 +329,23 @@ export default function MarketplacePage() {
           <div className="flex items-center justify-center gap-3 mb-5">
             <div className="h-px w-8 bg-[#D4AF37]" />
             <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-              Simple et rapide
+              {t('landing.howItWorks')}
             </p>
             <div className="h-px w-8 bg-[#D4AF37]" />
           </div>
           <h2 id="how-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
-            Commencez en 3 étapes
+            {t('landing.howTitle')}
           </h2>
         </div>
 
         <div className="grid md:grid-cols-3 gap-10 reveal-stagger">
-          {HOW_IT_WORKS.map((item, i) => {
+          {HOW_IT_WORKS_KEYS.map((item, i) => {
             const Icon = item.icon
             return (
               <div key={item.step} className="reveal group relative text-center">
-                {/* Connecteur */}
                 {i < 2 && (
                   <div className="hidden md:block absolute top-14 left-[calc(50%+70px)] w-[calc(100%-140px)] h-px bg-gradient-to-r from-[#D4AF37]/40 to-[#D4AF37]/10" />
                 )}
-
-                {/* Numéro + Icône */}
                 <div className="relative inline-flex items-center justify-center w-28 h-28 mb-8">
                   <div className="absolute inset-0 rounded-3xl bg-[#1E3A5F]/[0.04] rotate-6 group-hover:rotate-12 transition-transform duration-700" />
                   <div className="absolute inset-0 rounded-3xl bg-[#D4AF37]/[0.03] -rotate-3 group-hover:-rotate-6 transition-transform duration-700" />
@@ -401,9 +356,8 @@ export default function MarketplacePage() {
                     {item.step}
                   </span>
                 </div>
-
-                <h3 className="font-semibold text-gray-900 text-lg mb-3">{item.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed max-w-[280px] mx-auto">{item.desc}</p>
+                <h3 className="font-semibold text-gray-900 text-lg mb-3">{t(item.titleKey)}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed max-w-[280px] mx-auto">{t(item.descKey)}</p>
               </div>
             )
           })}
@@ -414,7 +368,7 @@ export default function MarketplacePage() {
             to="/register"
             className="btn-magnetic inline-flex items-center gap-2.5 bg-[#1E3A5F] text-white font-semibold px-8 py-4 rounded-xl hover:bg-[#162d4a] shadow-xl shadow-[#1E3A5F]/15 text-sm"
           >
-            Créer mon compte gratuitement <ArrowRight className="w-4 h-4" />
+            {t('landing.createFreeAccount')} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -437,38 +391,34 @@ export default function MarketplacePage() {
             <div className="flex items-center justify-center gap-3 mb-5">
               <div className="h-px w-8 bg-[#D4AF37]/60" />
               <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-                Conçu pour l'Afrique
+                {t('landing.designedForAfrica')}
               </p>
               <div className="h-px w-8 bg-[#D4AF37]/60" />
             </div>
             <h2 id="features-title" className="font-display text-4xl md:text-6xl text-white font-light leading-tight mb-5">
-              Pourquoi choisir Roofly ?
+              {t('landing.whyRoofly')}
             </h2>
             <p className="text-white/40 text-sm max-w-lg mx-auto leading-relaxed">
-              La première plateforme de gestion immobilière pensée pour les réalités du marché africain.
+              {t('landing.whyRooflyDesc')}
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 reveal-stagger">
-            {FEATURES.map((feat) => {
+            {FEATURES_KEYS.map((feat) => {
               const Icon = feat.icon
               return (
                 <div
-                  key={feat.title}
+                  key={feat.titleKey}
                   className="reveal group relative glass-dark rounded-2xl p-8 hover:bg-white/[0.08] transition-all duration-500"
                 >
-                  {/* Icône */}
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110"
                     style={{ backgroundColor: `${feat.accent}15` }}
                   >
                     <Icon className="w-5.5 h-5.5" style={{ color: feat.accent }} />
                   </div>
-
-                  <h3 className="text-white font-semibold text-base mb-3">{feat.title}</h3>
-                  <p className="text-white/45 text-sm leading-relaxed">{feat.desc}</p>
-
-                  {/* Bottom accent line */}
+                  <h3 className="text-white font-semibold text-base mb-3">{t(feat.titleKey)}</h3>
+                  <p className="text-white/45 text-sm leading-relaxed">{t(feat.descKey)}</p>
                   <div
                     className="absolute bottom-0 left-8 right-8 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{ background: `linear-gradient(90deg, transparent, ${feat.accent}40, transparent)` }}
@@ -489,13 +439,13 @@ export default function MarketplacePage() {
             <div className="flex items-center gap-3 mb-4">
               <div className="h-px w-8 bg-[#D4AF37]" />
               <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-                Sélection exclusive
+                {t('marketplace.exclusive')}
               </p>
             </div>
             <h2 id="listings-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
               {Object.keys(filters).some(k => filters[k as keyof ListingFilters] !== undefined)
-                ? `${listings.length} résultat${listings.length > 1 ? 's' : ''}`
-                : 'Nos propriétés'}
+                ? t('marketplace.results', { count: listings.length })
+                : t('marketplace.ourProperties')}
             </h2>
           </div>
           {Object.keys(filters).some(k => filters[k as keyof ListingFilters] !== undefined) && (
@@ -503,7 +453,7 @@ export default function MarketplacePage() {
               onClick={() => { setFilters({}); setSearch({ city: '', type: '', minPrice: '', maxPrice: '' }) }}
               className="text-sm text-gray-400 hover:text-gray-700 transition-colors border border-gray-200 px-4 py-2.5 rounded-xl"
             >
-              Réinitialiser
+              {t('marketplace.reset')}
             </button>
           )}
         </div>
@@ -524,8 +474,8 @@ export default function MarketplacePage() {
         ) : listings.length === 0 ? (
           <div className="text-center py-32 reveal">
             <p className="font-display text-7xl text-gray-100 mb-5">∅</p>
-            <p className="text-gray-400 text-lg">Aucune propriété disponible pour le moment</p>
-            <p className="text-gray-300 text-sm mt-2">De nouvelles propriétés sont ajoutées chaque jour</p>
+            <p className="text-gray-400 text-lg">{t('marketplace.noProperties')}</p>
+            <p className="text-gray-300 text-sm mt-2">{t('marketplace.newDaily')}</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
@@ -543,12 +493,12 @@ export default function MarketplacePage() {
             <div className="flex items-center justify-center gap-3 mb-5">
               <div className="h-px w-8 bg-[#D4AF37]" />
               <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-                Témoignages
+                {t('landing.testimonials')}
               </p>
               <div className="h-px w-8 bg-[#D4AF37]" />
             </div>
             <h2 id="testimonials-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight">
-              Ils nous font confiance
+              {t('landing.testimonialTitle')}
             </h2>
           </div>
 
@@ -595,15 +545,15 @@ export default function MarketplacePage() {
           <div className="flex items-center justify-center gap-3 mb-5">
             <div className="h-px w-8 bg-[#D4AF37]" />
             <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-              Présence panafricaine
+              {t('landing.panAfrican')}
             </p>
             <div className="h-px w-8 bg-[#D4AF37]" />
           </div>
           <h2 id="coverage-title" className="font-display text-4xl md:text-6xl text-[#1E3A5F] font-light leading-tight mb-5">
-            Actif dans 15 pays africains
+            {t('landing.coverageTitle')}
           </h2>
           <p className="text-gray-500 text-sm max-w-lg mx-auto leading-relaxed">
-            De Dakar à Lagos, de Douala à Accra. Roofly accompagne les propriétaires sur tout le continent.
+            {t('landing.coverageDesc')}
           </p>
         </div>
 
@@ -617,7 +567,7 @@ export default function MarketplacePage() {
               <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <span className="relative text-3xl mb-3 block group-hover:scale-125 transition-transform duration-500">{c.flag}</span>
               <p className="relative font-semibold text-gray-900 text-sm">{c.name}</p>
-              <p className="relative text-[#D4AF37] text-xs font-medium mt-1">{c.properties} biens</p>
+              <p className="relative text-[#D4AF37] text-xs font-medium mt-1">{c.properties} {t('landing.properties')}</p>
             </div>
           ))}
         </div>
@@ -643,21 +593,21 @@ export default function MarketplacePage() {
             <div className="absolute inset-0 flex flex-col items-start justify-end p-9">
               <div className="flex items-center gap-2 mb-4">
                 <Building2 className="w-4 h-4 text-[#D4AF37]" />
-                <p className="text-[#D4AF37] text-[10px] tracking-[0.35em] uppercase font-medium">Propriétaires</p>
+                <p className="text-[#D4AF37] text-[10px] tracking-[0.35em] uppercase font-medium">{t('landing.ownersCta')}</p>
               </div>
               <h3 className="font-display text-3xl md:text-4xl text-white font-light mb-5 leading-tight">
-                Gérez votre patrimoine<br />avec élégance.
+                {t('landing.ownersTitle').split('\n').map((line, i) => <span key={i}>{line}<br /></span>)}
               </h3>
               <div className="flex items-center gap-4">
                 <Link
                   to="/register"
                   className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#1E3A5F] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
                 >
-                  Démarrer gratuitement <ChevronRight className="w-4 h-4" />
+                  {t('landing.startFree')} <ChevronRight className="w-4 h-4" />
                 </Link>
                 <div className="hidden sm:flex items-center gap-2 text-white/50 text-xs">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Sans engagement</span>
+                  <span>{t('landing.noCommitment')}</span>
                 </div>
               </div>
             </div>
@@ -675,16 +625,16 @@ export default function MarketplacePage() {
             <div className="absolute inset-0 flex flex-col items-start justify-end p-9">
               <div className="flex items-center gap-2 mb-4">
                 <Users className="w-4 h-4 text-white" />
-                <p className="text-white/80 text-[10px] tracking-[0.35em] uppercase font-medium">Locataires</p>
+                <p className="text-white/80 text-[10px] tracking-[0.35em] uppercase font-medium">{t('landing.tenantsCta')}</p>
               </div>
               <h3 className="font-display text-3xl md:text-4xl text-white font-light mb-5 leading-tight">
-                Trouvez votre futur<br />chez-vous.
+                {t('landing.tenantsTitle').split('\n').map((line, i) => <span key={i}>{line}<br /></span>)}
               </h3>
               <Link
                 to="/register"
                 className="btn-magnetic inline-flex items-center gap-2 bg-white text-[#F97316] text-sm font-semibold px-6 py-3.5 rounded-xl shadow-lg"
               >
-                Explorer les biens <ChevronRight className="w-4 h-4" />
+                {t('landing.exploreProperties')} <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -705,17 +655,17 @@ export default function MarketplacePage() {
           <div className="flex items-center justify-center gap-3 mb-8">
             <div className="h-px w-10 bg-[#D4AF37]/60" />
             <p className="text-[#D4AF37] text-[11px] tracking-[0.35em] uppercase font-medium">
-              Rejoignez 10 000+ utilisateurs
+              {t('landing.joinUsers')}
             </p>
             <div className="h-px w-10 bg-[#D4AF37]/60" />
           </div>
 
           <h2 className="font-display text-4xl md:text-6xl text-white font-light leading-tight mb-7">
-            Prêt à simplifier votre<br />
-            <em className="italic text-[#D4AF37]">gestion immobilière</em> ?
+            {t('landing.readyToSimplify')}<br />
+            <em className="italic text-[#D4AF37]">{t('landing.realEstateManagement')}</em> ?
           </h2>
           <p className="text-white/40 text-sm mb-12 max-w-md mx-auto leading-relaxed">
-            Créez votre compte en 30 secondes. Gratuit, sans engagement, sans carte bancaire.
+            {t('landing.finalCtaDesc')}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -723,13 +673,13 @@ export default function MarketplacePage() {
               to="/register"
               className="btn-magnetic bg-[#D4AF37] text-white font-semibold px-9 py-4.5 rounded-xl hover:bg-[#C09F27] shadow-xl shadow-[#D4AF37]/20 text-sm flex items-center gap-2.5"
             >
-              Commencer gratuitement <ArrowRight className="w-4 h-4" />
+              {t('landing.startFreeNow')} <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/pricing"
               className="text-white/50 hover:text-white font-medium px-6 py-4 text-sm transition-colors flex items-center gap-2"
             >
-              Voir les tarifs <ChevronRight className="w-4 h-4" />
+              {t('landing.viewPricing')} <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -737,15 +687,15 @@ export default function MarketplacePage() {
           <div className="mt-16 flex flex-wrap items-center justify-center gap-10 text-white/25 text-xs">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              <span>Données chiffrées SSL</span>
+              <span>{t('landing.sslEncrypted')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Globe2 className="w-4 h-4" />
-              <span>15 pays couverts</span>
+              <span>{t('landing.countriesCovered')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4" />
-              <span>Support 24/7</span>
+              <span>{t('landing.support247')}</span>
             </div>
           </div>
         </div>

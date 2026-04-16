@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Users, Home, Key, Building2, Banknote, CreditCard, AlertTriangle, Sparkles, ChevronRight, Settings, TrendingUp, PieChart, BarChart3, Activity } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 import { currencyService } from '../../services/currency.service'
@@ -58,15 +59,15 @@ const DEMO_ANALYTICS: Analytics = {
   ],
 }
 
-const kpiConfig: Array<{ key: keyof AdminStats; label: string; icon: typeof Users; iconCls: string; isCurrency?: boolean }> = [
-  { key: 'totalUsers', label: 'Utilisateurs', icon: Users, iconCls: 'bg-blue-50 text-blue-600' },
-  { key: 'totalOwners', label: 'Propriétaires', icon: Home, iconCls: 'bg-[#1E3A5F]/8 text-[#1E3A5F]' },
-  { key: 'totalTenants', label: 'Locataires', icon: Key, iconCls: 'bg-emerald-50 text-emerald-600' },
-  { key: 'totalProperties', label: 'Biens', icon: Building2, iconCls: 'bg-violet-50 text-violet-600' },
-  { key: 'totalRevenue', label: 'Revenus', icon: Banknote, iconCls: 'bg-amber-50 text-amber-600', isCurrency: true },
-  { key: 'activeSubscriptions', label: 'Abonnements actifs', icon: CreditCard, iconCls: 'bg-[#F97316]/10 text-[#F97316]' },
-  { key: 'pendingReports', label: 'Signalements', icon: AlertTriangle, iconCls: 'bg-red-50 text-red-500' },
-  { key: 'newUsersThisMonth', label: 'Nouveaux ce mois', icon: Sparkles, iconCls: 'bg-teal-50 text-teal-600' },
+const kpiConfig: Array<{ key: keyof AdminStats; i18nKey: string; icon: typeof Users; iconCls: string; isCurrency?: boolean }> = [
+  { key: 'totalUsers', i18nKey: 'admin.totalUsers', icon: Users, iconCls: 'bg-blue-50 text-blue-600' },
+  { key: 'totalOwners', i18nKey: 'admin.owners', icon: Home, iconCls: 'bg-[#1E3A5F]/8 text-[#1E3A5F]' },
+  { key: 'totalTenants', i18nKey: 'admin.tenants', icon: Key, iconCls: 'bg-emerald-50 text-emerald-600' },
+  { key: 'totalProperties', i18nKey: 'admin.properties', icon: Building2, iconCls: 'bg-violet-50 text-violet-600' },
+  { key: 'totalRevenue', i18nKey: 'admin.totalRevenue', icon: Banknote, iconCls: 'bg-amber-50 text-amber-600', isCurrency: true },
+  { key: 'activeSubscriptions', i18nKey: 'admin.activeSubscriptions', icon: CreditCard, iconCls: 'bg-[#F97316]/10 text-[#F97316]' },
+  { key: 'pendingReports', i18nKey: 'admin.pendingReports', icon: AlertTriangle, iconCls: 'bg-red-50 text-red-500' },
+  { key: 'newUsersThisMonth', i18nKey: 'admin.newUsersThisMonth', icon: Sparkles, iconCls: 'bg-teal-50 text-teal-600' },
 ]
 
 const PLAN_COLORS: Record<string, string> = {
@@ -83,16 +84,17 @@ const PLAN_LABELS: Record<string, string> = {
   BUSINESS: 'Business',
 }
 
-const quickLinks = [
-  { to: '/admin/users', label: 'Gérer les utilisateurs', icon: Users, iconCls: 'bg-blue-50 text-blue-600' },
-  { to: '/admin/properties', label: 'Voir tous les biens', icon: Building2, iconCls: 'bg-violet-50 text-violet-600' },
-  { to: '/admin/payments', label: 'Tous les paiements', icon: Banknote, iconCls: 'bg-emerald-50 text-emerald-600' },
-  { to: '/admin/reports', label: 'Signalements', icon: AlertTriangle, iconCls: 'bg-red-50 text-red-500' },
-  { to: '/admin/subscriptions', label: 'Abonnements', icon: CreditCard, iconCls: 'bg-[#F97316]/10 text-[#F97316]' },
-  { to: '/admin/settings', label: 'Paramètres admin', icon: Settings, iconCls: 'bg-gray-100 text-gray-600' },
+const quickLinksConfig = [
+  { to: '/admin/users', i18nKey: 'admin.manageUsers', icon: Users, iconCls: 'bg-blue-50 text-blue-600' },
+  { to: '/admin/properties', i18nKey: 'admin.viewProperties', icon: Building2, iconCls: 'bg-violet-50 text-violet-600' },
+  { to: '/admin/payments', i18nKey: 'admin.viewPayments', icon: Banknote, iconCls: 'bg-emerald-50 text-emerald-600' },
+  { to: '/admin/reports', i18nKey: 'admin.viewReports', icon: AlertTriangle, iconCls: 'bg-red-50 text-red-500' },
+  { to: '/admin/subscriptions', i18nKey: 'admin.viewSubscriptions', icon: CreditCard, iconCls: 'bg-[#F97316]/10 text-[#F97316]' },
+  { to: '/admin/settings', i18nKey: 'admin.platformSettings', icon: Settings, iconCls: 'bg-gray-100 text-gray-600' },
 ]
 
 export default function AdminDashboardPage() {
+  const { t } = useTranslation()
   const { data: rawStats, isLoading } = useQuery<AdminStats>({
     queryKey: ['admin-stats'],
     queryFn: adminService.getStats,
@@ -141,28 +143,28 @@ export default function AdminDashboardPage() {
                   <div className="w-2 h-2 rounded-full bg-emerald-400" />
                   <div className="absolute inset-0 w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 </div>
-                <span className="text-[10px] font-semibold text-emerald-300 uppercase tracking-[0.15em]">Système opérationnel</span>
+                <span className="text-[10px] font-semibold text-emerald-300 uppercase tracking-[0.15em]">{t('admin.systemOperational')}</span>
               </div>
               <div className="h-px flex-1 max-w-[60px] bg-gradient-to-r from-[#D4AF37]/50 to-transparent" />
               <span className="text-[10px] font-semibold text-[#D4AF37] tracking-[0.25em] uppercase">Roofly Admin</span>
             </div>
 
             <h1 className="font-display text-4xl md:text-5xl font-light leading-[1.05] mb-3">
-              Panel <em className="italic bg-gradient-to-r from-[#D4AF37] via-[#F4D47A] to-[#D4AF37] bg-clip-text text-transparent font-normal">administrateur</em>
+              {t('admin.title')}
             </h1>
             <p className="text-white/50 text-sm max-w-lg leading-relaxed">
-              Vue globale de la plateforme Roofly — supervise les utilisateurs, revenus, plans et signalements en temps réel.
+              {t('admin.subtitle')}
             </p>
           </div>
 
           <div className="flex flex-col gap-2.5 items-end">
             <div className="flex items-center gap-2 px-4 py-2.5 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-xs font-semibold text-white">
               <Activity className="w-3.5 h-3.5 text-[#D4AF37]" />
-              {stats.totalUsers.toLocaleString('fr-FR')} utilisateurs
+              {t('admin.userCount', { count: stats.totalUsers })}
             </div>
             <div className="flex items-center gap-2 px-4 py-2.5 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-xs font-semibold text-white/80">
               <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-              {stats.activeSubscriptions} abonnements actifs
+              {stats.activeSubscriptions} {t('admin.activeSubscriptions').toLowerCase()}
             </div>
           </div>
         </div>
@@ -194,7 +196,7 @@ export default function AdminDashboardPage() {
                   <Icon className="w-5 h-5" />
                 </div>
                 <p className="text-xl font-bold text-gray-900">{value}</p>
-                <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">{k.label}</p>
+                <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">{t(k.i18nKey)}</p>
               </div>
             )
           })}
@@ -211,8 +213,8 @@ export default function AdminDashboardPage() {
                 <BarChart3 className="w-4 h-4 text-[#1E3A5F]" />
               </div>
               <div>
-                <h2 className="font-display text-lg text-gray-900 font-medium">Revenus mensuels</h2>
-                <p className="text-[11px] text-gray-400">6 derniers mois</p>
+                <h2 className="font-display text-lg text-gray-900 font-medium">{t('admin.monthlyRevenue')}</h2>
+                <p className="text-[11px] text-gray-400">{t('ownerDash.last6months')}</p>
               </div>
             </div>
             <div className="text-right">
@@ -280,7 +282,7 @@ export default function AdminDashboardPage() {
                 {totalPlanUsers}
               </text>
               <text x="18" y="23" textAnchor="middle" className="fill-gray-400 text-[3px]">
-                utilisateurs
+                {t('admin.totalUsers').toLowerCase()}
               </text>
             </svg>
 
@@ -320,8 +322,8 @@ export default function AdminDashboardPage() {
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
             <div>
-              <h2 className="font-display text-lg text-gray-900 font-medium">Inscriptions mensuelles</h2>
-              <p className="text-[11px] text-gray-400">Croissance des utilisateurs</p>
+              <h2 className="font-display text-lg text-gray-900 font-medium">{t('admin.userGrowth')}</h2>
+              <p className="text-[11px] text-gray-400">{t('admin.newUsersThisMonth')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 rounded-lg">
@@ -353,7 +355,7 @@ export default function AdminDashboardPage() {
 
       {/* ═══ Quick Links ═══ */}
       <div className="dash-actions grid grid-cols-2 md:grid-cols-3 gap-4">
-        {quickLinks.map((link) => {
+        {quickLinksConfig.map((link) => {
           const Icon = link.icon
           return (
             <Link
@@ -365,7 +367,7 @@ export default function AdminDashboardPage() {
                 <div className={`w-10 h-10 rounded-xl ${link.iconCls} flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors flex-1">{link.label}</span>
+                <span className="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors flex-1">{t(link.i18nKey)}</span>
                 <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-[#D4AF37] group-hover:translate-x-0.5 transition-all" />
               </div>
             </Link>

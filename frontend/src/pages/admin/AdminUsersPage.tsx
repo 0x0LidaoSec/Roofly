@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Search, Eye, Users, Crown } from 'lucide-react'
 import { adminService } from '../../services/admin.service'
 import { ManagePlanModal } from '../../components/admin/ManagePlanModal'
@@ -23,11 +24,12 @@ const PLAN_CFG: Record<string, { cls: string }> = {
   PRO: { cls: 'bg-[#F97316]/10 text-[#F97316] border-[#F97316]/20' },
   BUSINESS: { cls: 'bg-[#1E3A5F] text-white border-[#1E3A5F]' },
 }
-const ROLE_LABELS: Record<string, string> = { OWNER: 'Proprietaire', TENANT: 'Locataire', ADMIN: 'Admin' }
+const ROLE_I18N: Record<string, string> = { OWNER: 'admin.owner', TENANT: 'admin.tenant', ADMIN: 'auth.administrator' }
 
 const inputClass = 'bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F2937]/15 focus:border-[#1F2937] transition-all placeholder-gray-300'
 
 export default function AdminUsersPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
@@ -49,24 +51,24 @@ export default function AdminUsersPage() {
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <div className="dash-header">
-        <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
-        <p className="text-sm text-gray-500 mt-0.5">{users.length} utilisateur{users.length > 1 ? 's' : ''}</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t('admin.users')}</h1>
+        <p className="text-sm text-gray-500 mt-0.5">{t('admin.userCount', { count: users.length })}</p>
       </div>
 
       {/* Filtres */}
       <div className="dash-actions flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher nom, email..." className={`${inputClass} w-full pl-10`} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('admin.searchUsers')} className={`${inputClass} w-full pl-10`} />
         </div>
         <select value={role} onChange={(e) => setRole(e.target.value)} className={inputClass}>
-          <option value="">Tous roles</option>
-          <option value="OWNER">Proprietaire</option>
-          <option value="TENANT">Locataire</option>
-          <option value="ADMIN">Admin</option>
+          <option value="">{t('admin.allRoles')}</option>
+          <option value="OWNER">{t('admin.owner')}</option>
+          <option value="TENANT">{t('admin.tenant')}</option>
+          <option value="ADMIN">{t('auth.administrator')}</option>
         </select>
         <select value={plan} onChange={(e) => setPlan(e.target.value)} className={inputClass}>
-          <option value="">Tous plans</option>
+          <option value="">{t('admin.allPlans')}</option>
           <option value="FREE">Free</option>
           <option value="STARTER">Starter</option>
           <option value="PRO">Pro</option>
@@ -81,18 +83,18 @@ export default function AdminUsersPage() {
           <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-5">
             <Users className="w-8 h-8 text-gray-300" />
           </div>
-          <p className="text-gray-500 text-lg font-medium">Aucun utilisateur trouve</p>
+          <p className="text-gray-500 text-lg font-medium">{t('admin.noUsersFound')}</p>
         </div>
       ) : (
         <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Utilisateur</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">Role</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">Plan</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Statut</th>
-                <th className="px-5 py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Actions</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('admin.users')}</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">{t('admin.role')}</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">{t('admin.planCol')}</th>
+                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('admin.statusCol')}</th>
+                <th className="px-5 py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('admin.actionsCol')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -111,7 +113,7 @@ export default function AdminUsersPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-600 text-xs">{ROLE_LABELS[u.role] ?? u.role}</td>
+                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-600 text-xs">{t(ROLE_I18N[u.role] ?? u.role)}</td>
                     <td className="px-5 py-3.5 hidden md:table-cell">
                       <div className="flex items-center gap-2">
                         <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${planCfg?.cls ?? 'bg-gray-100'}`}>{u.plan}</span>
@@ -127,7 +129,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100'}`}>
-                        {u.isActive ? 'Actif' : 'Suspendu'}
+                        {u.isActive ? t('admin.active') : t('admin.suspended')}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -144,7 +146,7 @@ export default function AdminUsersPage() {
                           <Eye className="w-4 h-4" />
                         </Link>
                         <button onClick={() => toggleMutation.mutate(u.id)} className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border border-gray-200 text-gray-500 hover:bg-gray-50">
-                          {u.isActive ? 'Suspendre' : 'Activer'}
+                          {u.isActive ? t('admin.suspend') : t('admin.activate')}
                         </button>
                       </div>
                     </td>
