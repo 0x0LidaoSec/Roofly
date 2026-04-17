@@ -1,10 +1,16 @@
 // Script de création d'un compte admin Roofly
-// Usage : npx tsx scripts/create-admin.ts
+// Usage : npm run admin:create
 import { createClient } from '@supabase/supabase-js'
 import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
+import { existsSync } from 'fs'
+import { resolve } from 'path'
 
-dotenv.config()
+// Charge d'abord .env puis bascule sur `env` (nom sans le point) si présent
+for (const name of ['.env', 'env', '.env.local']) {
+  const p = resolve(process.cwd(), name)
+  if (existsSync(p)) dotenv.config({ path: p, override: false })
+}
 
 const ADMIN_EMAIL = 'agaolidaognimghislain@gmail.com'
 const ADMIN_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD ?? 'Roofly@Admin2026!'
@@ -15,7 +21,13 @@ async function main() {
   const supabaseUrl = process.env.SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceKey) {
-    throw new Error('SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY doivent être définis')
+    console.error('\n❌ Variables manquantes')
+    console.error('   Renseigne SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY dans backend/.env')
+    console.error('   (DATABASE_URL et DIRECT_URL aussi requises pour Prisma)')
+    console.error('\n   Exemple :')
+    console.error('     cp backend/env backend/.env  # puis éditer les valeurs')
+    console.error('     npm run admin:create')
+    process.exit(1)
   }
 
   const supabase = createClient(supabaseUrl, serviceKey, {

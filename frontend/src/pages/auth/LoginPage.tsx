@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { SEO } from '../../components/shared/SEO'
+import { LanguageSwitcher } from '../../components/shared/LanguageSwitcher'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -33,8 +34,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
       <SEO title={t('auth.login')} description={t('auth.loginSubtitle')} canonical="/login" noIndex />
+
+      {/* Language switcher — top-right, discret */}
+      <div className="fixed top-4 right-4 z-40 lg:top-6 lg:right-6">
+        <LanguageSwitcher variant="light" />
+      </div>
 
       {/* ── LEFT — Brand panel ── */}
       <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden grain-overlay">

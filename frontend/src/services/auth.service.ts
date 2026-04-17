@@ -49,9 +49,15 @@ export const authService = {
       useAuthStore.getState().setAccessToken(authData.session.access_token)
     }
 
-    // Récupérer le profil complet depuis le backend
-    const { data } = await api.get<{ user: User }>('/api/auth/me')
-    return { data }
+    // Récupérer le profil complet depuis le backend — fallback sync-profile si /me échoue
+    // (cas OAuth ou première connexion après migration)
+    try {
+      const { data } = await api.get<{ user: User }>('/api/auth/me')
+      return { data }
+    } catch {
+      const { data } = await api.post<{ user: User }>('/api/auth/sync-profile')
+      return { data }
+    }
   },
 
   /**

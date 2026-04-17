@@ -11,7 +11,7 @@
 }
 
 /* ─── Base styles ────────────────────────────────────── */
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
 
 body {
   font-family: var(--font-sans);
@@ -20,9 +20,41 @@ body {
   color: #1C1C1E;
   background: #fff;
   line-height: 1.6;
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
-#root { min-height: 100svh; }
+#root { min-height: 100svh; overflow-x: hidden; }
+
+/* ─── Filet de securite global (anti-debordement) ─────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+img, video, svg, canvas, picture, iframe {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Empeche les chaines sans espaces (URLs, emails) de faire deborder */
+p, span, h1, h2, h3, h4, h5, h6, li, td, th, label, a, div {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Tables — si oubli du wrapper overflow-x-auto, on se protege */
+table { max-width: 100%; }
+
+/* Inputs/textarea par defaut dans leur conteneur */
+input, textarea, select, button { max-width: 100%; }
+
+/* Pre/code — pas de debordement horizontal */
+pre, code {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
 /* ─── Display font utility ───────────────────────────── */
 .font-display {

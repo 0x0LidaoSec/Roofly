@@ -65,7 +65,7 @@ export default function PublicLayout() {
 
             {/* CTA */}
             <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
-              <LanguageSwitcher />
+              <LanguageSwitcher variant={scrolled ? 'light' : 'dark'} />
               {isAuthenticated && user ? (
                 <div className="relative">
                   <button

@@ -8,6 +8,7 @@ import { Eye, EyeOff, ArrowRight, ArrowLeft, Building2, Key, Check, Mail } from 
 import axios from 'axios'
 import { authService } from '../../services/auth.service'
 import { maskEmail } from '../../lib/utils'
+import { LanguageSwitcher } from '../../components/shared/LanguageSwitcher'
 
 type Role = 'OWNER' | 'TENANT'
 type Step = 1 | 2 | 3
@@ -113,7 +114,12 @@ export default function RegisterPage() {
   const tenantFeatures = t('register.tenantFeatures', { returnObjects: true }) as string[]
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
+      {/* Language switcher — top-right, discret */}
+      <div className="fixed top-4 right-4 z-40 lg:top-6 lg:right-6">
+        <LanguageSwitcher variant="light" />
+      </div>
+
       <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden">
         <img src={bgImage} alt="Luxury property" className="absolute inset-0 w-full h-full object-cover transition-all duration-700" />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0D1B2E]/85 via-[#1E3A5F]/60 to-[#0D1B2E]/90" />

@@ -11,10 +11,20 @@ export function useAuth() {
 
   // Écouter les changements de session Supabase
   useEffect(() => {
-    // Initialiser avec la session existante
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        setAccessToken(session.access_token)
+    // Initialiser avec la session existante — et hydrater le profil si manquant
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) return
+      setAccessToken(session.access_token)
+
+      // Si la session Supabase est valide mais le store n'a pas d'utilisateur
+      // (refresh, cache localStorage vidé, sync OAuth), re-fetch le profil
+      if (!useAuthStore.getState().user) {
+        try {
+          const { data } = await authService.me()
+          setUser(data.user)
+        } catch {
+          // /me échoue (401 / profil manquant) → on laisse onAuthStateChange gérer
+        }
       }
     })
 
@@ -28,7 +38,7 @@ export function useAuth() {
     })
 
     return () => subscription.unsubscribe()
-  }, [setAccessToken, storeLogout])
+  }, [setAccessToken, setUser, storeLogout])
 
   const login = useCallback(
     async (email: string, password: string) => {

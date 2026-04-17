@@ -126,17 +126,18 @@ export default function TenantDashboardPage() {
   const { data: rawData, isLoading, isError } = useQuery<TenantDashboardData>({
     queryKey: ['tenant-dashboard'],
     queryFn: () => api.get('/api/tenant/lease').then((r) => r.data),
-    retry: 1,
+    retry: 0,
     staleTime: 60_000,
   })
 
   const [skeletonTimedOut, setSkeletonTimedOut] = useState(false)
   useEffect(() => {
-    const timer = setTimeout(() => setSkeletonTimedOut(true), 2500)
+    const timer = setTimeout(() => setSkeletonTimedOut(true), 1200)
     return () => clearTimeout(timer)
   }, [])
 
-  if (isLoading && !isError && !skeletonTimedOut) return <Skeleton />
+  // Skeleton uniquement sur premier rendu, et jamais au-delà de 1.2s
+  if (isLoading && !isError && !skeletonTimedOut && !rawData) return <Skeleton />
 
   const lease = rawData?.lease ?? DEMO_LEASE
   const isDemo = !rawData?.lease

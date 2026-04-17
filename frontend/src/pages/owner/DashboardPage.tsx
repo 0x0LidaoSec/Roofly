@@ -173,18 +173,19 @@ export default function DashboardPage() {
     queryKey: ['dashboard'],
     queryFn: () => api.get('/api/dashboard').then((r) => r.data),
     staleTime: 2 * 60 * 1000,
-    retry: 1,
+    retry: 0,
   })
 
   const [skeletonTimedOut, setSkeletonTimedOut] = useState(false)
   useEffect(() => {
-    const timer = setTimeout(() => setSkeletonTimedOut(true), 2500)
+    const timer = setTimeout(() => setSkeletonTimedOut(true), 1200)
     return () => clearTimeout(timer)
   }, [])
 
   const fmt = (n: number) => currencyService.format(n, currency)
 
-  if (isLoading && !isError && !skeletonTimedOut) return <SkeletonDashboard />
+  // Skeleton uniquement sur premier rendu, et jamais au-delà de 1.2s
+  if (isLoading && !isError && !skeletonTimedOut && !rawData) return <SkeletonDashboard />
 
   // Remplir avec données de démo si vide ou si l'API est down — le dashboard reste visuellement riche
   const FALLBACK: DashboardStats = {
@@ -205,7 +206,7 @@ export default function DashboardPage() {
     revenue: src.revenue?.current > 0 ? src.revenue : FALLBACK.revenue,
     payments: src.payments?.pending > 0 || src.payments?.late > 0 ? src.payments : FALLBACK.payments,
   }
-  const isDemo = !rawData || rawData.revenueChart.length === 0
+  const isDemo = !rawData || !rawData.revenueChart?.length
 
   const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
   const today = new Date()
