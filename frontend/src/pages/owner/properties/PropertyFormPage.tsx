@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 import { useProperty, useCreateProperty, useUpdateProperty } from '../../../hooks/useProperties'
 import { PhotoUploader } from '../../../components/shared/PhotoUploader'
 
@@ -40,11 +40,15 @@ export default function PropertyFormPage() {
   const update = useUpdateProperty()
 
   const [photos, setPhotos] = useState<string[]>([])
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [justSaved, setJustSaved] = useState(false)
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { currency: 'XOF', type: 'APARTMENT' },
   })
+
+  const isPending = create.isPending || update.isPending
 
   useEffect(() => {
     if (existing) {
@@ -60,17 +64,21 @@ export default function PropertyFormPage() {
   }, [existing, reset])
 
   const onSubmit = async (data: FormData) => {
+    setSubmitError(null)
+    const payload = { ...data, photos }
     try {
-      const payload = { ...data, photos }
-      if (isEdit) {
-        await update.mutateAsync({ id: id!, data: payload })
-        navigate(`/properties/${id}`)
-      } else {
-        const created = await create.mutateAsync(payload)
-        navigate(`/properties/${created.id}`)
-      }
+      const result = isEdit
+        ? await update.mutateAsync({ id: id!, data: payload })
+        : await create.mutateAsync(payload)
+      setJustSaved(true)
+      // Laisse le temps a l'utilisateur de voir le feedback "Enregistre !"
+      setTimeout(() => {
+        navigate(`/properties/${isEdit ? id : result.id}`)
+      }, 700)
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : t('ownerPages.error'))
+      setSubmitError(err instanceof Error ? err.message : t('ownerPages.error'))
+      // Scroll en haut pour voir le banner d'erreur
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
@@ -83,7 +91,30 @@ export default function PropertyFormPage() {
         <h1 className="text-2xl font-bold text-gray-900">{isEdit ? t('ownerPages.editProperty') : t('ownerPages.createProperty')}</h1>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5">
+      {submitError && (
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-semibold mb-0.5">Impossible d'enregistrer</p>
+            <p className="text-red-700/80 text-xs">{submitError}</p>
+          </div>
+        </div>
+      )}
+
+      {justSaved && (
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <div className="text-sm">
+            <p className="font-semibold">{isEdit ? 'Bien mis à jour' : 'Bien enregistré'}</p>
+            <p className="text-emerald-700/80 text-xs">Redirection vers la fiche...</p>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-5 relative">
+        {isPending && (
+          <div className="absolute inset-0 z-10 bg-white/60 backdrop-blur-[1px] rounded-2xl pointer-events-none" />
+        )}
         <div>
           <label className={labelClass}>{t('ownerPages.propertyName')}</label>
           <input {...register('name')} placeholder={t('ownerPages.propertyNamePlaceholder')} className={inputClass} />
@@ -162,17 +193,37 @@ export default function PropertyFormPage() {
           max={10}
         />
 
-        <div className="flex gap-3 pt-2">
-          <button type="button" onClick={() => navigate(-1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+        <div className="flex gap-3 pt-2 relative z-20">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            disabled={isPending || justSaved}
+            className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
             {t('ownerPages.cancel')}
           </button>
-          <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-[#1E3A5F] text-white rounded-xl text-sm font-semibold hover:bg-[#162d4a] disabled:opacity-60 transition-all shadow-sm hover:shadow-md">
-            {isSubmitting ? (
-              <span className="flex items-center justify-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          <button
+            type="submit"
+            disabled={isPending || justSaved}
+            className={`flex-1 py-3 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2 ${
+              justSaved
+                ? 'bg-emerald-600 text-white'
+                : 'bg-[#1E3A5F] text-white hover:bg-[#162d4a] hover:shadow-md disabled:opacity-70 disabled:cursor-wait'
+            }`}
+          >
+            {justSaved ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                Enregistré
+              </>
+            ) : isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
                 {t('ownerPages.saving')}
-              </span>
-            ) : isEdit ? t('ownerPages.update') : t('ownerPages.create')}
+              </>
+            ) : (
+              isEdit ? t('ownerPages.update') : t('ownerPages.create')
+            )}
           </button>
         </div>
       </form>
