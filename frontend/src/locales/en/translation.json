@@ -504,6 +504,8 @@
     "bathroomsLabel": "Bathrooms",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Property description...",
+    "photosLabel": "Property photos",
+    "photosHint": "Upload up to 10 photos — the first one is shown on the marketplace",
     "cancel": "Cancel",
     "saving": "Saving...",
     "update": "Update",

@@ -504,6 +504,8 @@
     "bathroomsLabel": "SDB",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Description du bien...",
+    "photosLabel": "Photos du bien",
+    "photosHint": "Ajoutez jusqu'à 10 photos — la 1re est affichée sur le marketplace",
     "cancel": "Annuler",
     "saving": "Enregistrement...",
     "update": "Mettre à jour",

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { ArrowLeft } from 'lucide-react'
 import { useProperty, useCreateProperty, useUpdateProperty } from '../../../hooks/useProperties'
+import { PhotoUploader } from '../../../components/shared/PhotoUploader'
 
 const schema = z.object({
   name: z.string().min(2),
@@ -38,28 +39,34 @@ export default function PropertyFormPage() {
   const create = useCreateProperty()
   const update = useUpdateProperty()
 
+  const [photos, setPhotos] = useState<string[]>([])
+
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { currency: 'XOF', type: 'APARTMENT' },
   })
 
   useEffect(() => {
-    if (existing) reset({
-      name: existing.name, type: existing.type, address: existing.address,
-      city: existing.city, country: existing.country, currency: existing.currency,
-      rentAmount: existing.rentAmount, surface: existing.surface ?? undefined,
-      rooms: existing.rooms ?? undefined, bathrooms: existing.bathrooms ?? undefined,
-      description: existing.description ?? undefined,
-    })
+    if (existing) {
+      reset({
+        name: existing.name, type: existing.type, address: existing.address,
+        city: existing.city, country: existing.country, currency: existing.currency,
+        rentAmount: existing.rentAmount, surface: existing.surface ?? undefined,
+        rooms: existing.rooms ?? undefined, bathrooms: existing.bathrooms ?? undefined,
+        description: existing.description ?? undefined,
+      })
+      setPhotos(existing.photos ?? [])
+    }
   }, [existing, reset])
 
   const onSubmit = async (data: FormData) => {
     try {
+      const payload = { ...data, photos }
       if (isEdit) {
-        await update.mutateAsync({ id: id!, data })
+        await update.mutateAsync({ id: id!, data: payload })
         navigate(`/properties/${id}`)
       } else {
-        const created = await create.mutateAsync(data)
+        const created = await create.mutateAsync(payload)
         navigate(`/properties/${created.id}`)
       }
     } catch (err: unknown) {
@@ -144,6 +151,16 @@ export default function PropertyFormPage() {
           <label className={labelClass}>{t('ownerPages.descriptionLabel')}</label>
           <textarea {...register('description')} rows={4} placeholder={t('ownerPages.descriptionPlaceholder')} className={`${inputClass} resize-none`} />
         </div>
+
+        <div className="h-px bg-gray-100" />
+
+        <PhotoUploader
+          label={t('ownerPages.photosLabel')}
+          hint={t('ownerPages.photosHint')}
+          value={photos}
+          onChange={setPhotos}
+          max={10}
+        />
 
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={() => navigate(-1)} className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
