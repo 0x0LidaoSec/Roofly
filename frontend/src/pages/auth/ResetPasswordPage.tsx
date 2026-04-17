@@ -21,9 +21,8 @@ export default function ResetPasswordPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const emailFromQuery = params.get('email') ?? ''
+  const email = params.get('email') ?? ''
 
-  const [email, setEmail] = useState(emailFromQuery)
   const [code, setCode] = useState<string[]>(Array(6).fill(''))
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -31,10 +30,10 @@ export default function ResetPasswordPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema) })
 
   useEffect(() => {
-    if (!emailFromQuery) {
+    if (!email) {
       navigate('/forgot-password', { replace: true })
     }
-  }, [emailFromQuery, navigate])
+  }, [email, navigate])
 
   const handleCodeChange = (idx: number, value: string) => {
     const digit = value.replace(/\D/g, '').slice(-1)
