@@ -62,20 +62,32 @@ export const authService = {
   },
 
   /**
-   * Mot de passe oublié — Supabase envoie l'email de reset
+   * Mot de passe oublié — envoie un code 6 chiffres par email (backend Resend)
    */
   forgotPassword: async (email: string) => {
-    const redirectTo = `${window.location.origin}/reset-password`
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
-    if (error) throw new Error(error.message)
+    await api.post('/api/auth/forgot-password', { email })
   },
 
   /**
-   * Réinitialisation du mot de passe (après clic sur le lien email)
+   * Vérifie le code 6 chiffres et retourne un resetToken court
    */
-  resetPassword: async (password: string) => {
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) throw new Error(error.message)
+  verifyResetCode: async (email: string, code: string) => {
+    const { data } = await api.post<{ resetToken: string }>('/api/auth/verify-reset-code', { email, code })
+    return data.resetToken
+  },
+
+  /**
+   * Réinitialise le mot de passe via le code ou le resetToken
+   */
+  resetPassword: async (payload: { email: string; code: string; newPassword: string } | { resetToken: string; newPassword: string }) => {
+    await api.post('/api/auth/reset-password', payload)
+  },
+
+  /**
+   * Vérifie l'email depuis le lien reçu dans le welcome email
+   */
+  verifyEmail: async (token: string) => {
+    await api.post('/api/auth/verify-email', { token })
   },
 
   /**
@@ -110,11 +122,10 @@ export const authService = {
   getSession: () => supabase.auth.getSession(),
 
   /**
-   * Renvoyer l'email de vérification via Supabase OTP
+   * Renvoyer l'email de vérification via backend (Resend)
    */
   resendVerification: async (email: string) => {
-    const { error } = await supabase.auth.resend({ type: 'signup', email })
-    if (error) throw new Error(error.message)
+    await api.post('/api/auth/resend-verification', { email })
   },
 
   /**

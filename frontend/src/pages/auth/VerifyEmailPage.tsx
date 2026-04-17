@@ -1,39 +1,31 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
-import { useAuthStore } from '../../store/authStore'
 import { authService } from '../../services/auth.service'
 
 export default function VerifyEmailPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const setUser = useAuthStore((s) => s.setUser)
-  const setAccessToken = useAuthStore((s) => s.setAccessToken)
+  const [params] = useSearchParams()
+  const token = params.get('token')
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session) {
-        setAccessToken(session.access_token)
-        try {
-          const { data } = await authService.me()
-          if (data.user) {
-            setUser(data.user)
-            setStatus('success')
-            const dest = data.user.role === 'TENANT' ? '/tenant/dashboard' : '/dashboard'
-            setTimeout(() => navigate(dest, { replace: true }), 2000)
-            return
-          }
-        } catch { /* profile not yet created */ }
+    if (!token) {
+      setStatus('error')
+      return
+    }
+    ;(async () => {
+      try {
+        await authService.verifyEmail(token)
         setStatus('success')
-        setTimeout(() => navigate('/login', { replace: true }), 2000)
-      } else {
+        setTimeout(() => navigate('/login', { replace: true }), 2500)
+      } catch {
         setStatus('error')
       }
-    })
-  }, [navigate, setUser, setAccessToken])
+    })()
+  }, [token, navigate])
 
   return (
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 bg-gray-50/50">
@@ -62,6 +54,9 @@ export default function VerifyEmailPage() {
             </div>
             <h2 className="font-bold text-xl text-gray-900 mb-2">{t('authPages.invalidLink')}</h2>
             <p className="text-gray-500 text-sm">{t('authPages.invalidLinkDesc')}</p>
+            <Link to="/login" className="mt-5 inline-block text-[#1E3A5F] text-sm font-medium hover:underline">
+              {t('authPages.backToLogin')}
+            </Link>
           </>
         )}
       </div>

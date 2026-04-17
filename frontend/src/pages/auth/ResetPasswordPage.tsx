@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Lock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { Lock, CheckCircle2, AlertCircle, KeyRound } from 'lucide-react'
 import { authService } from '../../services/auth.service'
-import { supabase } from '../../lib/supabase'
 
 const schema = z.object({
   password: z.string().min(8).regex(/[A-Z]/).regex(/[0-9]/),
@@ -20,45 +19,71 @@ const labelClass = 'block text-[10px] font-semibold text-gray-400 tracking-[0.15
 
 export default function ResetPasswordPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const emailFromQuery = params.get('email') ?? ''
+
+  const [email, setEmail] = useState(emailFromQuery)
+  const [code, setCode] = useState<string[]>(Array(6).fill(''))
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [ready, setReady] = useState(false)
+  const codeInputsRef = useRef<Array<HTMLInputElement | null>>([])
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema) })
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setReady(true)
-      }
-    })
-    return () => subscription.unsubscribe()
-  }, [])
+    if (!emailFromQuery) {
+      navigate('/forgot-password', { replace: true })
+    }
+  }, [emailFromQuery, navigate])
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) setReady(true)
-    })
-  }, [])
+  const handleCodeChange = (idx: number, value: string) => {
+    const digit = value.replace(/\D/g, '').slice(-1)
+    const next = [...code]
+    next[idx] = digit
+    setCode(next)
+    if (digit && idx < 5) codeInputsRef.current[idx + 1]?.focus()
+  }
+
+  const handleCodeKeyDown = (idx: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !code[idx] && idx > 0) {
+      codeInputsRef.current[idx - 1]?.focus()
+    }
+  }
+
+  const handleCodePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault()
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+    if (pasted.length) {
+      const next = pasted.split('').concat(Array(6).fill('')).slice(0, 6)
+      setCode(next)
+      codeInputsRef.current[Math.min(pasted.length, 5)]?.focus()
+    }
+  }
 
   const onSubmit = async (data: Form) => {
+    const joined = code.join('')
+    if (joined.length !== 6) {
+      setError(t('authPages.codeIncomplete'))
+      return
+    }
     try {
-      await authService.resetPassword(data.password)
+      setError(null)
+      await authService.resetPassword({ email, code: joined, newPassword: data.password })
       setDone(true)
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : t('authPages.resetError')
+      setError(msg)
+    }
+  }
+
+  const resendCode = async () => {
+    try {
+      setError(null)
+      await authService.forgotPassword(email)
     } catch {
       setError(t('authPages.resetError'))
     }
   }
-
-  if (!ready) return (
-    <div className="min-h-[calc(100vh-56px)] flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center max-w-sm w-full">
-        <div className="w-16 h-16 rounded-2xl bg-[#1E3A5F]/8 flex items-center justify-center mx-auto mb-5">
-          <Loader2 className="w-8 h-8 text-[#1E3A5F] animate-spin" />
-        </div>
-        <p className="text-gray-600 font-medium">{t('authPages.verifyingLink')}</p>
-      </div>
-    </div>
-  )
 
   return (
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center px-4 py-12 bg-gray-50/50">
@@ -76,19 +101,47 @@ export default function ResetPasswordPage() {
             <>
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-[#1E3A5F]/8 flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-[#1E3A5F]" />
+                  <KeyRound className="w-5 h-5 text-[#1E3A5F]" />
                 </div>
-                <h1 className="text-xl font-bold text-gray-900">{t('authPages.newPassword')}</h1>
+                <div>
+                  <h1 className="text-xl font-bold text-gray-900">{t('authPages.newPassword')}</h1>
+                  <p className="text-xs text-gray-400 mt-0.5 truncate">{email}</p>
+                </div>
               </div>
               {error && (
                 <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 rounded-xl px-4 py-3 border border-red-100 mb-4">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" /> {error}
                 </div>
               )}
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <div>
+                  <label className={labelClass}>{t('authPages.codeLabel')}</label>
+                  <div className="flex gap-2 justify-between">
+                    {code.map((digit, idx) => (
+                      <input
+                        key={idx}
+                        ref={(el) => { codeInputsRef.current[idx] = el }}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => handleCodeChange(idx, e.target.value)}
+                        onKeyDown={(e) => handleCodeKeyDown(idx, e)}
+                        onPaste={idx === 0 ? handleCodePaste : undefined}
+                        className="w-11 h-12 text-center text-lg font-bold bg-white border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F] transition-all"
+                      />
+                    ))}
+                  </div>
+                  <button type="button" onClick={resendCode} className="text-xs text-[#1E3A5F] hover:underline mt-2">
+                    {t('authPages.resendCode')}
+                  </button>
+                </div>
                 <div>
                   <label className={labelClass}>{t('authPages.newPasswordLabel')}</label>
-                  <input {...register('password')} type="password" className={inputClass} />
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-gray-300 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input {...register('password')} type="password" className={`${inputClass} pl-10`} />
+                  </div>
                   {errors.password && <p className="text-red-500 text-xs mt-1.5">{t('errors.passwordTooShort')}</p>}
                 </div>
                 <div>

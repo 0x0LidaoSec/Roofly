@@ -5,16 +5,16 @@ import {
   Container,
   Heading,
   Text,
-  Button,
+  Section,
   Hr,
 } from '@react-email/components'
 
 interface ResetPasswordEmailProps {
   firstName: string
-  resetUrl: string
+  code: string
 }
 
-export function ResetPasswordEmail({ firstName, resetUrl }: ResetPasswordEmailProps) {
+export function ResetPasswordEmail({ firstName, code }: ResetPasswordEmailProps) {
   return (
     <Html>
       <Head />
@@ -23,22 +23,33 @@ export function ResetPasswordEmail({ firstName, resetUrl }: ResetPasswordEmailPr
           <Heading style={{ color: '#1E3A5F', fontSize: 28 }}>Réinitialisation du mot de passe</Heading>
           <Text>Bonjour {firstName},</Text>
           <Text>
-            Vous avez demandé à réinitialiser votre mot de passe. Ce lien expire dans <strong>1 heure</strong>.
+            Voici votre code de vérification à 6 chiffres. Il expire dans <strong>15 minutes</strong>.
           </Text>
-          <Button
-            href={resetUrl}
+          <Section
             style={{
-              backgroundColor: '#1E3A5F',
-              color: '#fff',
-              padding: '12px 24px',
-              borderRadius: 8,
-              textDecoration: 'none',
+              textAlign: 'center',
+              margin: '28px 0',
+              padding: '20px 16px',
+              backgroundColor: '#ffffff',
+              border: '1px solid #e5e7eb',
+              borderRadius: 12,
             }}
           >
-            Réinitialiser mon mot de passe
-          </Button>
+            <Text
+              style={{
+                fontSize: 36,
+                fontWeight: 700,
+                letterSpacing: 12,
+                color: '#1E3A5F',
+                margin: 0,
+                fontFamily: 'monospace',
+              }}
+            >
+              {code}
+            </Text>
+          </Section>
           <Text style={{ color: '#6b7280', fontSize: 13 }}>
-            Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
+            Saisissez ce code sur la page de réinitialisation pour continuer. Si vous n'avez pas demandé cette réinitialisation, ignorez cet email — votre mot de passe reste inchangé.
           </Text>
           <Hr />
           <Text style={{ color: '#6b7280', fontSize: 12 }}>
