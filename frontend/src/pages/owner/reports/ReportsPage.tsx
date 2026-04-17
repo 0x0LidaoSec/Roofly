@@ -41,32 +41,32 @@ export default function ReportsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center"><TrendingUp className="w-5 h-5 text-emerald-600" /></div>
           </div>
-          <p className="text-xl font-bold text-gray-900">{fmt(stats?.totalRevenue ?? 0)}</p>
+          <p className="text-base md:text-xl font-bold text-gray-900 truncate">{fmt(stats?.totalRevenue ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Revenus totaux</p>
         </div>
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center"><TrendingDown className="w-5 h-5 text-red-500" /></div>
           </div>
-          <p className="text-xl font-bold text-gray-900">{fmt(stats?.totalExpenses ?? 0)}</p>
+          <p className="text-base md:text-xl font-bold text-gray-900 truncate">{fmt(stats?.totalExpenses ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Charges totales</p>
         </div>
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><BarChart3 className="w-5 h-5 text-[#1E3A5F]" /></div>
           </div>
-          <p className="text-xl font-bold text-gray-900">{fmt(stats?.netIncome ?? 0)}</p>
+          <p className="text-base md:text-xl font-bold text-gray-900 truncate">{fmt(stats?.netIncome ?? 0)}</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Revenu net</p>
         </div>
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
           <div className="flex items-start justify-between mb-3">
             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center"><Home className="w-5 h-5 text-amber-600" /></div>
           </div>
-          <p className="text-xl font-bold text-gray-900">{stats?.occupancyRate ?? 0}%</p>
+          <p className="text-base md:text-xl font-bold text-gray-900 truncate">{stats?.occupancyRate ?? 0}%</p>
           <p className="text-[10px] text-gray-400 tracking-wider uppercase mt-1">Taux d'occupation</p>
         </div>
       </div>
@@ -74,33 +74,35 @@ export default function ReportsPage() {
       {/* Monthly table */}
       {stats?.revenueByMonth && stats.revenueByMonth.length > 0 && (
         <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
+          <div className="px-4 md:px-5 py-4 border-b border-gray-100">
             <h2 className="font-semibold text-gray-900">Evolution mensuelle</h2>
             <p className="text-xs text-gray-400 mt-0.5">6 derniers mois</p>
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-50">
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Mois</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Revenus</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Charges</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">Net</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {stats.revenueByMonth.map((row) => {
-                const net = row.revenue - row.expenses
-                return (
-                  <tr key={row.month} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-5 py-3 font-medium capitalize">{row.month}</td>
-                    <td className="px-5 py-3 text-emerald-600 font-medium">{fmt(row.revenue)}</td>
-                    <td className="px-5 py-3 text-red-500">{fmt(row.expenses)}</td>
-                    <td className={`px-5 py-3 font-semibold ${net >= 0 ? 'text-gray-900' : 'text-red-600'}`}>{fmt(net)}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-50">
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">Mois</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">Revenus</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">Charges</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">Net</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {stats.revenueByMonth.map((row) => {
+                  const net = row.revenue - row.expenses
+                  return (
+                    <tr key={row.month} className="hover:bg-gray-50/50 transition-colors">
+                      <td className="px-3 md:px-5 py-3 font-medium capitalize whitespace-nowrap">{row.month}</td>
+                      <td className="px-3 md:px-5 py-3 text-emerald-600 font-medium whitespace-nowrap">{fmt(row.revenue)}</td>
+                      <td className="px-3 md:px-5 py-3 text-red-500 whitespace-nowrap">{fmt(row.expenses)}</td>
+                      <td className={`px-3 md:px-5 py-3 font-semibold whitespace-nowrap ${net >= 0 ? 'text-gray-900' : 'text-red-600'}`}>{fmt(net)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

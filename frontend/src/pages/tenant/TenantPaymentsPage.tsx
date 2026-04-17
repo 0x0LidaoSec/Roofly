@@ -32,27 +32,27 @@ export default function TenantPaymentsPage() {
     <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto">
       <h1 className="dash-header text-2xl font-bold text-gray-900">{t('tenantDash.myPayments')}</h1>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center mb-3">
-            <CreditCard className="w-5 h-5 text-emerald-600" />
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-emerald-50 flex items-center justify-center mb-2 md:mb-3">
+            <CreditCard className="w-4 h-4 md:w-5 md:h-5 text-emerald-600" />
           </div>
-          <p className="text-lg font-bold text-gray-900">{fmt(paid)}</p>
-          <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">{t('tenantDash.totalPaidKpi')}</p>
+          <p className="text-sm md:text-lg font-bold text-gray-900 truncate">{fmt(paid)}</p>
+          <p className="text-[9px] md:text-[10px] text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase mt-1 truncate">{t('tenantDash.totalPaidKpi')}</p>
         </div>
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center mb-3">
-            <Clock className="w-5 h-5 text-amber-600" />
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-amber-50 flex items-center justify-center mb-2 md:mb-3">
+            <Clock className="w-4 h-4 md:w-5 md:h-5 text-amber-600" />
           </div>
-          <p className="text-lg font-bold text-gray-900">{pendingCount}</p>
-          <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">{t('payment.statuses.PENDING')}</p>
+          <p className="text-sm md:text-lg font-bold text-gray-900">{pendingCount}</p>
+          <p className="text-[9px] md:text-[10px] text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase mt-1 truncate">{t('payment.statuses.PENDING')}</p>
         </div>
-        <div className="dash-kpi bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center mb-3">
-            <AlertCircle className="w-5 h-5 text-red-500" />
+        <div className="dash-kpi bg-white rounded-2xl p-3 md:p-5 shadow-sm border border-gray-100 min-w-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-red-50 flex items-center justify-center mb-2 md:mb-3">
+            <AlertCircle className="w-4 h-4 md:w-5 md:h-5 text-red-500" />
           </div>
-          <p className={`text-lg font-bold ${lateCount > 0 ? 'text-red-500' : 'text-gray-900'}`}>{lateCount}</p>
-          <p className="text-[10px] text-gray-400 tracking-[0.15em] uppercase mt-1">{t('payment.statuses.LATE')}</p>
+          <p className={`text-sm md:text-lg font-bold ${lateCount > 0 ? 'text-red-500' : 'text-gray-900'}`}>{lateCount}</p>
+          <p className="text-[9px] md:text-[10px] text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase mt-1 truncate">{t('payment.statuses.LATE')}</p>
         </div>
       </div>
 
@@ -67,29 +67,31 @@ export default function TenantPaymentsPage() {
         </div>
       ) : (
         <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-100">
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('tenantDash.monthCol')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('tenantDash.amountCol')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">{t('tenantDash.dueDateCol')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('tenantDash.statusCol')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {payments.map((p) => {
-                const cfg = STATUS_I18N[p.status]
-                return (
-                  <tr key={p.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-5 py-3.5 font-medium text-gray-900">{p.month}</td>
-                    <td className="px-5 py-3.5 font-semibold">{fmt(p.amount)}</td>
-                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-500">{new Date(p.dueDate).toLocaleDateString(locale)}</td>
-                    <td className="px-5 py-3.5"><span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${cfg?.cls}`}>{cfg ? t(cfg.key) : p.status}</span></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase">{t('tenantDash.monthCol')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase">{t('tenantDash.amountCol')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase hidden md:table-cell">{t('tenantDash.dueDateCol')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase">{t('tenantDash.statusCol')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {payments.map((p) => {
+                  const cfg = STATUS_I18N[p.status]
+                  return (
+                    <tr key={p.id} className="hover:bg-gray-50/50 transition-colors">
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 font-medium text-gray-900 whitespace-nowrap">{p.month}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 font-semibold whitespace-nowrap">{fmt(p.amount)}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 hidden md:table-cell text-gray-500 whitespace-nowrap">{new Date(p.dueDate).toLocaleDateString(locale)}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5"><span className={`text-[10px] px-2 md:px-2.5 py-1 rounded-full font-semibold border whitespace-nowrap ${cfg?.cls}`}>{cfg ? t(cfg.key) : p.status}</span></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

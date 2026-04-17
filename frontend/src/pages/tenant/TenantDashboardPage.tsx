@@ -298,14 +298,14 @@ export default function TenantDashboardPage() {
 
       {/* ═══ Payment history ═══ */}
       <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-        <div className="px-6 py-5 flex items-center justify-between border-b border-gray-100">
-          <div>
-            <h2 className="font-semibold text-gray-900 text-lg">{t('tenantDash.paymentHistory')}</h2>
+        <div className="px-4 md:px-6 py-4 md:py-5 flex items-center justify-between gap-3 border-b border-gray-100">
+          <div className="min-w-0">
+            <h2 className="font-semibold text-gray-900 text-base md:text-lg truncate">{t('tenantDash.paymentHistory')}</h2>
             <p className="text-xs text-gray-400 mt-0.5">{t('tenantDash.operations', { count: totalPayments })}</p>
           </div>
           <Link
             to="/tenant/payments"
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#F97316] hover:text-[#D4AF37] transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold text-[#F97316] hover:text-[#D4AF37] transition-colors flex-shrink-0 whitespace-nowrap"
           >
             {t('ownerDash.viewAll')} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -318,11 +318,11 @@ export default function TenantDashboardPage() {
               <div
                 key={p.id}
                 className={cn(
-                  'dash-row flex items-center justify-between px-6 py-4 hover:bg-gray-50/50 transition-all group',
+                  'dash-row flex items-center justify-between gap-3 px-4 md:px-6 py-3 md:py-4 hover:bg-gray-50/50 transition-all group',
                   i < Math.min(lease.payments.length, 6) - 1 && 'border-b border-gray-50',
                 )}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 md:gap-3 min-w-0 flex-1">
                   <div className={cn(
                     'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform',
                     p.status === 'PAID' ? 'bg-emerald-50' : p.status === 'LATE' ? 'bg-red-50' : 'bg-amber-50',
@@ -331,22 +331,26 @@ export default function TenantDashboardPage() {
                      p.status === 'LATE' ? <AlertCircle className="w-3.5 h-3.5 text-red-500" /> :
                      <Clock className="w-3.5 h-3.5 text-amber-500" />}
                   </div>
-                  <div>
-                    <span className="text-sm font-medium text-gray-700">{p.month}</span>
-                    <p className="text-[11px] text-gray-400">{new Date(p.dueDate).toLocaleDateString(locale)}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-700 truncate">{p.month}</p>
+                    <p className="text-[11px] text-gray-400 truncate">{new Date(p.dueDate).toLocaleDateString(locale)}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-sm font-bold text-gray-900">{fmt(p.amount)}</span>
+                <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
+                  <span className="text-xs md:text-sm font-bold text-gray-900 whitespace-nowrap">{fmt(p.amount)}</span>
                   <span className={cn(
-                    'inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-semibold border',
+                    'hidden sm:inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-semibold border whitespace-nowrap',
                     cfg?.cls,
                   )}>
                     <span className={cn('w-1.5 h-1.5 rounded-full', cfg?.dot)} />
                     {cfg ? t(cfg.key) : p.status}
                   </span>
+                  <span className={cn(
+                    'sm:hidden w-2 h-2 rounded-full flex-shrink-0',
+                    cfg?.dot,
+                  )} aria-label={cfg ? t(cfg.key) : p.status} />
                   {p.status === 'PAID' && (
-                    <Download className="w-3.5 h-3.5 text-gray-300 hover:text-[#F97316] transition-colors cursor-pointer" />
+                    <Download className="hidden md:block w-3.5 h-3.5 text-gray-300 hover:text-[#F97316] transition-colors cursor-pointer" />
                   )}
                 </div>
               </div>

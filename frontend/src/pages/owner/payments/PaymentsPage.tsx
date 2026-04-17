@@ -125,50 +125,52 @@ export default function PaymentsPage() {
         </div>
       ) : (
         <div className="dash-table bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-100">
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('nav.tenants')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden md:table-cell">{t('nav.properties')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('payment.month')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('common.amount')}</th>
-                <th className="px-5 py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('common.status')}</th>
-                <th className="px-5 py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {payments.map((p) => {
-                const cfg = STATUS_I18N[p.status]
-                return (
-                  <tr key={p.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#1E3A5F]/8 text-[#1E3A5F] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                          {p.tenant?.firstName?.[0]}{p.tenant?.lastName?.[0]}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('nav.tenants')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase hidden md:table-cell whitespace-nowrap">{t('nav.properties')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('payment.month')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('common.amount')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('common.status')}</th>
+                  <th className="px-3 md:px-5 py-3 md:py-3.5 text-right text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('common.actions')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {payments.map((p) => {
+                  const cfg = STATUS_I18N[p.status]
+                  return (
+                    <tr key={p.id} className="hover:bg-gray-50/50 transition-colors">
+                      <td className="px-3 md:px-5 py-3 md:py-3.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-[#1E3A5F]/8 text-[#1E3A5F] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                            {p.tenant?.firstName?.[0]}{p.tenant?.lastName?.[0]}
+                          </div>
+                          <span className="font-medium text-gray-900 whitespace-nowrap">{p.tenant?.firstName} {p.tenant?.lastName}</span>
                         </div>
-                        <span className="font-medium text-gray-900">{p.tenant?.firstName} {p.tenant?.lastName}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 hidden md:table-cell text-gray-500 text-xs">{p.lease?.property?.name}</td>
-                    <td className="px-5 py-3.5 text-gray-600">{p.month}</td>
-                    <td className="px-5 py-3.5 font-semibold">{fmt(p.amount)}</td>
-                    <td className="px-5 py-3.5"><span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold border ${cfg?.cls}`}>{cfg ? t(cfg.key) : p.status}</span></td>
-                    <td className="px-5 py-3.5 text-right">
-                      {p.status !== 'PAID' ? (
-                        <button onClick={() => updateStatus.mutate({ id: p.id, data: { status: 'PAID' } })} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium transition-colors">
-                          <Check className="w-3 h-3" /> {t('ownerPages.markPaid')}
-                        </button>
-                      ) : (
-                        <Link to={`/payments/${p.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors inline-block">
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 hidden md:table-cell text-gray-500 text-xs">{p.lease?.property?.name}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 text-gray-600 whitespace-nowrap">{p.month}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 font-semibold whitespace-nowrap">{fmt(p.amount)}</td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5"><span className={`text-[10px] px-2 md:px-2.5 py-1 rounded-full font-semibold border whitespace-nowrap ${cfg?.cls}`}>{cfg ? t(cfg.key) : p.status}</span></td>
+                      <td className="px-3 md:px-5 py-3 md:py-3.5 text-right whitespace-nowrap">
+                        {p.status !== 'PAID' ? (
+                          <button onClick={() => updateStatus.mutate({ id: p.id, data: { status: 'PAID' } })} className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium transition-colors">
+                            <Check className="w-3 h-3" /> {t('ownerPages.markPaid')}
+                          </button>
+                        ) : (
+                          <Link to={`/payments/${p.id}`} className="p-2 rounded-lg text-gray-400 hover:text-[#1E3A5F] hover:bg-[#1E3A5F]/5 transition-colors inline-block">
+                            <Eye className="w-4 h-4" />
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

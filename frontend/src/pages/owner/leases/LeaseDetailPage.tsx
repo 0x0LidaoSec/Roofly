@@ -99,32 +99,34 @@ export default function LeaseDetailPage() {
 
       {(lease.payments?.length ?? 0) > 0 && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
+          <div className="px-4 md:px-5 py-4 border-b border-gray-100">
             <h3 className="font-semibold text-gray-900">{t('ownerPages.paymentHistory')}</h3>
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-50">
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('payment.month')}</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('common.amount')}</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase hidden sm:table-cell">{t('ownerPages.dueDateLabel')}</th>
-                <th className="px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.15em] uppercase">{t('common.status')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {lease.payments?.map((p) => {
-                const pc = PAY_I18N[p.status]
-                return (
-                  <tr key={p.id} className="hover:bg-gray-50/50">
-                    <td className="px-5 py-3 font-medium">{p.month}</td>
-                    <td className="px-5 py-3 font-semibold">{fmt(p.amount)}</td>
-                    <td className="px-5 py-3 text-gray-500 hidden sm:table-cell">{new Date(p.dueDate).toLocaleDateString(locale)}</td>
-                    <td className="px-5 py-3"><span className={`text-[10px] px-2.5 py-1 rounded-full font-semibold ${pc?.cls}`}>{pc ? t(pc.key) : p.status}</span></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-50">
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('payment.month')}</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('common.amount')}</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase hidden sm:table-cell whitespace-nowrap">{t('ownerPages.dueDateLabel')}</th>
+                  <th className="px-3 md:px-5 py-3 text-left text-[10px] font-semibold text-gray-400 tracking-[0.12em] md:tracking-[0.15em] uppercase whitespace-nowrap">{t('common.status')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {lease.payments?.map((p) => {
+                  const pc = PAY_I18N[p.status]
+                  return (
+                    <tr key={p.id} className="hover:bg-gray-50/50">
+                      <td className="px-3 md:px-5 py-3 font-medium whitespace-nowrap">{p.month}</td>
+                      <td className="px-3 md:px-5 py-3 font-semibold whitespace-nowrap">{fmt(p.amount)}</td>
+                      <td className="px-3 md:px-5 py-3 text-gray-500 hidden sm:table-cell whitespace-nowrap">{new Date(p.dueDate).toLocaleDateString(locale)}</td>
+                      <td className="px-3 md:px-5 py-3"><span className={`text-[10px] px-2 md:px-2.5 py-1 rounded-full font-semibold whitespace-nowrap ${pc?.cls}`}>{pc ? t(pc.key) : p.status}</span></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
