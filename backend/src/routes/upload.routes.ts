@@ -17,8 +17,9 @@ router.post('/', upload.single('file'), async (req: Request, res: Response): Pro
       return
     }
 
-    const ext = path.extname(req.file.originalname)
-    const filename = `${req.user!.id}/${Date.now()}${ext}`
+    const ext = (path.extname(req.file.originalname) || '').toLowerCase()
+    const safeExt = /^\.[a-z0-9]{2,5}$/.test(ext) ? ext : ''
+    const filename = `${req.user!.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${safeExt}`
 
     const { data, error } = await supabase.storage
       .from(STORAGE_BUCKET)
@@ -28,14 +29,16 @@ router.post('/', upload.single('file'), async (req: Request, res: Response): Pro
       })
 
     if (error) {
-      res.status(500).json({ error: 'Erreur lors de l\'upload' })
+      console.error('[upload] Supabase error:', error)
+      res.status(500).json({ error: error.message || 'Erreur lors de l\'upload' })
       return
     }
 
     const { data: urlData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(data.path)
     res.json({ url: urlData.publicUrl })
-  } catch (_error) {
-    res.status(500).json({ error: 'Erreur lors de l\'upload' })
+  } catch (error) {
+    console.error('[upload] Unexpected error:', error)
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Erreur lors de l\'upload' })
   }
 })
 

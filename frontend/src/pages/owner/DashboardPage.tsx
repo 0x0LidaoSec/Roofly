@@ -78,7 +78,7 @@ function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; pr
 
 // ─── Occupancy ring SVG ──────────────────────────────────
 
-function OccupancyRing({ rate, label }: { rate: number; label: string }) {
+function OccupancyRing({ rate }: { rate: number }) {
   const r = 40
   const circ = 2 * Math.PI * r
   const offset = circ - (circ * Math.min(rate, 100)) / 100
@@ -95,9 +95,8 @@ function OccupancyRing({ rate, label }: { rate: number; label: string }) {
           className="dash-ring"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-bold text-gray-900"><AnimatedNumber value={rate} suffix="%" /></span>
-        <span className="text-[10px] text-gray-400 uppercase tracking-wider">{label}</span>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-xl font-bold text-gray-900 tabular-nums"><AnimatedNumber value={rate} suffix="%" /></span>
       </div>
     </div>
   )
@@ -334,7 +333,7 @@ export default function DashboardPage() {
 
         {/* Occupancy panel */}
         <div className="dash-panel bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col items-center justify-center text-center hover:shadow-md transition-shadow">
-          <OccupancyRing rate={data.properties.occupancyRate} label={t('ownerDash.occupancyRate')} />
+          <OccupancyRing rate={data.properties.occupancyRate} />
           <h3 className="font-semibold text-gray-900 mt-4">{t('ownerDash.occupancyRate')}</h3>
           <p className="text-xs text-gray-400 mt-1">
             {t('ownerDash.propertiesRented', { rented: data.properties.rented, total: data.properties.total })}
