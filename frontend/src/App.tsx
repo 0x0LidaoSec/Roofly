@@ -1,7 +1,31 @@
-import { Suspense, lazy } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import * as Sentry from '@sentry/react'
 import { useAuthStore } from './store/authStore'
+
+// Remet le scroll en haut a chaque changement de route, et gere les ancres (#listings, etc.)
+// Poll via rAF jusqu'a ce que l'element cible existe (utile avec les routes lazy + Suspense).
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1)
+      let attempts = 0
+      const tryScroll = () => {
+        const el = document.getElementById(id)
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else if (attempts++ < 30) {
+          requestAnimationFrame(tryScroll)
+        }
+      }
+      requestAnimationFrame(tryScroll)
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    }
+  }, [pathname, hash])
+  return null
+}
 
 // Layouts
 const PublicLayout = lazy(() => import('./components/layout/PublicLayout'))
@@ -97,6 +121,7 @@ function App() {
       }
     >
       <Suspense fallback={<PageLoader />}>
+        <ScrollToTop />
         <Routes>
           {/* Routes publiques */}
           <Route element={<PublicLayout />}>

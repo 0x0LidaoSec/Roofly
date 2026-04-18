@@ -48,12 +48,19 @@ export default function PublicLayout() {
             {/* Nav */}
             <nav className="hidden md:flex items-center gap-8">
               {[
-                { to: '/marketplace', label: t('nav.properties') },
+                { to: '/marketplace#listings', label: t('nav.properties'), anchor: 'listings' },
                 { to: '/pricing', label: t('nav.pricing') },
               ].map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
+                  onClick={(e) => {
+                    // Deja sur /marketplace -> on scrolle directement vers la section sans re-navigation
+                    if (item.anchor && location.pathname === '/marketplace') {
+                      e.preventDefault()
+                      document.getElementById(item.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }
+                  }}
                   className={`text-sm font-medium tracking-wide transition-colors underline-gold ${
                     scrolled ? 'text-gray-700 hover:text-[#1E3A5F]' : 'text-white/90 hover:text-white'
                   }`}

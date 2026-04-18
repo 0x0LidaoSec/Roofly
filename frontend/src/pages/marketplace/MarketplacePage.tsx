@@ -330,7 +330,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           HOW IT WORKS — Editorial 3-step
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="how-title">
+      <section className="cv-auto max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="how-title">
         <div className="text-center mb-20 reveal">
           <div className="flex items-center justify-center gap-3 mb-5">
             <div className="h-px w-8 bg-[#D4AF37]" />
@@ -385,7 +385,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           FEATURES GRID — Dark cinematic panel
       ══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#0D1B2E] py-28 px-6 relative overflow-hidden grain-overlay" aria-labelledby="features-title">
+      <section className="cv-auto bg-[#0D1B2E] py-28 px-6 relative overflow-hidden grain-overlay" aria-labelledby="features-title">
         {/* Ambient orbs */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute top-20 left-1/4 w-[600px] h-[600px] rounded-full bg-[#D4AF37] blur-[180px] opacity-[0.04]" />
@@ -493,7 +493,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           TESTIMONIALS — Editorial cards
       ══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#FAFAF8] py-28 px-6 border-t border-gray-100" aria-labelledby="testimonials-title">
+      <section className="cv-auto bg-[#FAFAF8] py-28 px-6 border-t border-gray-100" aria-labelledby="testimonials-title">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-20 reveal">
             <div className="flex items-center justify-center gap-3 mb-5">
@@ -546,7 +546,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           AFRICAN COVERAGE — Country cards with hover
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="coverage-title">
+      <section className="cv-auto max-w-7xl mx-auto px-6 md:px-10 py-28" aria-labelledby="coverage-title">
         <div className="text-center mb-20 reveal">
           <div className="flex items-center justify-center gap-3 mb-5">
             <div className="h-px w-8 bg-[#D4AF37]" />
@@ -585,7 +585,7 @@ export default function MarketplacePage() {
       {/* ══════════════════════════════════════════════════════════════
           DUAL CTA — Owner + Tenant
       ══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-28" aria-label="Appels à l'action">
+      <section className="cv-auto max-w-7xl mx-auto px-6 md:px-10 py-28" aria-label="Appels à l'action">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Owner CTA */}
           <div className="reveal relative h-[22rem] rounded-3xl overflow-hidden group">
@@ -653,7 +653,7 @@ export default function MarketplacePage() {
           FINAL CTA — Dark cinematic with grain (hidden when connected)
       ══════════════════════════════════════════════════════════════ */}
       {!isAuthenticated && (
-      <section className="relative bg-[#0D1B2E] py-32 px-6 overflow-hidden grain-overlay" aria-label="Inscription">
+      <section className="cv-auto relative bg-[#0D1B2E] py-32 px-6 overflow-hidden grain-overlay" aria-label="Inscription">
         {/* Ambient orbs */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full bg-[#D4AF37] blur-[200px] opacity-[0.05]" />

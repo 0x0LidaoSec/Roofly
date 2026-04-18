@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { getEffectivePlan, PLAN_LIMITS, PlanKey } from '../lib/plans'
+import { bumpMarketplaceVersion } from './marketplace.controller'
 import type { CreatePropertyInput, UpdatePropertyInput } from '../schemas/property.schema'
 
 // GET /api/properties — liste des biens du propriétaire connecté
@@ -89,6 +90,9 @@ export async function updateProperty(req: Request, res: Response): Promise<void>
     }
     const data = req.body as UpdatePropertyInput
     const property = await prisma.property.update({ where: { id }, data })
+    // Si le bien etait/est publie, on invalide le cache marketplace pour que les nouvelles
+    // infos (prix, photos, statut...) soient visibles immediatement.
+    if (existing.isPublished || property.isPublished) await bumpMarketplaceVersion()
     res.json(property)
   } catch (_error) {
     res.status(500).json({ error: 'Erreur lors de la mise à jour du bien' })
@@ -107,6 +111,7 @@ export async function deleteProperty(req: Request, res: Response): Promise<void>
       return
     }
     await prisma.property.delete({ where: { id } })
+    if (existing.isPublished) await bumpMarketplaceVersion()
     res.status(204).send()
   } catch (_error) {
     res.status(500).json({ error: 'Erreur lors de la suppression du bien' })
@@ -129,6 +134,8 @@ export async function togglePublish(req: Request, res: Response): Promise<void> 
       where: { id },
       data: { isPublished, publishedAt: isPublished ? new Date() : null },
     })
+    // Publication OU depublication -> la liste publique change, on invalide
+    await bumpMarketplaceVersion()
     res.json(property)
   } catch (_error) {
     res.status(500).json({ error: 'Erreur lors de la publication' })

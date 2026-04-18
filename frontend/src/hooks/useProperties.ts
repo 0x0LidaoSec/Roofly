@@ -20,7 +20,10 @@ export function useCreateProperty() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (data: CreatePropertyData) => propertiesService.create(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['properties'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['properties'] })
+      qc.invalidateQueries({ queryKey: ['marketplace'] })
+    },
   })
 }
 
@@ -32,6 +35,7 @@ export function useUpdateProperty() {
     onSuccess: (_data, { id }) => {
       qc.invalidateQueries({ queryKey: ['properties'] })
       qc.invalidateQueries({ queryKey: ['properties', id] })
+      qc.invalidateQueries({ queryKey: ['marketplace'] })
     },
   })
 }
@@ -40,7 +44,10 @@ export function useDeleteProperty() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => propertiesService.delete(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['properties'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['properties'] })
+      qc.invalidateQueries({ queryKey: ['marketplace'] })
+    },
   })
 }
 
@@ -51,6 +58,7 @@ export function useTogglePublish() {
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ['properties'] })
       qc.invalidateQueries({ queryKey: ['properties', id] })
+      qc.invalidateQueries({ queryKey: ['marketplace'] })
     },
   })
 }
