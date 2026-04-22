@@ -14,14 +14,34 @@ export default function PublicLayout() {
   const { user, isAuthenticated } = useAuthStore()
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  // Ferme le menu mobile a chaque changement de route
+  useEffect(() => { setMobileNavOpen(false) }, [location.pathname, location.hash])
 
   const dashboardHref =
     user?.role === 'ADMIN' ? '/admin' : user?.role === 'OWNER' ? '/dashboard' : '/tenant/dashboard'
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    let rafId = 0
+    let lastScrolled = scrolled
+    const onScroll = () => {
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        const next = window.scrollY > 40
+        if (next !== lastScrolled) {
+          lastScrolled = next
+          setScrolled(next)
+        }
+      })
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
@@ -72,6 +92,22 @@ export default function PublicLayout() {
 
             {/* CTA */}
             <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
+              {/* Toggle menu mobile — hamburger epure (md:hidden) */}
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((o) => !o)}
+                aria-label={mobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                aria-expanded={mobileNavOpen}
+                className={`md:hidden w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${
+                  scrolled ? 'hover:bg-gray-100 text-[#1E3A5F]' : 'hover:bg-white/10 text-white'
+                }`}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  {mobileNavOpen
+                    ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M4 12h16M4 17h16" />}
+                </svg>
+              </button>
               <LanguageSwitcher variant={scrolled ? 'light' : 'dark'} />
               {isAuthenticated && user ? (
                 <div className="relative">
@@ -143,6 +179,44 @@ export default function PublicLayout() {
               )}
             </div>
           </div>
+
+          {/* Panneau nav mobile — md:hidden, se plie sous le header */}
+          {mobileNavOpen && (
+            <div className="md:hidden bg-white border-t border-gray-100 shadow-lg">
+              <nav className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
+                {[
+                  { to: '/marketplace#listings', label: t('nav.properties'), anchor: 'listings' },
+                  { to: '/pricing', label: t('nav.pricing') },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={(e) => {
+                      if (item.anchor && location.pathname === '/marketplace') {
+                        e.preventDefault()
+                        document.getElementById(item.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }
+                      setMobileNavOpen(false)
+                    }}
+                    className="flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-[#1E3A5F] transition-colors"
+                  >
+                    <span>{item.label}</span>
+                    <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </Link>
+                ))}
+                {!isAuthenticated && (
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-[#1E3A5F] transition-colors border-t border-gray-50 mt-1 pt-4"
+                  >
+                    <span>{t('auth.login')}</span>
+                    <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </Link>
+                )}
+              </nav>
+            </div>
+          )}
         </header>
       )}
 

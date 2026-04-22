@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
@@ -58,27 +58,34 @@ const MONTH_I18N: Record<string, string> = {
 }
 
 // ─── Animated number counter ────────────────────────────
-
-function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
-  const [display, setDisplay] = useState(0)
+// Anime le compteur via requestAnimationFrame : plus fluide que setInterval,
+// calé sur le rafraichissement ecran, et easing out naturel.
+const AnimatedNumber = memo(function AnimatedNumber({
+  value, prefix = '', suffix = '',
+}: { value: number; prefix?: string; suffix?: string }) {
+  const [display, setDisplay] = useState(value === 0 ? 0 : 0)
   useEffect(() => {
     if (value === 0) { setDisplay(0); return }
-    let start = 0
     const duration = 800
-    const step = value / (duration / 16)
-    const timer = setInterval(() => {
-      start += step
-      if (start >= value) { setDisplay(value); clearInterval(timer) }
-      else setDisplay(Math.floor(start))
-    }, 16)
-    return () => clearInterval(timer)
+    const start = performance.now()
+    let rafId = 0
+    const tick = (now: number) => {
+      const elapsed = now - start
+      const t = Math.min(elapsed / duration, 1)
+      // easeOutCubic
+      const eased = 1 - Math.pow(1 - t, 3)
+      setDisplay(t === 1 ? value : Math.floor(value * eased))
+      if (t < 1) rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
   }, [value])
   return <>{prefix}{display.toLocaleString('fr-FR')}{suffix}</>
-}
+})
 
 // ─── Occupancy ring SVG ──────────────────────────────────
 
-function OccupancyRing({ rate }: { rate: number }) {
+const OccupancyRing = memo(function OccupancyRing({ rate }: { rate: number }) {
   const r = 40
   const circ = 2 * Math.PI * r
   const offset = circ - (circ * Math.min(rate, 100)) / 100
@@ -100,11 +107,11 @@ function OccupancyRing({ rate }: { rate: number }) {
       </div>
     </div>
   )
-}
+})
 
 // ─── KPI card ────────────────────────────────────────────
 
-function KpiCard({ label, value, sub, trend, icon: Icon, iconBg, accent }: {
+const KpiCard = memo(function KpiCard({ label, value, sub, trend, icon: Icon, iconBg, accent }: {
   label: string; value: string | number; sub?: string; trend?: number
   icon: React.ElementType; iconBg: string; accent?: string
 }) {
@@ -135,7 +142,7 @@ function KpiCard({ label, value, sub, trend, icon: Icon, iconBg, accent }: {
       {sub && <p className="relative text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
   )
-}
+})
 
 // ─── Skeleton ────────────────────────────────────────────
 
@@ -186,31 +193,37 @@ export default function DashboardPage() {
   // Skeleton uniquement sur premier rendu, et jamais au-delà de 1.2s
   if (isLoading && !isError && !skeletonTimedOut && !rawData) return <SkeletonDashboard />
 
-  // Remplir avec données de démo si vide ou si l'API est down — le dashboard reste visuellement riche
-  const FALLBACK: DashboardStats = {
-    properties: { total: 8, rented: 6, occupancyRate: 75 },
-    tenants: { total: 6 },
-    revenue: { current: 720000, previous: 580000, growth: 24 },
-    payments: { pending: 2, late: 1 },
-    recentPayments: DEMO_PAYMENTS,
-    revenueChart: DEMO_CHART,
-  }
-  const src = rawData ?? FALLBACK
-  const data: DashboardStats = {
-    ...src,
-    revenueChart: src.revenueChart?.length > 0 ? src.revenueChart : DEMO_CHART,
-    recentPayments: src.recentPayments?.length > 0 ? src.recentPayments : DEMO_PAYMENTS,
-    properties: src.properties?.total > 0 ? src.properties : FALLBACK.properties,
-    tenants: src.tenants?.total > 0 ? src.tenants : FALLBACK.tenants,
-    revenue: src.revenue?.current > 0 ? src.revenue : FALLBACK.revenue,
-    payments: src.payments?.pending > 0 || src.payments?.late > 0 ? src.payments : FALLBACK.payments,
-  }
-  const isDemo = !rawData || !rawData.revenueChart?.length
+  // Memoize tous les derived values pour eviter de recomputer a chaque tick du counter anime.
+  const { data, isDemo, maxChart } = useMemo(() => {
+    const FALLBACK: DashboardStats = {
+      properties: { total: 8, rented: 6, occupancyRate: 75 },
+      tenants: { total: 6 },
+      revenue: { current: 720000, previous: 580000, growth: 24 },
+      payments: { pending: 2, late: 1 },
+      recentPayments: DEMO_PAYMENTS,
+      revenueChart: DEMO_CHART,
+    }
+    const src = rawData ?? FALLBACK
+    const merged: DashboardStats = {
+      ...src,
+      revenueChart: src.revenueChart?.length > 0 ? src.revenueChart : DEMO_CHART,
+      recentPayments: src.recentPayments?.length > 0 ? src.recentPayments : DEMO_PAYMENTS,
+      properties: src.properties?.total > 0 ? src.properties : FALLBACK.properties,
+      tenants: src.tenants?.total > 0 ? src.tenants : FALLBACK.tenants,
+      revenue: src.revenue?.current > 0 ? src.revenue : FALLBACK.revenue,
+      payments: src.payments?.pending > 0 || src.payments?.late > 0 ? src.payments : FALLBACK.payments,
+    }
+    return {
+      data: merged,
+      isDemo: !rawData || !rawData.revenueChart?.length,
+      maxChart: Math.max(...merged.revenueChart.map((x) => x.amount), 1),
+    }
+  }, [rawData])
 
-  const maxChart = Math.max(...data.revenueChart.map((x) => x.amount), 1)
-  const today = new Date()
-  const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
-  const dateStr = today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const dateStr = useMemo(() => {
+    const locale = i18n.language === 'en' ? 'en-GB' : 'fr-FR'
+    return new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  }, [i18n.language])
 
   return (
     <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">

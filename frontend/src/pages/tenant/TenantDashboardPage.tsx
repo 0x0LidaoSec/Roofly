@@ -59,10 +59,17 @@ function AnimNum({ value, suffix = '' }: { value: number; suffix?: string }) {
   const [d, setD] = useState(0)
   useEffect(() => {
     if (!value) { setD(0); return }
-    let s = 0
-    const step = value / 50
-    const t = setInterval(() => { s += step; if (s >= value) { setD(value); clearInterval(t) } else setD(Math.floor(s)) }, 16)
-    return () => clearInterval(t)
+    const duration = 800
+    const start = performance.now()
+    let rafId = 0
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - t, 3)
+      setD(t === 1 ? value : Math.floor(value * eased))
+      if (t < 1) rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
   }, [value])
   return <>{d.toLocaleString('fr-FR')}{suffix}</>
 }
